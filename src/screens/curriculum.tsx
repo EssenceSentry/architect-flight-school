@@ -227,6 +227,9 @@ export function TaskReader({
               <BookmarkCheck size={16} />
               {read ? "Marked as read" : "Mark as read"}
             </button>
+            <a className="quiet" href={"#minute/" + key}>
+              Practice in one minute
+            </a>
             <button
               type="button"
               className="primary"

@@ -1,0 +1,344 @@
+[
+  {
+    "id": "4.1/0",
+    "title": "Map the dependency",
+    "rule": "A migration wave must include or bridge dependencies needed at cutover.",
+    "checks": [
+      {
+        "prompt": "An application calls a licensing server nightly. Record it in…",
+        "answer": "The dependency map",
+        "foil": "Only the CPU chart",
+        "why": "Rare calls can still break a migrated workload."
+      },
+      {
+        "prompt": "Which pair is safest to separate into different waves?",
+        "answer": "Loosely coupled services",
+        "foil": "Two services needing synchronous local calls",
+        "why": "Tight dependencies make split-site operation risky."
+      }
+    ]
+  },
+  {
+    "id": "4.1/1",
+    "title": "Rehost the server",
+    "rule": "Block-level replication can move a server while preserving its operating environment.",
+    "checks": [
+      {
+        "prompt": "Move an existing VM with minimal code change. Pick…",
+        "answer": "Server rehosting",
+        "foil": "A full redesign",
+        "why": "Rehosting preserves the application shape."
+      },
+      {
+        "prompt": "Before production cutover, launch…",
+        "answer": "An isolated test instance",
+        "foil": "A second active writer by default",
+        "why": "An isolated test validates boot and dependencies safely."
+      }
+    ]
+  },
+  {
+    "id": "4.1/2",
+    "title": "Catch the last writes",
+    "rule": "A full load copies existing rows. CDC captures later committed changes.",
+    "checks": [
+      {
+        "prompt": "The source keeps taking orders during migration. Add…",
+        "answer": "Change data capture",
+        "foil": "Only a one-time export",
+        "why": "New commits occur after the initial copy."
+      },
+      {
+        "prompt": "Before switching writers, quiesce writes and check…",
+        "answer": "Apply lag and data validation",
+        "foil": "Only the completed full-load status",
+        "why": "Tables can exist while recent changes are missing."
+      }
+    ]
+  },
+  {
+    "id": "4.1/3",
+    "title": "Move file data",
+    "rule": "DataSync copies file or object data between supported locations.",
+    "checks": [
+      {
+        "prompt": "Migrate a growing NAS share. After the initial copy, run…",
+        "answer": "An incremental transfer",
+        "foil": "A second full migration plan",
+        "why": "A later transfer captures changed files."
+      },
+      {
+        "prompt": "Before switching clients, verify…",
+        "answer": "Data and required metadata",
+        "foil": "Only the destination size",
+        "why": "Equal total bytes cannot prove file-level correctness."
+      }
+    ]
+  },
+  {
+    "id": "4.1/4",
+    "title": "Replatform a database",
+    "rule": "Replatforming changes the operating platform while retaining much of the application.",
+    "checks": [
+      {
+        "prompt": "Move self-managed PostgreSQL to RDS PostgreSQL. This is usually…",
+        "answer": "Replatforming",
+        "foil": "Replacing with unrelated SaaS",
+        "why": "The engine model stays familiar while operations change."
+      },
+      {
+        "prompt": "Before cutover, validate…",
+        "answer": "Extensions and privilege requirements",
+        "foil": "Only matching engine names",
+        "why": "Managed platforms can constrain supported features."
+      }
+    ]
+  },
+  {
+    "id": "4.1/5",
+    "title": "Replace a slice",
+    "rule": "A strangler approach routes one capability at a time to the replacement.",
+    "checks": [
+      {
+        "prompt": "Modernize checkout while the old catalog stays live. Introduce…",
+        "answer": "A routing seam",
+        "foil": "A simultaneous total rewrite",
+        "why": "The seam separates one replaceable capability."
+      },
+      {
+        "prompt": "After moving a capability, decide who owns…",
+        "answer": "Its authoritative writes",
+        "foil": "Only its UI color",
+        "why": "Two uncoordinated writers can diverge."
+      }
+    ]
+  },
+  {
+    "id": "4.1/6",
+    "title": "Prove behavioral parity",
+    "rule": "Modernization tests should include business outputs and boundary cases.",
+    "checks": [
+      {
+        "prompt": "A rewritten billing job compiles. Next compare…",
+        "answer": "Outputs on representative inputs",
+        "foil": "Only line counts",
+        "why": "Business behavior must survive the migration."
+      },
+      {
+        "prompt": "Old and new totals differ by cents. Investigate…",
+        "answer": "Rounding and decimal semantics",
+        "foil": "Only CPU generation",
+        "why": "Numeric conventions can alter financial results."
+      }
+    ]
+  },
+  {
+    "id": "4.2/0",
+    "title": "RTO or RPO?",
+    "rule": "RTO bounds recovery time. RPO bounds tolerable data loss measured in time.",
+    "checks": [
+      {
+        "prompt": "Orders resume twenty minutes after failure. Which objective applies?",
+        "answer": "RTO",
+        "foil": "RPO",
+        "why": "This measures restoration duration."
+      },
+      {
+        "prompt": "Restored data is three minutes old. Which objective applies?",
+        "answer": "RPO",
+        "foil": "RTO",
+        "why": "This measures how far the recovered state trails the incident."
+      }
+    ]
+  },
+  {
+    "id": "4.2/1",
+    "title": "Replicate before disaster",
+    "rule": "Elastic Disaster Recovery continuously replicates supported servers to a staging area.",
+    "checks": [
+      {
+        "prompt": "Need server recovery with low idle compute cost. Evaluate…",
+        "answer": "AWS Elastic Disaster Recovery",
+        "foil": "A fully active duplicate fleet",
+        "why": "Staging replication avoids running the full recovery fleet continuously."
+      },
+      {
+        "prompt": "Does replication alone prove the application will recover?",
+        "answer": "No, run a recovery drill",
+        "foil": "Yes, it proves the RTO",
+        "why": "Dependencies, launch and validation consume time."
+      }
+    ]
+  },
+  {
+    "id": "4.2/2",
+    "title": "Make recovery executable",
+    "rule": "A recovery plan identifies dependencies, order and validation criteria.",
+    "checks": [
+      {
+        "prompt": "What should start before a service that depends on its database?",
+        "answer": "The required database service",
+        "foil": "The public traffic switch",
+        "why": "Restore prerequisites before directing requests."
+      },
+      {
+        "prompt": "A runbook says “healthy.” Replace that with…",
+        "answer": "A measurable business check",
+        "foil": "A generic availability check",
+        "why": "An explicit success condition lets operators verify recovery."
+      }
+    ]
+  },
+  {
+    "id": "4.2/3",
+    "title": "Promote before routing writes",
+    "rule": "Failover coordinates data ownership with routing. DNS alone cannot promote a writer.",
+    "checks": [
+      {
+        "prompt": "The standby is still read-only. First…",
+        "answer": "Fence the old writer and promote safely",
+        "foil": "Route production writes immediately",
+        "why": "Traffic needs an authoritative writable destination."
+      },
+      {
+        "prompt": "DNS changes but some clients reach the old site. Account for…",
+        "answer": "Cached answers",
+        "foil": "Only the new TTL setting",
+        "why": "Existing caches can outlive the moment of change."
+      }
+    ]
+  },
+  {
+    "id": "4.2/4",
+    "title": "Time the full recovery",
+    "rule": "A drill ends when users can complete the required operation.",
+    "checks": [
+      {
+        "prompt": "Compute instances booted. Stop the RTO timer when…",
+        "answer": "The business transaction works",
+        "foil": "The first VM starts",
+        "why": "Boot time omits application and dependency recovery."
+      },
+      {
+        "prompt": "Before failback to the original Region, verify…",
+        "answer": "Reverse synchronization",
+        "foil": "Only forward replication status",
+        "why": "Returning writes to stale data risks loss."
+      }
+    ]
+  },
+  {
+    "id": "4.2/5",
+    "title": "Rebuild the cluster’s inputs",
+    "rule": "A second cluster needs images, configuration, secrets and data in its failure domain.",
+    "checks": [
+      {
+        "prompt": "The recovery cluster exists but images are unavailable. Replicate…",
+        "answer": "The required container images",
+        "foil": "Only pod counts",
+        "why": "Scheduling cannot start a missing image."
+      },
+      {
+        "prompt": "A secret references the failed Region. Check…",
+        "answer": "Regional secret and key availability",
+        "foil": "Only replica CPU",
+        "why": "Recovery depends on the full runtime configuration."
+      }
+    ]
+  },
+  {
+    "id": "4.3/0",
+    "title": "Separate backup authority",
+    "rule": "A recovery copy should survive compromise of ordinary workload credentials.",
+    "checks": [
+      {
+        "prompt": "Protect backups from production administrators. Use…",
+        "answer": "A separately controlled backup account",
+        "foil": "Only a second folder",
+        "why": "Separation limits shared administrative authority."
+      },
+      {
+        "prompt": "A copy exists. What demonstrates recoverability?",
+        "answer": "A tested restore",
+        "foil": "A successful backup notification alone",
+        "why": "Restoration validates permissions, integrity and timing."
+      }
+    ]
+  },
+  {
+    "id": "4.3/1",
+    "title": "Measure a customer transaction",
+    "rule": "Health at the load balancer may differ from the user’s recovery experience.",
+    "checks": [
+      {
+        "prompt": "The homepage loads but checkout fails. Is checkout recovered?",
+        "answer": "No",
+        "foil": "Yes",
+        "why": "The measured business function is still unavailable."
+      },
+      {
+        "prompt": "Detect this failure with…",
+        "answer": "A synthetic checkout transaction",
+        "foil": "Only an instance status check",
+        "why": "An end-to-end journey exercises the dependency chain."
+      }
+    ]
+  },
+  {
+    "id": "4.3/2",
+    "title": "Survive one AZ loss",
+    "rule": "Surviving capacity must carry demand after an Availability Zone fails.",
+    "checks": [
+      {
+        "prompt": "Two AZs each run at full capacity. Lose one. What is missing?",
+        "answer": "Capacity headroom",
+        "foil": "An extra DNS label",
+        "why": "The surviving zone cannot absorb the displaced load."
+      },
+      {
+        "prompt": "Test the design by measuring…",
+        "answer": "User success during zonal loss",
+        "foil": "Only normal fleet size",
+        "why": "A fault test exercises both routing and remaining capacity."
+      }
+    ]
+  },
+  {
+    "id": "4.3/3",
+    "title": "Protect the recovery object",
+    "rule": "Choose immutable retention for the actual object you must preserve.",
+    "checks": [
+      {
+        "prompt": "Protect retained S3 object versions. Use…",
+        "answer": "S3 Object Lock",
+        "foil": "Only a lifecycle transition",
+        "why": "Object Lock applies retention to versions."
+      },
+      {
+        "prompt": "Protect AWS Backup recovery points in a vault. Evaluate…",
+        "answer": "Backup Vault Lock",
+        "foil": "A bucket website policy",
+        "why": "Vault Lock applies retention constraints to recovery points."
+      }
+    ]
+  },
+  {
+    "id": "4.3/4",
+    "title": "Define steady state",
+    "rule": "A resilience experiment needs a baseline, a bounded fault and a stop condition.",
+    "checks": [
+      {
+        "prompt": "Before injecting a fault, define…",
+        "answer": "Expected customer success rate",
+        "foil": "Only the fault duration",
+        "why": "The hypothesis needs an observable outcome."
+      },
+      {
+        "prompt": "User failures exceed the allowed threshold. Trigger…",
+        "answer": "The experiment stop condition",
+        "foil": "Continue until scheduled end",
+        "why": "A guardrail bounds the experiment’s impact."
+      }
+    ]
+  }
+]

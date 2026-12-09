@@ -1,0 +1,458 @@
+[
+  {
+    "id": "2.1/0",
+    "title": "One workforce sign-in",
+    "rule": "IAM Identity Center assigns workforce access across AWS accounts.",
+    "checks": [
+      {
+        "prompt": "Employees need one portal for several accounts. Choose…",
+        "answer": "IAM Identity Center",
+        "foil": "A shared IAM user",
+        "why": "Federated workforce sessions avoid shared credentials."
+      },
+      {
+        "prompt": "Grant finance read access to one account with…",
+        "answer": "A scoped permission set assignment",
+        "foil": "An organization-wide admin role",
+        "why": "An assignment binds the group, permission set and account."
+      }
+    ]
+  },
+  {
+    "id": "2.1/1",
+    "title": "Who is signing in?",
+    "rule": "Customers and application workloads need different identity mechanisms.",
+    "checks": [
+      {
+        "prompt": "Customers sign into a mobile app. Choose…",
+        "answer": "Amazon Cognito user pool",
+        "foil": "An IAM user per customer",
+        "why": "A user pool handles application sign-in."
+      },
+      {
+        "prompt": "An EKS workload calls S3. Give credentials through…",
+        "answer": "A pod-scoped IAM role",
+        "foil": "A shared developer key",
+        "why": "The workload obtains temporary credentials for its role."
+      }
+    ]
+  },
+  {
+    "id": "2.1/2",
+    "title": "Delegate within limits",
+    "rule": "A permissions boundary limits what identity policies can grant.",
+    "checks": [
+      {
+        "prompt": "A team can create roles. Cap their possible privileges with…",
+        "answer": "A required permissions boundary",
+        "foil": "A billing alert",
+        "why": "The boundary constrains delegated identity permissions."
+      },
+      {
+        "prompt": "A boundary permits S3 but the role has no allow. Result?",
+        "answer": "No access from the boundary alone",
+        "foil": "Automatic S3 access",
+        "why": "The identity still needs an applicable allow."
+      }
+    ]
+  },
+  {
+    "id": "2.1/3",
+    "title": "Build a data perimeter",
+    "rule": "Principal, resource and network conditions answer different perimeter questions.",
+    "checks": [
+      {
+        "prompt": "Permit identities from your organization. Check…",
+        "answer": "Principal organization ID",
+        "foil": "Resource organization ID",
+        "why": "The organization condition constrains the caller."
+      },
+      {
+        "prompt": "A policy allows only one VPC endpoint. Test…",
+        "answer": "Allowed and denied paths",
+        "foil": "Only the successful request",
+        "why": "Negative tests reveal unintended access paths."
+      }
+    ]
+  },
+  {
+    "id": "2.1/4",
+    "title": "Temporary credentials outside AWS",
+    "rule": "IAM Roles Anywhere can exchange trusted workload certificates for temporary AWS credentials.",
+    "checks": [
+      {
+        "prompt": "An on-premises process already has a trusted X.509 identity. Evaluate…",
+        "answer": "IAM Roles Anywhere",
+        "foil": "A permanent shared AWS key",
+        "why": "Roles Anywhere authenticates external workloads with certificates."
+      },
+      {
+        "prompt": "The certificate expires tomorrow. Plan…",
+        "answer": "Certificate renewal",
+        "foil": "Disabling session expiry",
+        "why": "Trust depends on a valid certificate chain."
+      }
+    ]
+  },
+  {
+    "id": "2.2/0",
+    "title": "Rotate the material",
+    "rule": "KMS key rotation changes key material while preserving the logical key.",
+    "checks": [
+      {
+        "prompt": "Automatic rotation occurs. Which identifier stays stable?",
+        "answer": "KMS key ID",
+        "foil": "Current backing material",
+        "why": "Clients can continue referencing the same logical key."
+      },
+      {
+        "prompt": "Old ciphertext still needs…",
+        "answer": "Access to decrypt with the key",
+        "foil": "A new ciphertext copy on every rotation",
+        "why": "KMS retains prior material for decryption."
+      }
+    ]
+  },
+  {
+    "id": "2.2/1",
+    "title": "Follow every TLS hop",
+    "rule": "TLS termination ends one encrypted connection. The next hop has its own configuration.",
+    "checks": [
+      {
+        "prompt": "An ALB receives HTTPS and forwards HTTP. Which hop is cleartext?",
+        "answer": "ALB to target",
+        "foil": "Client to ALB",
+        "why": "The listener’s TLS session ends at the load balancer."
+      },
+      {
+        "prompt": "Encryption is required to the backend. Configure…",
+        "answer": "An HTTPS target group",
+        "foil": "An HTTPS listener alone",
+        "why": "The backend connection must also use TLS."
+      }
+    ]
+  },
+  {
+    "id": "2.2/2",
+    "title": "Who controls the HSM?",
+    "rule": "CloudHSM gives customers control of HSM users and cryptographic operations.",
+    "checks": [
+      {
+        "prompt": "A requirement mandates direct HSM user administration. Evaluate…",
+        "answer": "AWS CloudHSM",
+        "foil": "An S3 bucket key",
+        "why": "CloudHSM exposes dedicated HSM administration."
+      },
+      {
+        "prompt": "A team prefers AWS-managed key-service integration. Evaluate…",
+        "answer": "AWS KMS",
+        "foil": "Operating an HSM cluster",
+        "why": "KMS integrates with many AWS services."
+      }
+    ]
+  },
+  {
+    "id": "2.2/3",
+    "title": "Sign or establish a key?",
+    "rule": "Digital signatures prove authenticity. Key encapsulation helps establish a shared secret.",
+    "checks": [
+      {
+        "prompt": "Verify a software publisher’s signature. Choose…",
+        "answer": "A signature algorithm",
+        "foil": "A key encapsulation mechanism",
+        "why": "A signature binds the publisher to the signed content."
+      },
+      {
+        "prompt": "Which post-quantum family is designed for key encapsulation?",
+        "answer": "ML-KEM",
+        "foil": "ML-DSA",
+        "why": "ML-DSA handles signatures; ML-KEM establishes key material."
+      }
+    ]
+  },
+  {
+    "id": "2.3/0",
+    "title": "Provision a governed account",
+    "rule": "Control Tower Account Factory provisions accounts into a governed landing zone.",
+    "checks": [
+      {
+        "prompt": "Create repeatable accounts with baseline controls. Use…",
+        "answer": "Account Factory",
+        "foil": "A manual EC2 image",
+        "why": "Account Factory applies the account provisioning configuration."
+      },
+      {
+        "prompt": "Where should a new account inherit the intended controls?",
+        "answer": "The governed organizational unit",
+        "foil": "Any billing tag",
+        "why": "OU placement determines applicable organizational controls."
+      }
+    ]
+  },
+  {
+    "id": "2.3/1",
+    "title": "Events, state or findings?",
+    "rule": "CloudTrail records API activity. Config tracks resource configuration history.",
+    "checks": [
+      {
+        "prompt": "Who changed a bucket policy yesterday? Inspect…",
+        "answer": "CloudTrail events",
+        "foil": "Only a current Config snapshot",
+        "why": "API records identify the calling principal."
+      },
+      {
+        "prompt": "Which configuration did a resource have before the change? Inspect…",
+        "answer": "AWS Config history",
+        "foil": "Only the new policy",
+        "why": "Config records configuration over time."
+      }
+    ]
+  },
+  {
+    "id": "2.3/2",
+    "title": "Share a subnet",
+    "rule": "VPC sharing lets participant accounts deploy supported resources in an owner’s subnets.",
+    "checks": [
+      {
+        "prompt": "Share a subnet across organization accounts with…",
+        "answer": "AWS Resource Access Manager",
+        "foil": "A copied CIDR block",
+        "why": "RAM shares supported resources with named participants."
+      },
+      {
+        "prompt": "Who manages the shared VPC route table?",
+        "answer": "The VPC owner",
+        "foil": "Every participant automatically",
+        "why": "Network ownership remains with the VPC owner."
+      }
+    ]
+  },
+  {
+    "id": "2.3/3",
+    "title": "Set the organization ceiling",
+    "rule": "A service control policy limits permissions available in member accounts.",
+    "checks": [
+      {
+        "prompt": "An SCP denies an operation the role allows. Result?",
+        "answer": "Denied",
+        "foil": "Allowed by the role",
+        "why": "An applicable explicit deny overrides the allow."
+      },
+      {
+        "prompt": "Attach an SCP that allows a service. What else is needed?",
+        "answer": "An applicable permission grant",
+        "foil": "Nothing else",
+        "why": "An SCP alone does not grant access."
+      }
+    ]
+  },
+  {
+    "id": "2.3/4",
+    "title": "Find configuration drift",
+    "rule": "Drift detection compares actual resources with their intended configuration.",
+    "checks": [
+      {
+        "prompt": "Someone edited a stack resource manually. Start with…",
+        "answer": "CloudFormation drift detection",
+        "foil": "A previous stack change set",
+        "why": "Drift detection checks supported resource properties."
+      },
+      {
+        "prompt": "Need ongoing evaluation of a configuration rule. Use…",
+        "answer": "AWS Config",
+        "foil": "A one-time stack export",
+        "why": "Config can reevaluate resources as configurations change."
+      }
+    ]
+  },
+  {
+    "id": "2.3/5",
+    "title": "Find, then patch",
+    "rule": "Inspector identifies eligible vulnerable workloads. Patch Manager coordinates patching.",
+    "checks": [
+      {
+        "prompt": "Which service reports vulnerable packages on supported instances?",
+        "answer": "Amazon Inspector",
+        "foil": "AWS Budgets",
+        "why": "Inspector assesses software exposure."
+      },
+      {
+        "prompt": "Schedule patches for managed nodes using…",
+        "answer": "Systems Manager Patch Manager",
+        "foil": "A Security Hub dashboard alone",
+        "why": "Findings need a separate remediation action."
+      }
+    ]
+  },
+  {
+    "id": "2.4/0",
+    "title": "Protect each data use",
+    "rule": "Encryption, access control and retention address separate requirements.",
+    "checks": [
+      {
+        "prompt": "Encrypt a file but grant everyone read access. Which control is weak?",
+        "answer": "Authorization",
+        "foil": "Key length alone",
+        "why": "Authorized reads can still expose plaintext."
+      },
+      {
+        "prompt": "A record must resist deletion during retention. Evaluate…",
+        "answer": "S3 Object Lock",
+        "foil": "TLS alone",
+        "why": "Retention protection controls deletion of retained versions."
+      }
+    ]
+  },
+  {
+    "id": "2.4/1",
+    "title": "Trace jurisdiction",
+    "rule": "Residency constraints apply to copies, backups and administrative workflows.",
+    "checks": [
+      {
+        "prompt": "A primary stays in-region but backups leave. What crossed the boundary?",
+        "answer": "A data copy",
+        "foil": "Only a resource name",
+        "why": "Backup destinations belong in the residency inventory."
+      },
+      {
+        "prompt": "A sovereignty review should also identify…",
+        "answer": "Who may administer the data",
+        "foil": "Only the primary data location",
+        "why": "Operational access can matter independently of location."
+      }
+    ]
+  },
+  {
+    "id": "2.4/2",
+    "title": "Reconstruct a regulated action",
+    "rule": "Audit evidence needs actor, time, action and protected retention.",
+    "checks": [
+      {
+        "prompt": "Which record best identifies who changed an IAM policy?",
+        "answer": "CloudTrail management event",
+        "foil": "Average CPU usage",
+        "why": "A management event records the API call and identity."
+      },
+      {
+        "prompt": "Preserve evidence against routine administrator deletion using…",
+        "answer": "Separately controlled immutable retention",
+        "foil": "More frequent delivery alone",
+        "why": "Separate authority and retention protect the record."
+      }
+    ]
+  },
+  {
+    "id": "2.4/3",
+    "title": "Keep data within the approved boundary",
+    "rule": "A Region constraint must cover replication and export paths too.",
+    "checks": [
+      {
+        "prompt": "Prevent accidental cross-border S3 copies. Review…",
+        "answer": "Replication destination and permissions",
+        "foil": "Only the source bucket name",
+        "why": "Copies may have independent destinations."
+      },
+      {
+        "prompt": "How do you validate the boundary?",
+        "answer": "Test an out-of-policy transfer is denied",
+        "foil": "Inspect only the policy document",
+        "why": "A denial test exercises the configured control."
+      }
+    ]
+  },
+  {
+    "id": "2.4/4",
+    "title": "Collect the right evidence",
+    "rule": "AWS and the customer own different parts of compliance evidence.",
+    "checks": [
+      {
+        "prompt": "Need an AWS third-party compliance report. Visit…",
+        "answer": "AWS Artifact",
+        "foil": "A CloudWatch alarm",
+        "why": "Artifact distributes AWS compliance documents."
+      },
+      {
+        "prompt": "Need evidence your own account requires encryption. Collect…",
+        "answer": "Account configuration evidence",
+        "foil": "Only AWS’s audit report",
+        "why": "Provider controls cannot prove your resource settings."
+      }
+    ]
+  },
+  {
+    "id": "2.4/5",
+    "title": "Test the control",
+    "rule": "A control is useful when it addresses a threat and has an observable test.",
+    "checks": [
+      {
+        "prompt": "A requirement says only the payroll role may read. Verify…",
+        "answer": "A permitted and a rejected identity",
+        "foil": "Only a successful payroll read",
+        "why": "Both paths validate the authorization boundary."
+      },
+      {
+        "prompt": "A test fails. Record the gap with…",
+        "answer": "An owner and remediation evidence",
+        "foil": "An unassigned checklist",
+        "why": "A named owner can close and retest the control."
+      }
+    ]
+  },
+  {
+    "id": "2.5/0",
+    "title": "Guard model inputs and outputs",
+    "rule": "Content filtering and tool authorization protect different boundaries.",
+    "checks": [
+      {
+        "prompt": "Screen user prompts and generated text for disallowed content. Use…",
+        "answer": "Bedrock Guardrails",
+        "foil": "A VPC endpoint alone",
+        "why": "Guardrails can evaluate content against configured policies."
+      },
+      {
+        "prompt": "A filtered prompt asks to write payroll. What still governs the write?",
+        "answer": "Tool authorization",
+        "foil": "Content filtering alone",
+        "why": "Acceptable language does not grant authority."
+      }
+    ]
+  },
+  {
+    "id": "2.5/1",
+    "title": "Separate the agent’s permissions",
+    "rule": "The agent’s service role and the end user have distinct scopes.",
+    "checks": [
+      {
+        "prompt": "A tool can read all orders. Before serving one customer, check…",
+        "answer": "That customer’s order access",
+        "foil": "Only agent role access",
+        "why": "Broad service permission cannot establish user entitlement."
+      },
+      {
+        "prompt": "A read-only agent needs which tool menu?",
+        "answer": "Scoped read operations",
+        "foil": "Every account operation",
+        "why": "Limit exposed actions as well as IAM permissions."
+      }
+    ]
+  },
+  {
+    "id": "2.5/2",
+    "title": "Put approval before impact",
+    "rule": "Human review belongs before the irreversible tool action.",
+    "checks": [
+      {
+        "prompt": "An agent proposes deleting a production dataset. Pause…",
+        "answer": "Before executing the deletion",
+        "foil": "After sending the success message",
+        "why": "Approval must precede the effect."
+      },
+      {
+        "prompt": "Approval covers one dataset. A new target requires…",
+        "answer": "Fresh authorization",
+        "foil": "The earlier approval automatically",
+        "why": "Bind approval to the exact action and resource."
+      }
+    ]
+  }
+]

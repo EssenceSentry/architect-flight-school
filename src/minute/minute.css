@@ -1,0 +1,510 @@
+.minute-head,
+.minute-next,
+.minute-stats,
+.unit-score,
+.runway-node,
+.player-top,
+.minute-clock,
+.bite-rule,
+.landing-numbers,
+.recap > div,
+.minute-resources,
+.minute-resources a,
+.minute-resources button,
+.unit-badge {
+  display: flex;
+  align-items: center;
+}
+.minute-head {
+  justify-content: space-between;
+  gap: 20px;
+  margin-block: 28px 16px;
+}
+.minute-head h1 {
+  margin: 5px 0;
+  font: 700 clamp(2.15rem, 5vw, 3.5rem) / 1.05 var(--ff-heading);
+  letter-spacing: -0.045em;
+}
+.minute-head p:not(.kicker) {
+  max-width: 55ch;
+}
+.minute-stats {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.minute-stats span,
+.goal-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-size: 0.875rem;
+  background: var(--card);
+  white-space: nowrap;
+}
+.minute-stats svg {
+  color: var(--primary);
+}
+.minute-stats span:first-child svg {
+  color: var(--series-3);
+}
+.minute-next {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 160px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 24px 32px;
+  margin-block: 14px 20px;
+}
+.minute-next > img {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 52%;
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+.minute-next:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--foreground) 42%, transparent 80%);
+}
+.minute-next h2 {
+  font: 700 clamp(1.65rem, 3.5vw, 2.5rem) / 1.09 var(--ff-heading);
+  margin: 4px 0 16px;
+}
+.minute-next .kicker {
+  color: var(--background);
+}
+.minute-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.8fr);
+  gap: 20px;
+  align-items: start;
+}
+.minute-unit,
+.minute-side {
+  min-width: 0;
+}
+.minute-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.minute-selects label,
+.pair-form label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+.minute-selects select,
+.pair-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+}
+.unit-score {
+  gap: 12px;
+  margin-top: 16px;
+}
+.unit-score strong,
+.minute-clock {
+  white-space: nowrap;
+}
+.unit-score progress,
+.player-top progress {
+  accent-color: var(--primary);
+  flex: 1;
+  min-width: 0;
+  height: 9px;
+}
+.minute-note {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.runway {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.runway li {
+  position: relative;
+  padding-bottom: 10px;
+}
+.runway li:last-child {
+  padding-bottom: 0;
+}
+.runway li:before {
+  position: absolute;
+  content: "";
+  left: 24px;
+  top: 30px;
+  bottom: -30px;
+  width: 2px;
+  background: var(--border-strong);
+}
+.runway li:last-child:before {
+  display: none;
+}
+.runway-node {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  gap: 12px;
+  padding: 7px 12px 7px 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.runway-node:hover,
+.runway-node:focus-visible {
+  background: var(--primary-soft);
+}
+.runway-token,
+.flight-emblem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 44px;
+  border-radius: 45%;
+  color: var(--muted-foreground);
+  background: var(--card);
+  border: 2px solid var(--border-strong);
+  box-shadow: 0 4px 0 var(--border);
+}
+.runway-node.current .runway-token,
+.flight-emblem {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  box-shadow: 0 4px 0 var(--primary-ink);
+}
+.runway-node.mastered .runway-token {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  border-color: var(--primary);
+}
+.runway-node small,
+.recap small,
+.landing-numbers small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+.runway-node strong {
+  display: block;
+  font-size: 1.0625rem;
+}
+.runway-node > svg {
+  margin-left: auto;
+}
+.runway .turn-1 {
+  margin-left: 20px;
+}
+.runway .turn-2 {
+  margin-left: 40px;
+}
+.runway .turn-0:before,
+.runway .turn-1:before {
+  transform: skewX(14deg);
+  transform-origin: top;
+}
+.runway .turn-2:before,
+.runway li:nth-child(4n):before {
+  transform: skewX(-14deg);
+  transform-origin: top;
+}
+.goal-buttons,
+.tile-rack,
+.sequence-slots,
+.minute-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.goal-buttons button[aria-pressed="true"] {
+  color: var(--primary-ink);
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+.minute-side a,
+.minute-resources a,
+.minute-resources button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+.unit-badge {
+  gap: 7px;
+  color: var(--primary-ink);
+  font-weight: 700;
+}
+.minute-player.paper {
+  max-width: 670px;
+  margin: clamp(16px, 4vh, 44px) auto;
+  padding: clamp(18px, 5vw, 48px);
+  min-width: 0;
+}
+.player-top {
+  gap: 14px;
+  margin-bottom: 30px;
+}
+.player-top a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+.minute-clock {
+  gap: 4px;
+  font: 600 1rem var(--ff-mono);
+}
+.bite-rule {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  margin: 14px 0 22px;
+}
+.bite-rule svg,
+.recap svg {
+  flex: none;
+}
+.bite-rule p {
+  margin: 0 !important;
+  color: inherit;
+}
+.exercise-label {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.minute-player h1 {
+  font: 700 clamp(1.7rem, 4.5vw, 2.5rem) / 1.12 var(--ff-heading);
+  letter-spacing: -0.035em;
+  margin: 6px 0 20px;
+}
+.bite-options,
+.pair-form {
+  display: grid;
+  gap: 12px;
+}
+.bite-options button,
+.tile-rack button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  box-shadow: 0 3px 0 var(--border);
+  text-align: left;
+  color: var(--foreground);
+  background: var(--card);
+  font-weight: 650;
+  min-height: 48px;
+}
+.bite-options button:hover,
+.tile-rack button:enabled:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.bite-options button:active,
+.tile-rack button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.bite-feedback {
+  padding: 16px;
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.bite-feedback > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary-ink);
+  margin-bottom: 9px;
+}
+.bite-feedback p {
+  margin-block: 6px 12px;
+}
+.sequence-slots {
+  margin-block: 14px;
+}
+.sequence-slots > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--muted);
+  border-radius: 8px;
+  padding: 8px;
+}
+.sequence-slots small {
+  font-family: var(--ff-mono);
+  color: var(--muted-foreground);
+}
+.tile-rack {
+  margin-bottom: 16px;
+}
+.tile-rack button:disabled {
+  opacity: 0.5;
+}
+.flight-emblem {
+  width: 62px;
+  height: 60px;
+  margin: 0 auto 18px;
+}
+.landing {
+  text-align: center;
+}
+.landing .kicker,
+.landing .actions,
+.minute-resources {
+  justify-content: center;
+}
+.landing h1 {
+  margin-bottom: 4px;
+}
+.landing-numbers {
+  justify-content: center;
+  margin: 18px 0;
+  border-block: 1px solid var(--border);
+  padding: 12px 0;
+}
+.landing-numbers > div {
+  flex: 1;
+}
+.landing-numbers > div + div {
+  border-left: 1px solid var(--border);
+}
+.landing-numbers strong {
+  font: 700 1.5rem var(--ff-heading);
+}
+.recap {
+  text-align: left;
+  margin: 14px 0;
+}
+.recap > div {
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px;
+  border-top: 1px solid var(--border);
+}
+.recap > div > span {
+  color: var(--primary-ink);
+  padding-top: 2px;
+}
+.recap p {
+  margin: 3px 0;
+}
+.minute-resources {
+  gap: 18px;
+  margin-top: 18px;
+}
+.minute-resources button {
+  background: transparent;
+  border: 0;
+}
+.landing .flight-emblem {
+  animation: minute-land 0.25s ease-out;
+}
+@keyframes minute-land {
+  from {
+    transform: translateY(-8px) rotate(-12deg);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (max-width: 820px) {
+  .minute-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .minute-grid {
+    grid-template-columns: 1fr;
+  }
+  .minute-side {
+    order: 0;
+  }
+  .minute-next {
+    padding: 20px;
+  }
+  .minute-next > div {
+    max-width: 75%;
+  }
+}
+@media (max-width: 520px) {
+  .minute-selects {
+    grid-template-columns: 1fr;
+  }
+  .minute-head {
+    margin-top: 16px;
+  }
+  .minute-next {
+    min-height: 140px;
+  }
+  .minute-next h2 {
+    font-size: 1.5rem;
+  }
+  .minute-next:after {
+    background: linear-gradient(
+      90deg,
+      var(--foreground) 42%,
+      color-mix(in srgb, var(--foreground) 30%, transparent) 100%
+    );
+  }
+  .minute-stats {
+    gap: 4px;
+  }
+  .minute-stats span {
+    font-size: 0.8125rem;
+    padding: 6px 8px;
+  }
+  .minute-player.paper {
+    margin-block: 12px;
+  }
+  .player-top {
+    margin-bottom: 16px;
+  }
+  .runway .turn-1 {
+    margin-left: 12px;
+  }
+  .runway .turn-2 {
+    margin-left: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .flight-emblem {
+    animation: none;
+  }
+}

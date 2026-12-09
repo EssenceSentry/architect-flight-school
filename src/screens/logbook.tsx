@@ -11,6 +11,7 @@ import {
   validProfile,
   weakest,
 } from "@/lib/school"
+import { MinuteStats } from "@/minute/school"
 import { caseKey, missions } from "@/studio/catalog"
 import { TowerStats } from "@/tower/dispatch"
 import { StudyWeek } from "@/tower/planner"
@@ -120,6 +121,15 @@ export function Logbook({ p, restore }: { p: Profile; restore: (v: Profile) => v
           )
         })}
       </section>
+      {p.minutes && (
+        <section className="paper">
+          <h2>One-minute flights</h2>
+          <MinuteStats s={p.minutes} />
+          <a className="quiet" href="#minute">
+            Continue lesson path
+          </a>
+        </section>
+      )}
       {p.studyDays && <StudyWeek days={p.studyDays} />}
       {p.tower && <TowerStats log={p.tower} />}
       {p.studio && Object.keys(p.studio).length > 0 && (

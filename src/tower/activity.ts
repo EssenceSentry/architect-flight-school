@@ -20,8 +20,8 @@ export function validStudyDays(x: unknown): x is StudyDays {
         Object.entries(entries).every(
           ([k, v]) =>
             k.length <= 95 &&
-            /^(read|wire|call|session|recall)\//.test(k) &&
-            [2, 6, 8, 12, 16, 20, 180].includes(Number(v)) &&
+            /^(read|wire|call|session|recall|minute)\//.test(k) &&
+            [1, 2, 6, 8, 12, 16, 20, 180].includes(Number(v)) &&
             typeof v === "number"
         )
     )
@@ -31,6 +31,12 @@ export const credited = (d?: Record<string, number>) =>
   Object.values(d ?? {}).reduce((a, b) => a + b, 0)
 export function activityChange(before: Profile, after: Profile): Record<string, number> {
   const entries: Record<string, number> = {}
+  const minute = after.minutes?.run
+  if (
+    minute?.end === "complete" &&
+    (before.minutes?.run?.key !== minute.key || before.minutes.run.end !== "complete")
+  )
+    entries["minute/" + minute.key] = 1
   if (before.read !== after.read)
     for (const key of after.read) if (!before.read.includes(key)) entries["read/" + key] = 6
   if (before.recalls !== after.recalls)

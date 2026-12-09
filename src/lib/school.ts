@@ -1,3 +1,4 @@
+import { type Minutes, validMinutes } from "@/minute/model"
 import { type FlightRecord, isRecord } from "@/studio/catalog"
 import { type StudyDays, validStudyDays } from "@/tower/activity"
 import { type Preferences, validPreferences } from "@/tower/dates"
@@ -64,6 +65,7 @@ export type Session = {
 export type RecordCard = { seen: number; right: number; streak: number; due: number; last: number }
 export type Profile = {
   version: 1
+  minutes?: Minutes
   cards: Record<string, RecordCard>
   tower?: TowerLog
   studyDays?: StudyDays
@@ -234,6 +236,7 @@ export function validProfile(input: unknown): input is Profile {
   return (
     p.version === 1 &&
     (p.studyDays === undefined || validStudyDays(p.studyDays)) &&
+    (p.minutes === undefined || validMinutes(p.minutes)) &&
     (p.tower === undefined || isTowerLog(p.tower)) &&
     (p.itinerary === undefined || validPreferences(p.itinerary)) &&
     (p.studio === undefined || isRecord(p.studio)) &&

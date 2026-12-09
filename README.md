@@ -18,6 +18,14 @@ The seven engines model queue scaling, tenant-aware retrieval, cross-account enc
 
 The in-page instructor uses the OpenAI Responses API with `gpt-5.4-mini`. It receives your message, relevant study excerpts, and applicable simulation evidence. Its feedback is advisory. The engines and answer keys determine the scores. The classroom requests `store: false`, keeps the API key server-side, and reserves a conservative cost estimate before each request against a local $90 UTC calendar-month allowance. The matching provider-side limit and key expiration are configured separately in OpenAI. The local ledger estimates usage for this classroom only.
 
+## One-minute flights
+
+Open **One-minute lesson path** from the flight deck. The 123 original lessons map to all 115 numbered SAP-C03 skills across 21 units. Each teaches one distinction and asks for two short decisions. Some lessons use tile sequencing or concept matching on the first flight and a different second question on the next flight. The field manual linked after each lesson provides deeper explanations and AWS references.
+
+The clock starts when you choose a lesson. An attempt ends on the second answer or at 60 seconds, including time away and reloads. The untimed landing page retains submitted answers. An elapsed attempt gives no XP or completion credit. Review explanations there or ask the OpenAI instructor in the connected classroom.
+
+Pick a daily target of one, three or five distinct lessons. A perfect attempt earns up to 15 XP and schedules reviews after 1, 3, 7, 14 and 30 days. A missed decision returns after ten minutes. Replaying the same lesson on the same day can improve its XP award. It counts toward the daily target once. Your streak follows local calendar days, and progress travels with your flight-log export.
+
 ## Control tower
 
 **Incident dispatch** gives you a five-minute investigation budget. Across five service desks, 15 hidden faults can produce similar symptoms. Buy observations with simulated minutes, commit to a diagnosis, pick an intervention, and record your confidence. The post-incident review compares the possible fault signatures and shows whether the evidence uniquely identified the cause. The OpenAI instructor sees only the observations you opened until you file your report.
@@ -71,6 +79,6 @@ npm test
 npm run check
 ```
 
-Verification includes all 2,112 wiring configurations against an independent reachability oracle, all 15 hidden faults, reload and spending behavior, calendar capacity, all 378 studio design combinations, independent engine cases, client checkrides, saved replays, all 14 mobile contracts, a deterministic OpenAI transport fixture, and budget enforcement. The study suite checks blueprint IDs, question structure, offline file loading, exact-match grading, remediation links, recall scheduling, simulations, branching incident outcomes, exam composition, expiry, and backup import/export. The layout check captures desktop, laptop, and phone views.
+Verification covers every micro-lesson on first and repeat attempts, all 115 skill mappings, the 60-second deadline including background time, spacing and XP, and a 75-word content ceiling. It also includes all 2,112 wiring configurations against an independent reachability oracle, all 15 hidden faults, reload and spending behavior, calendar capacity, all 378 studio design combinations, independent engine cases, client checkrides, saved replays, all 14 mobile contracts, a deterministic OpenAI transport fixture, and budget enforcement. The study suite checks blueprint IDs, question structure, offline file loading, exact-match grading, remediation links, recall scheduling, simulations, branching incident outcomes, exam composition, expiry, and backup import/export. The layout check captures desktop, laptop, and phone views.
 
 Built with the [Atelier](https://github.com/EssenceSentry/atelier) review template, React, TypeScript, and Vite. Curriculum data lives in `src/content/`. The offline edition embeds its artwork, fonts, styles, code, and curriculum.

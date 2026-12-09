@@ -14,6 +14,8 @@ import {
   tasks,
   validProfile,
 } from "@/lib/school"
+import { blankMinutes, type Minutes } from "@/minute/model"
+import { MinutePath, MinutePlayer } from "@/minute/school"
 import { Coach } from "@/screens/coach"
 import { Curriculum, TaskReader } from "@/screens/curriculum"
 import { Deck, Practice } from "@/screens/deck"
@@ -154,6 +156,12 @@ export default function App() {
   function updateTower(fn: (v: TowerLog) => TowerLog) {
     setP((prev) => ({ ...prev, tower: fn(prev.tower ?? emptyTower()) }))
   }
+  const updateMinutes = useCallback(
+    (fn: (s: Minutes) => Minutes) =>
+      setP((prev) => ({ ...prev, minutes: fn(prev.minutes ?? blankMinutes()) })),
+    [setP]
+  )
+  const minuteProps = { s: p.minutes ?? blankMinutes(), update: updateMinutes }
   const towerProps = { log: p.tower ?? emptyTower(), update: updateTower }
   const mission = missionById.get(param)
   const task = tasks.find((t) => t.id === param),
@@ -166,7 +174,7 @@ export default function App() {
         ? "simulator"
         : route === "task"
           ? "manual"
-          : route === "plan" || route === "flight" || route === "recall"
+          : route === "minute" || route === "plan" || route === "flight" || route === "recall"
             ? "practice"
             : route === "debrief"
               ? "logbook"
@@ -235,6 +243,16 @@ export default function App() {
               </button>
             </div>
           </section>
+        ) : route === "minute" ? (
+          param === "play" ? (
+            <MinutePlayer {...minuteProps} />
+          ) : (
+            <MinutePath
+              key={hash}
+              {...minuteProps}
+              preferred={param && lesson ? param + "/" + lesson : undefined}
+            />
+          )
         ) : route === "plan" ? (
           <Planner p={p} start={start} save={(v) => setP((prev) => ({ ...prev, itinerary: v }))} />
         ) : route === "tower" || route === "dispatch" ? (
@@ -325,7 +343,9 @@ export default function App() {
           <Deck p={p} start={start} />
         )}
       </main>
-      <Coach locked={p.active?.mode === "Mock exam"} />
+      {!(route === "minute" && param === "play" && p.minutes?.run && !p.minutes.run.end) && (
+        <Coach locked={p.active?.mode === "Mock exam"} />
+      )}
     </>
   )
 }

@@ -29,7 +29,6 @@ import {
   type Profile,
   stat,
   tasks,
-  weakest,
   weights,
 } from "@/lib/school"
 export const domainIcons = [Layers3, ShieldCheck, ChartNoAxesColumnIncreasing, LifeBuoy, RadioTower]
@@ -38,13 +37,6 @@ export function Deck({ p, start }: { p: Profile; start: (mode: Mode) => void }) 
     active = p.active,
     first = !p.history.length && !Object.keys(p.cards).length
   const mode = active?.mode ?? (first ? "Diagnostic" : due ? "Spaced review" : "Daily flight")
-  const title = active
-    ? "Your flight is waiting."
-    : first
-      ? "Take your first flight."
-      : due
-        ? "Time for a review flight."
-        : "Fly your next mission."
   const action = active
     ? "Resume flight"
     : first
@@ -52,8 +44,7 @@ export function Deck({ p, start }: { p: Profile; start: (mode: Mode) => void }) 
       : due
         ? "Start spaced review"
         : "Start daily flight"
-  const lessons = tasks.reduce((s, t) => s + t.lessons.length, 0),
-    weak = weakest(p)
+  const lessons = tasks.reduce((s, t) => s + t.lessons.length, 0)
   return (
     <>
       <header className="deck-heading">
@@ -73,19 +64,18 @@ export function Deck({ p, start }: { p: Profile; start: (mode: Mode) => void }) 
             <Compass size={16} />
             {active ? "Active session" : "Recommended session"}
           </p>
-          <h2>{title}</h2>
+          <h2>{active ? "Your flight is waiting." : "Fly a one-minute lesson."}</h2>
           <p>
             {active
               ? `Pick up at decision ${active.index + 1} of ${active.ids.length}. Your selections are saved.`
-              : first
-                ? "Make ten architecture decisions across all five domains. Your results will steer the next session."
-                : due
-                  ? `${due} decisions are due for retrieval practice. Revisit the tradeoffs before you move on.`
-                  : `Practice a mix of fresh scenarios and targeted decisions on ${weak?.title.toLowerCase()}.`}
+              : "Learn one AWS design rule, use it twice, and come back for a spaced review."}
           </p>
           <div className="hero-actions">
+            <a className={active ? "quiet" : "primary"} href="#minute">
+              One-minute lesson path <ArrowRight size={17} />
+            </a>
             <button
-              className="primary"
+              className={active ? "primary" : "quiet"}
               type="button"
               onClick={() => {
                 if (active) location.hash = "flight"
@@ -99,13 +89,7 @@ export function Deck({ p, start }: { p: Profile; start: (mode: Mode) => void }) 
             </a>
             <span>
               <Clock3 size={14} />
-              {active
-                ? active.mode
-                : first
-                  ? "~20 min"
-                  : mode === "Spaced review"
-                    ? "Up to 10 decisions"
-                    : "8 decisions"}
+              {active ? active.mode : "60 seconds per lesson"}{" "}
             </span>
           </div>
         </div>
@@ -270,6 +254,13 @@ export function Practice({ p, start }: { p: Profile; start: (mode: Mode) => void
         <h1>Choose a flight</h1>
         <p>Pick a short training session or rehearse the full exam.</p>
       </header>
+      <a className="rowlink paper" href="#minute">
+        <span>
+          <strong>One-minute lesson path</strong>
+          <small>Two quick decisions · five exam domains</small>
+        </span>
+        <ArrowRight size={17} />
+      </a>
       <a className="rowlink paper" href="#plan">
         <span>
           <strong>Flight plan</strong>

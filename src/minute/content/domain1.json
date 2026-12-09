@@ -1,0 +1,648 @@
+[
+  {
+    "id": "1.1/0",
+    "title": "One copy or many?",
+    "rule": "A queue distributes work. A topic gives each subscriber a copy.",
+    "checks": [
+      {
+        "prompt": "Two workers share one backlog. Choose the buffer.",
+        "answer": "SQS queue",
+        "foil": "SNS topic alone",
+        "why": "Workers can poll one queue independently."
+      },
+      {
+        "prompt": "Billing and audit each need every event. Connect…",
+        "answer": "SNS to two queues",
+        "foil": "Both consumers to one queue",
+        "why": "Separate subscriptions preserve a copy for each consumer."
+      }
+    ]
+  },
+  {
+    "id": "1.1/1",
+    "title": "Survive a worker restart",
+    "rule": "Keep durable session state outside replaceable workers.",
+    "checks": [
+      {
+        "prompt": "Where should a cart survive instance replacement?",
+        "answer": "DynamoDB item",
+        "foil": "Worker memory",
+        "why": "The next worker can read the durable item."
+      },
+      {
+        "prompt": "The cart cache is empty. Recover from…",
+        "answer": "The durable store",
+        "foil": "The old worker",
+        "why": "A rebuildable cache can disappear safely."
+      }
+    ]
+  },
+  {
+    "id": "1.1/2",
+    "title": "Replay the stream",
+    "rule": "A retained stream supports replay. An archive supports historical queries.",
+    "checks": [
+      {
+        "prompt": "A second consumer needs yesterday’s retained records. Pick…",
+        "answer": "Kinesis Data Streams",
+        "foil": "A consumed SQS queue",
+        "why": "Stream readers keep independent positions."
+      },
+      {
+        "prompt": "Analysts need ad hoc SQL over archived S3 data. Pick…",
+        "answer": "Athena",
+        "foil": "A stream consumer checkpoint",
+        "why": "Athena queries files; a checkpoint tracks reading progress."
+      }
+    ]
+  },
+  {
+    "id": "1.1/3",
+    "title": "Wait for approval",
+    "rule": "A durable workflow can release compute while waiting for a callback.",
+    "checks": [
+      {
+        "prompt": "An approval may take two days. Choose…",
+        "answer": "Step Functions Standard",
+        "foil": "A sleeping Lambda invocation",
+        "why": "A callback task can wait beyond an invocation."
+      },
+      {
+        "prompt": "A payment succeeded before a retry. Prevent a second charge with…",
+        "answer": "An idempotency key",
+        "foil": "A longer workflow timeout",
+        "why": "Retries can repeat a side effect."
+      }
+    ]
+  },
+  {
+    "id": "1.1/4",
+    "title": "Cross an account boundary",
+    "rule": "Cross-account event routing needs authorization at the destination.",
+    "checks": [
+      {
+        "prompt": "A partner forwards events into your bus. Which resource grants entry?",
+        "answer": "Destination bus policy",
+        "foil": "Source log group",
+        "why": "The receiving bus controls who may publish."
+      },
+      {
+        "prompt": "Which condition narrows a forwarding rule?",
+        "answer": "Match source and event type",
+        "foil": "Match every event",
+        "why": "Filtering prevents unrelated events from crossing the boundary."
+      }
+    ]
+  },
+  {
+    "id": "1.1/5",
+    "title": "Run a container",
+    "rule": "ECS schedules containers. Fargate supplies managed compute capacity.",
+    "checks": [
+      {
+        "prompt": "Which service places tasks in an ECS cluster?",
+        "answer": "ECS",
+        "foil": "ECR",
+        "why": "ECR stores images; ECS schedules tasks."
+      },
+      {
+        "prompt": "Avoid maintaining worker instances. Choose…",
+        "answer": "Fargate",
+        "foil": "Self-managed EC2 capacity",
+        "why": "Fargate operates the underlying task infrastructure."
+      }
+    ]
+  },
+  {
+    "id": "1.1/6",
+    "title": "Connect private services",
+    "rule": "Choose connectivity by caller scope and the application boundary.",
+    "checks": [
+      {
+        "prompt": "Publish one private service to another VPC. Choose…",
+        "answer": "PrivateLink",
+        "foil": "Full network peering",
+        "why": "An endpoint exposes the service without broad network routing."
+      },
+      {
+        "prompt": "Callers need general routed connectivity between many VPCs. Choose…",
+        "answer": "Transit Gateway",
+        "foil": "One interface endpoint",
+        "why": "A transit hub routes multiple network prefixes."
+      }
+    ]
+  },
+  {
+    "id": "1.1/7",
+    "title": "Pin the build",
+    "rule": "A digest identifies exact image bytes. A tag can move.",
+    "checks": [
+      {
+        "prompt": "Which reference pins the tested image?",
+        "answer": "Image digest",
+        "foil": "latest tag",
+        "why": "A digest changes when the content changes."
+      },
+      {
+        "prompt": "Promote to production by…",
+        "answer": "Reusing the tested digest",
+        "foil": "Rebuilding from the branch",
+        "why": "A rebuild can pull different dependencies."
+      }
+    ]
+  },
+  {
+    "id": "1.1/8",
+    "title": "Scale the bottleneck",
+    "rule": "Queue depth per worker expresses demand relative to processing capacity.",
+    "checks": [
+      {
+        "prompt": "A backlog grows while worker CPU stays low. Track…",
+        "answer": "Backlog per worker",
+        "foil": "Fleet CPU alone",
+        "why": "CPU can miss work waiting on I/O."
+      },
+      {
+        "prompt": "Depth stays flat as worker count doubles. Backlog per worker…",
+        "answer": "Falls by half",
+        "foil": "Doubles",
+        "why": "The same demand is divided across twice the workers."
+      }
+    ]
+  },
+  {
+    "id": "1.1/9",
+    "title": "Route at the right layer",
+    "rule": "HTTP paths are application data. TCP connections use transport routing.",
+    "checks": [
+      {
+        "prompt": "Route /checkout to a separate service. Pick…",
+        "answer": "Application Load Balancer",
+        "foil": "Network Load Balancer",
+        "why": "An ALB can evaluate HTTP paths."
+      },
+      {
+        "prompt": "Handle raw TCP with static zonal IPs. Pick…",
+        "answer": "Network Load Balancer",
+        "foil": "HTTP path rule",
+        "why": "An NLB handles transport connections."
+      }
+    ]
+  },
+  {
+    "id": "1.1/10",
+    "title": "Work at the edge",
+    "rule": "Small viewer-request rewrites fit lightweight edge code.",
+    "checks": [
+      {
+        "prompt": "Normalize a URL before the cache lookup. Run at…",
+        "answer": "Viewer request",
+        "foil": "Database commit",
+        "why": "The cache key can use the normalized request."
+      },
+      {
+        "prompt": "An operation needs a long database transaction. Place it…",
+        "answer": "In the regional application",
+        "foil": "In a CloudFront Function",
+        "why": "Lightweight edge functions have tight execution limits."
+      }
+    ]
+  },
+  {
+    "id": "1.1/11",
+    "title": "Remember a socket",
+    "rule": "A WebSocket handler may change between messages. Persist the connection ID.",
+    "checks": [
+      {
+        "prompt": "A later worker must notify one client. Store…",
+        "answer": "User-to-connection mapping",
+        "foil": "A local connection list",
+        "why": "The connection ID identifies the client callback target."
+      },
+      {
+        "prompt": "A client disconnects. What should expire?",
+        "answer": "Its stored connection mapping",
+        "foil": "Every active connection",
+        "why": "Cleanup prevents sends to stale connections."
+      }
+    ]
+  },
+  {
+    "id": "1.1/12",
+    "title": "Keep tenants apart",
+    "rule": "Derive the tenant from authenticated identity and enforce it at data access.",
+    "checks": [
+      {
+        "prompt": "Which tenant identifier should authorize a read?",
+        "answer": "Verified identity claim",
+        "foil": "Request body alone",
+        "why": "A caller can edit the request body."
+      },
+      {
+        "prompt": "Two tenants use the same file name. The storage key needs…",
+        "answer": "A tenant boundary",
+        "foil": "A shared timestamp prefix",
+        "why": "Tenant-scoped keys avoid cross-tenant collisions."
+      }
+    ]
+  },
+  {
+    "id": "1.2/0",
+    "title": "Keep inference private",
+    "rule": "Network reachability and model permissions solve different problems.",
+    "checks": [
+      {
+        "prompt": "Call Bedrock without public internet routing. Use…",
+        "answer": "An interface endpoint",
+        "foil": "A public endpoint with TLS",
+        "why": "An interface endpoint supplies the private network path."
+      },
+      {
+        "prompt": "The endpoint works. Who may invoke the model?",
+        "answer": "An authorized IAM principal",
+        "foil": "Every reachable caller",
+        "why": "IAM still governs the model operation."
+      }
+    ]
+  },
+  {
+    "id": "1.2/1",
+    "title": "Give an agent one job",
+    "rule": "Constrain each tool to the actions and resources its caller needs.",
+    "checks": [
+      {
+        "prompt": "An assistant reads order status. Grant…",
+        "answer": "Read access to permitted orders",
+        "foil": "Administrator access",
+        "why": "Tool authority should match the task."
+      },
+      {
+        "prompt": "A refund tool receives an order ID. Check…",
+        "answer": "Caller authority for that order",
+        "foil": "Whether the ID is well formed",
+        "why": "A valid identifier does not establish ownership."
+      }
+    ]
+  },
+  {
+    "id": "1.2/2",
+    "title": "Match inference to time",
+    "rule": "Interactive replies and overnight inference batches have different latency needs.",
+    "checks": [
+      {
+        "prompt": "An overnight job scores a million records. Prefer…",
+        "answer": "Batch inference",
+        "foil": "A synchronous request per user",
+        "why": "Batch execution fits work without an interactive deadline."
+      },
+      {
+        "prompt": "A chat user waits for the first words. Prefer…",
+        "answer": "Streaming response",
+        "foil": "Overnight batch",
+        "why": "Streaming exposes output as it becomes available."
+      }
+    ]
+  },
+  {
+    "id": "1.2/3",
+    "title": "Find the missing passage",
+    "rule": "Retrieval selects context before a model writes an answer.",
+    "checks": [
+      {
+        "prompt": "The correct passage never appears in the top results. Inspect…",
+        "answer": "Chunking and retrieval",
+        "foil": "Answer length",
+        "why": "Generation cannot reliably cite missing context."
+      },
+      {
+        "prompt": "The passage is present but the answer ignores it. Inspect…",
+        "answer": "Grounding instructions",
+        "foil": "Ingestion throughput first",
+        "why": "The failure occurs after retrieval."
+      }
+    ]
+  },
+  {
+    "id": "1.3/0",
+    "title": "Lose an entire site",
+    "rule": "Redundant circuits should survive the failure domain named in the requirement.",
+    "checks": [
+      {
+        "prompt": "Two circuits terminate at one site. What remains shared?",
+        "answer": "Colocation facility",
+        "foil": "Circuit identifier",
+        "why": "One facility outage can remove both circuits."
+      },
+      {
+        "prompt": "Prove the alternate site works by…",
+        "answer": "Testing routed failover",
+        "foil": "Counting ordered circuits",
+        "why": "A circuit is useful only if routes and traffic converge."
+      }
+    ]
+  },
+  {
+    "id": "1.3/1",
+    "title": "Copy or mount?",
+    "rule": "A transfer job moves files. A gateway can expose a file protocol.",
+    "checks": [
+      {
+        "prompt": "Copy a NAS dataset to S3 overnight. Choose…",
+        "answer": "DataSync",
+        "foil": "An S3 File Gateway alone",
+        "why": "DataSync transfers files between supported locations."
+      },
+      {
+        "prompt": "Keep an on-premises SMB interface backed by S3. Choose…",
+        "answer": "S3 File Gateway",
+        "foil": "A one-time copy job",
+        "why": "The gateway serves the continuing file interface."
+      }
+    ]
+  },
+  {
+    "id": "1.3/2",
+    "title": "Wrap the old API",
+    "rule": "An adapter translates an old interface while consumers adopt a new contract.",
+    "checks": [
+      {
+        "prompt": "A legacy SOAP backend must serve a JSON client. Add…",
+        "answer": "A translating adapter",
+        "foil": "A DNS alias alone",
+        "why": "DNS cannot translate a payload."
+      },
+      {
+        "prompt": "Protect the legacy dependency during retries with…",
+        "answer": "Bounded retries",
+        "foil": "Unlimited parallel retries",
+        "why": "Retry limits reduce pressure on a failing backend."
+      }
+    ]
+  },
+  {
+    "id": "1.3/3",
+    "title": "Follow the DNS query",
+    "rule": "Resolver endpoint direction follows where the query enters or leaves AWS.",
+    "checks": [
+      {
+        "prompt": "On-premises clients query a private hosted zone. Use…",
+        "answer": "Inbound endpoint",
+        "foil": "Outbound endpoint",
+        "why": "The query enters the VPC resolver."
+      },
+      {
+        "prompt": "VPC clients query a corporate DNS zone. Use…",
+        "answer": "Outbound endpoint and rule",
+        "foil": "Inbound endpoint alone",
+        "why": "The rule forwards matching queries to corporate DNS."
+      }
+    ]
+  },
+  {
+    "id": "1.3/4",
+    "title": "Locate the constraint",
+    "rule": "Choose infrastructure placement from latency and physical residency needs.",
+    "checks": [
+      {
+        "prompt": "Compute must run inside a company facility. Evaluate…",
+        "answer": "AWS Outposts",
+        "foil": "A distant Region",
+        "why": "Outposts places AWS infrastructure on premises."
+      },
+      {
+        "prompt": "Users need low latency in a supported metro area. Evaluate…",
+        "answer": "A Local Zone",
+        "foil": "A regional deployment farther away",
+        "why": "A Local Zone brings selected compute closer to users."
+      }
+    ]
+  },
+  {
+    "id": "1.4/0",
+    "title": "Expose a service",
+    "rule": "PrivateLink exposes a named service. Peering connects network address spaces.",
+    "checks": [
+      {
+        "prompt": "Consumers have overlapping CIDRs and need one service. Pick…",
+        "answer": "PrivateLink",
+        "foil": "VPC peering",
+        "why": "Overlapping ranges prevent peering between those VPCs."
+      },
+      {
+        "prompt": "Two nonoverlapping VPCs need direct routed traffic. Pick…",
+        "answer": "VPC peering",
+        "foil": "An S3 gateway endpoint",
+        "why": "Peering provides the routed relationship."
+      }
+    ]
+  },
+  {
+    "id": "1.4/1",
+    "title": "Leave address room",
+    "rule": "A subnet plan must accommodate interfaces and future connected networks.",
+    "checks": [
+      {
+        "prompt": "Two VPCs that must peer use identical CIDRs. What blocks routing?",
+        "answer": "Address overlap",
+        "foil": "Different account names",
+        "why": "Matching prefixes make destinations ambiguous."
+      },
+      {
+        "prompt": "Before allocating the next VPC range, consult…",
+        "answer": "The organization’s IPAM pools",
+        "foil": "Only current subnet utilization",
+        "why": "Coordinated allocation reduces future overlap."
+      }
+    ]
+  },
+  {
+    "id": "1.4/2",
+    "title": "Filter the right traffic",
+    "rule": "Security groups are stateful. Network ACLs are stateless subnet controls.",
+    "checks": [
+      {
+        "prompt": "An allowed connection returns traffic. Which control tracks the flow?",
+        "answer": "Security group",
+        "foil": "Network ACL",
+        "why": "Security groups recognize return traffic."
+      },
+      {
+        "prompt": "A subnet ACL allows inbound TCP. What else must it allow?",
+        "answer": "The required outbound return traffic",
+        "foil": "Only inbound DNS",
+        "why": "Each direction is evaluated independently."
+      }
+    ]
+  },
+  {
+    "id": "1.4/3",
+    "title": "Add IPv6 deliberately",
+    "rule": "IPv6 has its own routes and security rules.",
+    "checks": [
+      {
+        "prompt": "Private instances initiate IPv6 internet connections only. Use…",
+        "answer": "Egress-only internet gateway",
+        "foil": "An IPv4 NAT route alone",
+        "why": "The egress-only gateway handles outbound IPv6 connections."
+      },
+      {
+        "prompt": "An IPv4 allow rule exists. For an IPv6 client, check…",
+        "answer": "IPv6 security rules",
+        "foil": "Only the IPv4 subnet mask",
+        "why": "Address-family rules apply separately."
+      }
+    ]
+  },
+  {
+    "id": "1.4/4",
+    "title": "Route DNS or traffic?",
+    "rule": "Route 53 returns DNS answers. Global Accelerator offers static anycast entry points.",
+    "checks": [
+      {
+        "prompt": "Clients allowlist fixed global entry IPs. Choose…",
+        "answer": "Global Accelerator",
+        "foil": "A latency DNS record alone",
+        "why": "The accelerator supplies static anycast addresses."
+      },
+      {
+        "prompt": "DNS failover changed an answer. Why do some clients lag?",
+        "answer": "Cached DNS answers",
+        "foil": "Missing anycast weights",
+        "why": "Resolvers may retain the old answer until expiry."
+      }
+    ]
+  },
+  {
+    "id": "1.5/0",
+    "title": "Give files a table",
+    "rule": "A table format can add snapshots and transactions to objects in a lake.",
+    "checks": [
+      {
+        "prompt": "Several writers need transactional updates on S3. Pick…",
+        "answer": "Apache Iceberg",
+        "foil": "A partition naming convention",
+        "why": "Table metadata coordinates commits."
+      },
+      {
+        "prompt": "Read the table as it existed yesterday using…",
+        "answer": "A retained snapshot",
+        "foil": "The latest prefix name",
+        "why": "Snapshot metadata identifies a consistent historical version."
+      }
+    ]
+  },
+  {
+    "id": "1.5/1",
+    "title": "Fresh now, complete later",
+    "rule": "An online feature store serves fast lookups; an offline store supports historical training.",
+    "checks": [
+      {
+        "prompt": "A live request needs one entity’s current features. Read…",
+        "answer": "Online store",
+        "foil": "A historical lake scan",
+        "why": "Online storage targets low-latency lookups."
+      },
+      {
+        "prompt": "Build training examples as of last month. Read…",
+        "answer": "Point-in-time historical features",
+        "foil": "Today’s feature values",
+        "why": "Historical values avoid leaking later information."
+      }
+    ]
+  },
+  {
+    "id": "1.5/2",
+    "title": "Start with access patterns",
+    "rule": "Database choice follows how data must be queried and changed.",
+    "checks": [
+      {
+        "prompt": "Known partition-key lookups at scale. Consider…",
+        "answer": "DynamoDB",
+        "foil": "An analytical warehouse",
+        "why": "Key-oriented access fits DynamoDB."
+      },
+      {
+        "prompt": "Transactions join customers, orders and invoices. Consider…",
+        "answer": "A relational database",
+        "foil": "A key-value store without joins",
+        "why": "Relational engines support joins and transactions."
+      }
+    ]
+  },
+  {
+    "id": "1.5/3",
+    "title": "Separate scaling from recovery",
+    "rule": "A read replica, failover standby, and remote copy address different needs.",
+    "checks": [
+      {
+        "prompt": "Offload reporting reads from an RDS primary. Choose…",
+        "answer": "A readable replica",
+        "foil": "A traditional single standby",
+        "why": "Readable replicas can serve queries."
+      },
+      {
+        "prompt": "Recover from loss of the entire Region. Require…",
+        "answer": "A recovery copy outside it",
+        "foil": "Another AZ in the same Region",
+        "why": "Regional loss includes all its AZs."
+      }
+    ]
+  },
+  {
+    "id": "1.5/4",
+    "title": "Pick the storage interface",
+    "rule": "Block, file and object storage expose different application interfaces.",
+    "checks": [
+      {
+        "prompt": "Linux hosts concurrently mount the same NFS files. Choose…",
+        "answer": "EFS",
+        "foil": "S3 object API",
+        "why": "EFS provides shared file semantics."
+      },
+      {
+        "prompt": "An EC2 database needs an attached block device. Choose…",
+        "answer": "EBS",
+        "foil": "A shared NFS mount",
+        "why": "EBS exposes block volumes."
+      }
+    ]
+  },
+  {
+    "id": "1.5/5",
+    "title": "Decide what stale means",
+    "rule": "A cache needs an expiry policy and a path back to authoritative data.",
+    "checks": [
+      {
+        "prompt": "A cache-aside read misses. Fetch from…",
+        "answer": "The authoritative store",
+        "foil": "Another missing key",
+        "why": "The application loads and caches the authoritative value."
+      },
+      {
+        "prompt": "A price may be stale for at most a minute. Bound…",
+        "answer": "TTL and invalidation delay",
+        "foil": "Cache capacity alone",
+        "why": "Freshness depends on how long old values can survive."
+      }
+    ]
+  },
+  {
+    "id": "1.5/6",
+    "title": "Share only what is needed",
+    "rule": "Sharing governed tables and sharing approved results expose different amounts of data.",
+    "checks": [
+      {
+        "prompt": "A partner may consume only approved aggregate analyses. Evaluate…",
+        "answer": "AWS Clean Rooms controls",
+        "foil": "Unrestricted table export",
+        "why": "Analysis rules constrain permitted collaboration."
+      },
+      {
+        "prompt": "Teams need governed table access across accounts. Evaluate…",
+        "answer": "Lake Formation permissions",
+        "foil": "Emailing query results",
+        "why": "Catalog and data permissions govern continued access."
+      }
+    ]
+  }
+]

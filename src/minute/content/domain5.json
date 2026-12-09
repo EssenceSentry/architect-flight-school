@@ -1,0 +1,401 @@
+[
+  {
+    "id": "5.1/0",
+    "title": "Inspect the planned change",
+    "rule": "CDK synthesizes CloudFormation templates. Change sets preview proposed resource changes.",
+    "checks": [
+      {
+        "prompt": "Which artifact does CDK synthesize for CloudFormation?",
+        "answer": "A template",
+        "foil": "A billing report",
+        "why": "The template describes the desired infrastructure."
+      },
+      {
+        "prompt": "Before applying a change, inspect which resources may…",
+        "answer": "Be replaced",
+        "foil": "Change their account owner automatically",
+        "why": "Replacement can affect data or availability."
+      }
+    ]
+  },
+  {
+    "id": "5.1/1",
+    "title": "Prevent or detect?",
+    "rule": "Deployment checks prevent invalid resources. Drift detection finds later divergence.",
+    "checks": [
+      {
+        "prompt": "Reject a noncompliant template before provisioning with…",
+        "answer": "A deployment policy check",
+        "foil": "A weekly cost export",
+        "why": "Preventive checks evaluate the proposed configuration."
+      },
+      {
+        "prompt": "An operator edits the resource tomorrow. Detect it with…",
+        "answer": "Configuration monitoring",
+        "foil": "Yesterday’s template approval",
+        "why": "A successful deployment cannot observe later changes."
+      }
+    ]
+  },
+  {
+    "id": "5.1/2",
+    "title": "Fetch the secret at the right time",
+    "rule": "A deployment-time secret reference and a runtime read refresh at different times.",
+    "checks": [
+      {
+        "prompt": "An app must pick up rotated credentials without redeployment. Use…",
+        "answer": "A runtime secret retrieval strategy",
+        "foil": "A password baked into the image",
+        "why": "Runtime retrieval can refresh changed values."
+      },
+      {
+        "prompt": "What should appear in a template repository?",
+        "answer": "A secret reference",
+        "foil": "The plaintext secret",
+        "why": "A reference keeps secret material out of source."
+      }
+    ]
+  },
+  {
+    "id": "5.1/3",
+    "title": "Roll out across accounts",
+    "rule": "StackSets deploy a common stack across target accounts and Regions.",
+    "checks": [
+      {
+        "prompt": "Roll out a baseline to an OU. Choose…",
+        "answer": "CloudFormation StackSets",
+        "foil": "One manually copied console session",
+        "why": "StackSets manage multiple stack instances."
+      },
+      {
+        "prompt": "Limit the impact of a bad rollout with…",
+        "answer": "Concurrency and failure tolerance",
+        "foil": "Unlimited simultaneous updates",
+        "why": "Rollout limits contain the initial impact."
+      }
+    ]
+  },
+  {
+    "id": "5.2/0",
+    "title": "Promote the tested artifact",
+    "rule": "Build once, test those exact bytes, then promote the artifact.",
+    "checks": [
+      {
+        "prompt": "Production should receive…",
+        "answer": "The digest tested in staging",
+        "foil": "A fresh build from the same branch",
+        "why": "A new build can resolve different dependencies."
+      },
+      {
+        "prompt": "Which metadata links a deployed image to the build?",
+        "answer": "Artifact digest and provenance",
+        "foil": "A mutable display name",
+        "why": "A content identifier ties evidence to the release."
+      }
+    ]
+  },
+  {
+    "id": "5.2/1",
+    "title": "Scan or sign?",
+    "rule": "A scan finds known exposures. A signature authenticates a publisher or artifact.",
+    "checks": [
+      {
+        "prompt": "Need to establish the image publisher. Verify…",
+        "answer": "The image signature",
+        "foil": "Only a vulnerability count",
+        "why": "A scan does not identify the publisher."
+      },
+      {
+        "prompt": "A signed image may still need…",
+        "answer": "A vulnerability assessment",
+        "foil": "No further checks",
+        "why": "A trusted publisher can ship vulnerable dependencies."
+      }
+    ]
+  },
+  {
+    "id": "5.2/2",
+    "title": "Delegate deployment",
+    "rule": "A central pipeline can assume a scoped deployment role in the target account.",
+    "checks": [
+      {
+        "prompt": "Cross-account deployment should use…",
+        "answer": "Temporary role credentials",
+        "foil": "An administrator key in source",
+        "why": "Role sessions can be scoped and audited."
+      },
+      {
+        "prompt": "The target cannot decrypt a build artifact. Inspect…",
+        "answer": "KMS key and caller permissions",
+        "foil": "Only the deployment role trust",
+        "why": "Encrypted artifact access has a separate authorization path."
+      }
+    ]
+  },
+  {
+    "id": "5.2/3",
+    "title": "Test the AI change",
+    "rule": "A model or prompt release needs a versioned evaluation set and explicit acceptance criteria.",
+    "checks": [
+      {
+        "prompt": "Compare two prompts fairly using…",
+        "answer": "The same representative test set",
+        "foil": "Different hand-picked examples",
+        "why": "A shared set makes differences interpretable."
+      },
+      {
+        "prompt": "Accuracy improves but safety cases regress. Check…",
+        "answer": "The release thresholds per dimension",
+        "foil": "Only the mean score",
+        "why": "One aggregate can hide a release-blocking regression."
+      }
+    ]
+  },
+  {
+    "id": "5.2/4",
+    "title": "Shift a little traffic",
+    "rule": "A canary sends part of real traffic to the candidate while observing outcomes.",
+    "checks": [
+      {
+        "prompt": "Expose a new version to five percent first. Choose…",
+        "answer": "Canary deployment",
+        "foil": "All-at-once deployment",
+        "why": "A small initial cohort limits exposure."
+      },
+      {
+        "prompt": "The candidate crosses its failure threshold. Act on…",
+        "answer": "Rollback criteria",
+        "foil": "The deployment schedule alone",
+        "why": "Observed regressions should govern continuation."
+      }
+    ]
+  },
+  {
+    "id": "5.3/0",
+    "title": "Metric, log or trace?",
+    "rule": "Metrics summarize signals. Traces follow one request through services.",
+    "checks": [
+      {
+        "prompt": "Find the slow dependency in one checkout. Inspect…",
+        "answer": "A distributed trace",
+        "foil": "Only fleet CPU average",
+        "why": "Spans attribute latency across the request path."
+      },
+      {
+        "prompt": "Track error rate over a week. Start with…",
+        "answer": "An aggregated metric",
+        "foil": "One request trace",
+        "why": "Metrics summarize many requests over time."
+      }
+    ]
+  },
+  {
+    "id": "5.3/1",
+    "title": "Look below the average",
+    "rule": "Fleet averages can hide one failing pod, task or container.",
+    "checks": [
+      {
+        "prompt": "Cluster CPU looks fine but one task is throttled. Inspect…",
+        "answer": "Per-task telemetry",
+        "foil": "Only the cluster mean",
+        "why": "Aggregation can hide the outlier."
+      },
+      {
+        "prompt": "To associate errors with the deployment, retain…",
+        "answer": "Workload and version identifiers",
+        "foil": "Only the cluster-wide average",
+        "why": "Dimensions connect symptoms to a release."
+      }
+    ]
+  },
+  {
+    "id": "5.3/2",
+    "title": "Route logs by age",
+    "rule": "Stream fresh logs for operations and move historical data to suitable storage.",
+    "checks": [
+      {
+        "prompt": "Continuously send matching CloudWatch Logs events downstream with…",
+        "answer": "A subscription filter",
+        "foil": "A one-time screenshot",
+        "why": "Subscriptions deliver new matching events."
+      },
+      {
+        "prompt": "Store rarely queried historical logs cheaply and query selectively with…",
+        "answer": "S3 and Athena",
+        "foil": "An always-hot dashboard",
+        "why": "Object storage separates retention from query execution."
+      }
+    ]
+  },
+  {
+    "id": "5.3/3",
+    "title": "Alert the right responder",
+    "rule": "An alarm should lead to a response suited to urgency and ownership.",
+    "checks": [
+      {
+        "prompt": "A user-facing outage needs immediate action. Notify…",
+        "answer": "The accountable on-call responder",
+        "foil": "Only the monthly report",
+        "why": "Urgent symptoms need a timely response path."
+      },
+      {
+        "prompt": "Several alarms share one upstream failure. Reduce noise with…",
+        "answer": "Correlated or composite signals",
+        "foil": "A separate page per symptom",
+        "why": "Correlation helps avoid repeated pages for one incident."
+      }
+    ]
+  },
+  {
+    "id": "5.3/4",
+    "title": "Observe model behavior",
+    "rule": "Infrastructure health and model quality require different evidence.",
+    "checks": [
+      {
+        "prompt": "Latency is normal but answers are unsupported. Measure…",
+        "answer": "Groundedness on reviewed examples",
+        "foil": "CPU utilization alone",
+        "why": "Healthy infrastructure cannot establish answer quality."
+      },
+      {
+        "prompt": "An agent loops through tools repeatedly. Capture…",
+        "answer": "Tool calls and step counts",
+        "foil": "Only final response length",
+        "why": "Execution traces reveal repeated actions."
+      }
+    ]
+  },
+  {
+    "id": "5.3/5",
+    "title": "Synthetic or real user?",
+    "rule": "Canaries replay scripted journeys. Real-user monitoring samples actual client experiences.",
+    "checks": [
+      {
+        "prompt": "Detect checkout failure before customers arrive. Use…",
+        "answer": "A scheduled synthetic journey",
+        "foil": "Real-user traffic alone",
+        "why": "A canary generates its own test requests."
+      },
+      {
+        "prompt": "Compare real browser performance across devices. Use…",
+        "answer": "Real-user monitoring",
+        "foil": "Only a server heartbeat",
+        "why": "Client telemetry captures actual user environments."
+      }
+    ]
+  },
+  {
+    "id": "5.3/6",
+    "title": "Spend the error budget",
+    "rule": "An SLO states a reliability target. Burn rate shows how quickly errors consume its budget.",
+    "checks": [
+      {
+        "prompt": "A service has a monthly success target. Define the SLI from…",
+        "answer": "Successful eligible requests",
+        "foil": "Only machines running",
+        "why": "An SLI measures the user-facing promise."
+      },
+      {
+        "prompt": "Errors consume the monthly budget unusually quickly. Alert on…",
+        "answer": "High burn rate",
+        "foil": "Only month-end totals",
+        "why": "Burn rate exposes a threat before the period ends."
+      }
+    ]
+  },
+  {
+    "id": "5.4/0",
+    "title": "Plan for quota headroom",
+    "rule": "A scaling policy cannot exceed a binding service quota.",
+    "checks": [
+      {
+        "prompt": "A launch would exceed an account quota. Before launch…",
+        "answer": "Request headroom and verify approval",
+        "foil": "Only raise desired capacity",
+        "why": "A desired count cannot bypass a service quota."
+      },
+      {
+        "prompt": "Route account-specific AWS maintenance information from…",
+        "answer": "AWS Health events",
+        "foil": "An EC2 status-check alarm",
+        "why": "AWS Health reports relevant scheduled changes and issues."
+      }
+    ]
+  },
+  {
+    "id": "5.4/1",
+    "title": "Contain the repair",
+    "rule": "Automation can magnify a fault if it changes the entire fleet at once.",
+    "checks": [
+      {
+        "prompt": "Deploy an automated repair first to…",
+        "answer": "A bounded cohort",
+        "foil": "Every production cell",
+        "why": "A small cohort limits the impact of a bad fix."
+      },
+      {
+        "prompt": "Which signal should stop further rollout?",
+        "answer": "A violated health threshold",
+        "foil": "Only the repair exit code",
+        "why": "A stop condition prevents spreading the regression."
+      }
+    ]
+  },
+  {
+    "id": "5.4/2",
+    "title": "Scale on demand",
+    "rule": "A scaling signal should track the work each unit of capacity must handle.",
+    "checks": [
+      {
+        "prompt": "For asynchronous workers, target…",
+        "answer": "Backlog per worker",
+        "foil": "Total registered users",
+        "why": "Per-worker backlog reflects load on processing capacity."
+      },
+      {
+        "prompt": "Adding workers leaves the database saturated. Scale or protect…",
+        "answer": "The constrained dependency",
+        "foil": "Only the worker fleet",
+        "why": "More callers can worsen a downstream bottleneck."
+      }
+    ]
+  },
+  {
+    "id": "5.4/3",
+    "title": "Check the failing layer",
+    "rule": "A host heartbeat cannot prove an application completes its job.",
+    "checks": [
+      {
+        "prompt": "A process responds to ping but fails every booking. Test…",
+        "answer": "A booking-level health signal",
+        "foil": "Only ICMP reachability",
+        "why": "The health check must detect the actual failure."
+      },
+      {
+        "prompt": "Before automatic replacement, confirm the issue is…",
+        "answer": "Local and recoverable by replacement",
+        "foil": "A shared database outage",
+        "why": "Replacing healthy callers will not fix their dependency."
+      }
+    ]
+  },
+  {
+    "id": "5.4/4",
+    "title": "Make a runbook repeatable",
+    "rule": "Incident automation needs scoped actions, safe retries and verification.",
+    "checks": [
+      {
+        "prompt": "A runbook runs twice after a timeout. Its steps should be…",
+        "answer": "Idempotent",
+        "foil": "Blindly additive",
+        "why": "Repeating a step should preserve the intended state."
+      },
+      {
+        "prompt": "What ends a recovery runbook?",
+        "answer": "Verification of service recovery",
+        "foil": "The final command being sent",
+        "why": "An issued command does not prove the workload recovered."
+      }
+    ]
+  }
+]

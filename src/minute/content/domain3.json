@@ -1,0 +1,496 @@
+[
+  {
+    "id": "3.1/0",
+    "title": "Commit the floor",
+    "rule": "Commitments fit predictable baseline usage; spare capacity fits interruptible work.",
+    "checks": [
+      {
+        "prompt": "Steady eligible compute runs every hour. Evaluate…",
+        "answer": "Savings Plans",
+        "foil": "Spot alone",
+        "why": "A steady floor can consume a recurring commitment."
+      },
+      {
+        "prompt": "A retryable batch job tolerates interruption. Evaluate…",
+        "answer": "Spot capacity",
+        "foil": "A maximum long-term commitment",
+        "why": "Checkpointed work can use spare capacity."
+      }
+    ]
+  },
+  {
+    "id": "3.1/1",
+    "title": "Price the unit",
+    "rule": "Compare costs using the billable unit and actual demand profile.",
+    "checks": [
+      {
+        "prompt": "A service charges per GB processed. Which input matters?",
+        "answer": "Processed bytes",
+        "foil": "Only request count",
+        "why": "Unit price must be multiplied by billed usage."
+      },
+      {
+        "prompt": "Two designs handle different volumes. Compare…",
+        "answer": "Cost per successful transaction",
+        "foil": "Total spend alone",
+        "why": "A common output unit makes the comparison meaningful."
+      }
+    ]
+  },
+  {
+    "id": "3.1/2",
+    "title": "Benchmark completed work",
+    "rule": "A lower unit price helps only if the workload finishes efficiently.",
+    "checks": [
+      {
+        "prompt": "Compare x86 and Graviton for a worker. Hold constant…",
+        "answer": "Workload and success criteria",
+        "foil": "Equal instance counts only",
+        "why": "Comparable tests use equal work and service objectives."
+      },
+      {
+        "prompt": "A cheaper worker needs many more retries. Measure…",
+        "answer": "Cost per completed job",
+        "foil": "Price per second alone",
+        "why": "Retries consume billable resources."
+      }
+    ]
+  },
+  {
+    "id": "3.1/3",
+    "title": "Find the binding resource",
+    "rule": "Rightsizing starts with the resource that limits performance.",
+    "checks": [
+      {
+        "prompt": "CPU stays low but memory is exhausted. Prioritize…",
+        "answer": "Memory headroom",
+        "foil": "Fewer vCPUs alone",
+        "why": "CPU averages conceal memory pressure."
+      },
+      {
+        "prompt": "After resizing, verify…",
+        "answer": "Latency and throughput under load",
+        "foil": "Only the new list price",
+        "why": "A cheaper size must still meet the workload target."
+      }
+    ]
+  },
+  {
+    "id": "3.1/4",
+    "title": "Price inference demand",
+    "rule": "Steady inference and bursty requests produce different utilization.",
+    "checks": [
+      {
+        "prompt": "Unpredictable sporadic model calls. Start comparing…",
+        "answer": "On-demand inference",
+        "foil": "A large fixed commitment",
+        "why": "Pay-per-use avoids idle committed capacity."
+      },
+      {
+        "prompt": "Before buying provisioned throughput, measure…",
+        "answer": "Sustained demand and required latency",
+        "foil": "The longest prompt alone",
+        "why": "Useful capacity depends on throughput over time."
+      }
+    ]
+  },
+  {
+    "id": "3.1/5",
+    "title": "Host the model for the deadline",
+    "rule": "Real-time, asynchronous and batch hosting fit different response contracts.",
+    "checks": [
+      {
+        "prompt": "A user needs an immediate prediction. Choose…",
+        "answer": "A real-time endpoint",
+        "foil": "An overnight batch transform",
+        "why": "Interactive calls need a live serving path."
+      },
+      {
+        "prompt": "A nightly file needs offline predictions. Choose…",
+        "answer": "Batch transform",
+        "foil": "An always-on endpoint by default",
+        "why": "Batch jobs process a bounded dataset."
+      }
+    ]
+  },
+  {
+    "id": "3.1/6",
+    "title": "Reuse the stable prefix",
+    "rule": "Prompt caching helps when eligible prefixes actually repeat.",
+    "checks": [
+      {
+        "prompt": "Where should the reusable instruction block go?",
+        "answer": "At the stable prefix",
+        "foil": "After unique request data",
+        "why": "A changing prefix interferes with reuse."
+      },
+      {
+        "prompt": "Evaluate savings by counting…",
+        "answer": "Hits, writes and misses",
+        "foil": "Only the cheapest hit price",
+        "why": "Cache creation and uncached requests still cost money."
+      }
+    ]
+  },
+  {
+    "id": "3.2/0",
+    "title": "Avoid useless cache keys",
+    "rule": "A cache key should distinguish responses the origin actually varies.",
+    "checks": [
+      {
+        "prompt": "An inert tracking ID is unique per request. Remove it from…",
+        "answer": "The cache key",
+        "foil": "The content itself",
+        "why": "Unique keys prevent equivalent responses from being reused."
+      },
+      {
+        "prompt": "The origin returns different languages. Keep…",
+        "answer": "The language variant in the key",
+        "foil": "One key for all languages",
+        "why": "Shared keys could serve the wrong language."
+      }
+    ]
+  },
+  {
+    "id": "3.2/1",
+    "title": "Count billed hops",
+    "rule": "Follow the actual byte path through zones, gateways and endpoints.",
+    "checks": [
+      {
+        "prompt": "Traffic crosses a NAT gateway. Include…",
+        "answer": "Gateway processing charges",
+        "foil": "Only destination storage",
+        "why": "Network intermediaries can bill per byte."
+      },
+      {
+        "prompt": "Compare a gateway endpoint with NAT for S3. First measure…",
+        "answer": "S3-bound traffic on NAT",
+        "foil": "All account network traffic",
+        "why": "Only traffic moved off NAT changes that path’s processing."
+      }
+    ]
+  },
+  {
+    "id": "3.2/2",
+    "title": "Replicate to a purpose",
+    "rule": "Extra copies incur storage and transfer costs while serving recovery or locality.",
+    "checks": [
+      {
+        "prompt": "A second Region exists for recovery. Set replication from…",
+        "answer": "Required RPO and residency",
+        "foil": "A default copy-everywhere rule",
+        "why": "The objective determines which data needs another copy."
+      },
+      {
+        "prompt": "A read-only remote copy gets no reads or recovery use. Revisit…",
+        "answer": "The replica’s purpose and cost",
+        "foil": "Only the source storage class",
+        "why": "An unused replica still consumes resources."
+      }
+    ]
+  },
+  {
+    "id": "3.2/3",
+    "title": "Price every replica",
+    "rule": "DynamoDB global tables apply writes across replica Regions.",
+    "checks": [
+      {
+        "prompt": "Add a third replica. What write cost must be modeled?",
+        "answer": "Replicated writes there",
+        "foil": "Only the client’s original write",
+        "why": "Each replica maintains its own data copy."
+      },
+      {
+        "prompt": "Local reads serve users closer but also require…",
+        "answer": "Regional storage and read capacity costs",
+        "foil": "No local resources",
+        "why": "Latency benefits come with regional resource usage."
+      }
+    ]
+  },
+  {
+    "id": "3.2/4",
+    "title": "Endpoint or transit hub?",
+    "rule": "Private endpoint access and broad routed connectivity have different cost drivers.",
+    "checks": [
+      {
+        "prompt": "One service must reach many VPCs. Compare endpoint cost by…",
+        "answer": "Endpoint hours and processed bytes",
+        "foil": "Only VPC count",
+        "why": "Both fixed and usage components can matter."
+      },
+      {
+        "prompt": "Workloads need routed access to many networks. Evaluate…",
+        "answer": "Transit Gateway routes and processing",
+        "foil": "One service endpoint alone",
+        "why": "A service endpoint cannot route arbitrary prefixes."
+      }
+    ]
+  },
+  {
+    "id": "3.2/5",
+    "title": "Locate inference deliberately",
+    "rule": "An inference profile can route model calls across eligible Regions.",
+    "checks": [
+      {
+        "prompt": "Data must stay in an approved geography. Inspect…",
+        "answer": "The profile’s destination Regions",
+        "foil": "Only the caller’s Region",
+        "why": "Actual inference destinations matter for residency."
+      },
+      {
+        "prompt": "To compare two eligible profiles, measure…",
+        "answer": "Observed latency and billed usage",
+        "foil": "Only the advertised token price",
+        "why": "Routing benefits depend on workload and destination."
+      }
+    ]
+  },
+  {
+    "id": "3.3/0",
+    "title": "Name the cost owner",
+    "rule": "Consistent activated allocation tags connect resource usage with ownership.",
+    "checks": [
+      {
+        "prompt": "Teams want cost by application. Define…",
+        "answer": "A consistent application tag",
+        "foil": "Only the organization name",
+        "why": "A stable tag value groups eligible usage."
+      },
+      {
+        "prompt": "A new tag exists on resources. For billing reports, also…",
+        "answer": "Activate the cost allocation tag",
+        "foil": "Rename the billing account",
+        "why": "Resource tagging and billing activation are separate."
+      }
+    ]
+  },
+  {
+    "id": "3.3/1",
+    "title": "Choose the billing evidence",
+    "rule": "Cost Explorer supports exploration; detailed exports support line-item analysis.",
+    "checks": [
+      {
+        "prompt": "Quickly inspect a monthly service trend. Open…",
+        "answer": "Cost Explorer",
+        "foil": "A raw usage export first",
+        "why": "Cost Explorer groups and filters billing data."
+      },
+      {
+        "prompt": "Reconcile individual usage records in SQL. Query…",
+        "answer": "A detailed billing export",
+        "foil": "A monthly aggregated service chart",
+        "why": "Line items support granular reconciliation."
+      }
+    ]
+  },
+  {
+    "id": "3.3/2",
+    "title": "Enforce tags early",
+    "rule": "Tag visibility, naming consistency and creation requirements are separate controls.",
+    "checks": [
+      {
+        "prompt": "Standardize allowed spellings of an environment tag with…",
+        "answer": "A tag policy",
+        "foil": "A budget threshold",
+        "why": "Tag policies help enforce supported tag conventions."
+      },
+      {
+        "prompt": "To require tags on supported create calls, validate…",
+        "answer": "Request-tag conditions",
+        "foil": "Only the monthly cost report",
+        "why": "Creation controls prevent omissions before billing analysis."
+      }
+    ]
+  },
+  {
+    "id": "3.3/3",
+    "title": "Split shared costs",
+    "rule": "Shared allocations must reconcile to the original bill.",
+    "checks": [
+      {
+        "prompt": "Split a shared platform bill by tenants’ measured usage. Total shares should…",
+        "answer": "Equal the allocated bill",
+        "foil": "Exceed the bill for safety",
+        "why": "Reconciliation prevents double counting."
+      },
+      {
+        "prompt": "One charge lacks a reliable owner. Show it as…",
+        "answer": "Unallocated cost",
+        "foil": "An arbitrary tenant charge",
+        "why": "An explicit remainder preserves accounting accuracy."
+      }
+    ]
+  },
+  {
+    "id": "3.3/4",
+    "title": "Attribute model usage",
+    "rule": "Shared inference needs tenant-level metering to allocate cost.",
+    "checks": [
+      {
+        "prompt": "All tenants use one endpoint. Capture per request…",
+        "answer": "Tenant and token usage",
+        "foil": "Only endpoint uptime",
+        "why": "Usage records distinguish consumers sharing infrastructure."
+      },
+      {
+        "prompt": "Input and output have different rates. Weight…",
+        "answer": "Each token category separately",
+        "foil": "Every token at the input rate",
+        "why": "Category-specific pricing changes the allocation."
+      }
+    ]
+  },
+  {
+    "id": "3.3/5",
+    "title": "Budget or anomaly?",
+    "rule": "A budget compares spend against a plan. Anomaly detection flags unusual patterns.",
+    "checks": [
+      {
+        "prompt": "Alert at eighty percent of a planned limit. Choose…",
+        "answer": "AWS Budgets",
+        "foil": "A log retention policy",
+        "why": "Budgets track configured thresholds."
+      },
+      {
+        "prompt": "Find an unexpected spending pattern without a fixed threshold. Choose…",
+        "answer": "Cost Anomaly Detection",
+        "foil": "A fixed budget threshold",
+        "why": "Anomaly detection compares spend with an expected pattern."
+      }
+    ]
+  },
+  {
+    "id": "3.4/0",
+    "title": "Match retrieval to urgency",
+    "rule": "Storage price is only one part of an archive choice.",
+    "checks": [
+      {
+        "prompt": "Restore may take hours. Before archiving, confirm…",
+        "answer": "The recovery deadline allows it",
+        "foil": "Only the storage price",
+        "why": "Retrieval delay can violate an otherwise cheap design."
+      },
+      {
+        "prompt": "Cold objects are read frequently after all. Recalculate…",
+        "answer": "Retrieval and request charges",
+        "foil": "Only the storage rate",
+        "why": "Repeated retrieval can erase storage savings."
+      }
+    ]
+  },
+  {
+    "id": "3.4/1",
+    "title": "Cold files still need an interface",
+    "rule": "EFS lifecycle tiers keep a file interface with different access costs.",
+    "checks": [
+      {
+        "prompt": "A Linux application must retain NFS access to cold files. Evaluate…",
+        "answer": "EFS lifecycle transitions",
+        "foil": "Replacing paths with S3 URLs",
+        "why": "The file interface stays available."
+      },
+      {
+        "prompt": "Cold files suddenly become hot. Recheck…",
+        "answer": "Access charges and first-read latency",
+        "foil": "Only total file capacity",
+        "why": "Frequent access can change the best tier."
+      }
+    ]
+  },
+  {
+    "id": "3.4/2",
+    "title": "Buy the right EBS dimension",
+    "rule": "On gp3, capacity, IOPS and throughput can be tuned separately within limits.",
+    "checks": [
+      {
+        "prompt": "A volume is IOPS-bound with plenty of free space. Adjust…",
+        "answer": "Provisioned IOPS",
+        "foil": "Capacity solely to buy IOPS",
+        "why": "gp3 decouples these dimensions within its supported limits."
+      },
+      {
+        "prompt": "Large sequential transfers hit a bandwidth ceiling. Inspect…",
+        "answer": "Throughput in MiB/s",
+        "foil": "Only IOPS count",
+        "why": "Large operations can exhaust bandwidth first."
+      }
+    ]
+  },
+  {
+    "id": "3.4/3",
+    "title": "Commit after sizing",
+    "rule": "Match database commitments to eligible steady capacity after choosing an engine and size.",
+    "checks": [
+      {
+        "prompt": "The database will be downsized soon. Commit based on…",
+        "answer": "Validated post-change usage",
+        "foil": "Today’s oversized instance",
+        "why": "A mismatch can leave a commitment unused."
+      },
+      {
+        "prompt": "A reservation discounts eligible usage. Does it rightsize the database?",
+        "answer": "No, sizing is separate",
+        "foil": "Yes, automatically",
+        "why": "A pricing choice does not change resource configuration."
+      }
+    ]
+  },
+  {
+    "id": "3.4/4",
+    "title": "Choose DynamoDB capacity",
+    "rule": "Stable predictable traffic and highly variable traffic merit different capacity comparisons.",
+    "checks": [
+      {
+        "prompt": "New table traffic is unpredictable. Consider…",
+        "answer": "On-demand capacity",
+        "foil": "Fixed peak provisioning immediately",
+        "why": "On-demand follows request consumption."
+      },
+      {
+        "prompt": "A stable provisioned baseline is well measured. Compare…",
+        "answer": "Eligible reserved capacity",
+        "foil": "Archive retrieval pricing",
+        "why": "A commitment can cover sustained eligible demand."
+      }
+    ]
+  },
+  {
+    "id": "3.4/5",
+    "title": "Keep the recovery window",
+    "rule": "Backup retention should cover the business recovery window.",
+    "checks": [
+      {
+        "prompt": "A team must recover last month’s corruption. Keep…",
+        "answer": "A recovery point from before it",
+        "foil": "Only today’s snapshot",
+        "why": "Recent copies can already contain the corruption."
+      },
+      {
+        "prompt": "Before moving recovery points to cold storage, check…",
+        "answer": "Restore time and minimum retention",
+        "foil": "Only deletion timestamps",
+        "why": "Tier restrictions can affect both time and cost."
+      }
+    ]
+  },
+  {
+    "id": "3.4/6",
+    "title": "Cut noise at the source",
+    "rule": "Filtering low-value telemetry before ingestion can avoid ingestion cost.",
+    "checks": [
+      {
+        "prompt": "A debug stream overwhelms the logging bill. First examine…",
+        "answer": "Volume and diagnostic value",
+        "foil": "Retention duration alone",
+        "why": "Selectivity should preserve useful incident evidence."
+      },
+      {
+        "prompt": "Shortening retention reduces stored data. It primarily saves…",
+        "answer": "Storage charges",
+        "foil": "All past ingestion charges",
+        "why": "Ingestion already occurred before retention removed data."
+      }
+    ]
+  }
+]

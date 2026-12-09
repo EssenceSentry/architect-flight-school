@@ -1,6 +1,6 @@
 import { BookOpen, Milestone, RadioTower, Ticket } from "lucide-react"
 import { useState } from "react"
-import { anchorTitle, units } from "../course/catalog"
+import { anchorTitle, flightIndex, units } from "../course/catalog"
 import {
   correctPick,
   exercise,
@@ -12,6 +12,7 @@ import {
 import { campaign, campaignById, contracts, type Experiment, simulate } from "./campaign"
 import { examStages } from "./exam"
 import { RouteTrace } from "./route"
+import { workFlights } from "./workshops"
 
 type StudyProps = { s: Minutes; update: (fn: (s: Minutes) => Minutes) => void }
 export function StoryMap({ s, active }: { s: Minutes; active?: string }) {
@@ -40,6 +41,20 @@ export function StoryMap({ s, active }: { s: Minutes; active?: string }) {
             </li>
           ))}
       </ol>
+      <details className="journey-fold">
+        <summary>
+          Ticketing labs · {workFlights.filter((f) => s.cards[f.id]?.best === 2).length}/
+          {workFlights.length} mastered
+        </summary>
+        <ol className="show-history">
+          {workFlights.map((f) => (
+            <li key={f.id}>
+              Flight {flightIndex.get(f.id)! + 1} · {f.title}
+              {s.cards[f.id]?.best === 2 ? " · Mastered" : ""}
+            </li>
+          ))}
+        </ol>
+      </details>
     </>
   )
   return (

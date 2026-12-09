@@ -1,0 +1,138 @@
+.ticket-bench {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1rem 0;
+  min-width: 0;
+  padding: clamp(0.8rem, 3vw, 1.4rem);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.ticket-bench .kicker,
+.ticket-bench p,
+.ticket-bench ol,
+.ticket-bench dl {
+  margin: 0;
+}
+.ticket-bench .bite-options {
+  margin: 0;
+}
+.ticket-bench blockquote {
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-inline-start: 3px solid var(--primary);
+}
+.ticket-bench cite {
+  display: block;
+  font-style: normal;
+  color: var(--ink-2);
+  margin-top: 0.3rem;
+}
+.bench-document {
+  list-style: none;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.bench-document li + li {
+  border-top: 1px solid var(--border);
+}
+.bench-document li > button,
+.bench-document li > div {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  text-align: start;
+  padding: 0.6rem;
+  min-height: 44px;
+}
+.bench-document button:hover,
+.bench-document button:focus-visible {
+  background: var(--hover);
+}
+.bench-document code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bench-document [data-result="evidence"] {
+  background: var(--primary-soft);
+  box-shadow: inset 3px 0 var(--primary);
+}
+.bench-document [data-result="picked"] {
+  text-decoration: underline dotted;
+}
+.bench-slider,
+.bench-reading,
+.bench-ledger {
+  display: grid;
+  gap: 0.4rem;
+}
+.bench-slider span,
+.bench-ledger div {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: space-between;
+}
+.bench-slider input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--primary);
+}
+.bench-reading {
+  padding: 0.75rem;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+.bench-ledger dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.bench-path,
+.bench-slots {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+.bench-path li,
+.bench-slots li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.bench-path span,
+.bench-slots li {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: var(--radius);
+  padding: 0.5rem;
+}
+.ticket-bench .tile-rack button,
+.ticket-bench button.quiet {
+  min-height: 44px;
+}
+.ticket-bench .tile-rack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+@media (max-width: 480px) {
+  .bench-path {
+    display: grid;
+  }
+  .bench-path li {
+    flex-direction: column;
+    align-items: start;
+  }
+  .bench-path svg {
+    transform: rotate(90deg);
+    margin-inline-start: 1rem;
+  }
+  .bench-slots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -43,10 +43,16 @@ assert.equal(new Set(tasks.flatMap((t) => t.lessons.flatMap((l) => l.skills))).s
 const examText = new Set(tasks.flatMap((t) => t.questions.map((q) => q.prompt)))
 const boot = Date.UTC(2026, 11, 9, 12),
   day = 86400000
-const solution = (e) => (e.kind === "pick" ? [0] : e.kind === "match" ? [0, 1] : [0, 1, 2])
+const solution = (e) =>
+  e.kind === "pick" ? [0] : e.kind === "match" ? [0, 1] : e.tiles.map((_, i) => i)
+function firstAnswer(run, wrong) {
+  const a = solution(exercise(run, 0))
+  if (!wrong) return a
+  return a.length === 1 ? [1] : [a[1], a[0], ...a.slice(2)]
+}
 function complete(state, id, time, miss = false) {
   let s = startMinute(state, id, time, "r-" + time, 22013)
-  s = respond(s, s.run.key, 0, [miss ? 1 : 0], time + 4000)
+  s = respond(s, s.run.key, 0, firstAnswer(s.run, miss), time + 4000)
   s = advance(s, s.run.key, time + 6000)
   return respond(s, s.run.key, 1, solution(exercise(s.run, 1)), time + 10000)
 }
@@ -158,7 +164,7 @@ for (const [i, f] of course.entries()) {
   const time = boot + i * 60000
   for (const choice of [0, 1]) {
     let trial = launchFlight(linear, f.id, time, "course-test", i)
-    trial = respond(trial, trial.run.key, 0, [choice], time + 2000)
+    trial = respond(trial, trial.run.key, 0, firstAnswer(trial.run, choice), time + 2000)
     trial = advance(trial, trial.run.key, time + 3000)
     const e = exercise(trial.run, 1),
       obs = f.lab?.observe(choice)

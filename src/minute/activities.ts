@@ -1,7 +1,7 @@
 export type Sequence = {
   kind: "sequence"
   prompt: string
-  tiles: [string, string, string]
+  tiles: string[]
   why: string
 }
 export type Match = {

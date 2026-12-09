@@ -2,6 +2,7 @@ export type MicroCheck = {
   prompt: string
   answer: string
   foil: string
+  extras?: string[]
   other?: string
   why: string
 }
@@ -35,6 +36,7 @@ export type Flight = MicroContent & {
   position?: string
   anchor: string
   category:
+    | "Ticketing lab"
     | "Campaign"
     | "Exam case"
     | "Adaptive review"

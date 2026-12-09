@@ -32,6 +32,16 @@ self.addEventListener("fetch", (event) => {
   const req = event.request,
     url = new URL(req.url)
   if (req.method !== "GET" || url.origin !== self.location.origin) return
+  // Pairing credentials must always come from the live classroom. A disconnected
+  // WebKit PWA may still report navigator.onLine while the Mac is unreachable.
+  if (url.href === new URL("api/session", scope).href) {
+    event.respondWith(
+      fetch(req).catch(
+        () => new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } })
+      )
+    )
+    return
+  }
   const home = new URL(scope).pathname
   if (
     req.mode === "navigate" &&

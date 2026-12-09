@@ -1,4 +1,14 @@
 import { course, examples, flightById, flightIndex, variantById } from "../course/catalog"
+import {
+  type Cutover,
+  cutoverSlugs,
+  cutoverStage,
+  followUp,
+  initialCutover,
+  moveCutover,
+  routeNodes,
+  workshopId,
+} from "../journey/workshops"
 import { addDays, dayCode } from "../tower/dates"
 import { type Activity, activities } from "./activities"
 import one from "./content/domain1.json" with { type: "json" }
@@ -26,6 +36,7 @@ export type Memo = {
   why: string
 }
 export type Receipt = {
+  cutover?: Cutover
   key: string
   lesson: string
   variant?: string
@@ -37,7 +48,10 @@ export type Receipt = {
   helped: boolean[]
   fresh: boolean
 }
+export type Bench = { cursor?: number; hidden?: boolean; tiles?: number[]; voice?: string }
 export type Run = {
+  bench?: Bench
+  cutover?: Cutover
   modified?: number
   variant?: string
   lines?: RadioLine[]
@@ -80,11 +94,13 @@ export function exercise(r: PickRun, step: number): Exercise {
     const o = b.lab.observe(r.answers[0]?.[0] ?? 0)
     return { kind: "pick", prompt: o.question, tiles: [o.answer, o.foil], why: o.why }
   }
-  const c = b.checks[step]
+  if (step === 0 && b.id === workshopId("memory"))
+    return { kind: "sequence", prompt: b.checks[0].prompt, tiles: routeNodes, why: b.checks[0].why }
+  const c = (step === 1 && followUp(b.id, r.answers[0]?.[0])) || b.checks[step]
   return {
     kind: "pick",
     prompt: c.prompt,
-    tiles: [c.answer, c.foil, ...(c.other ? [c.other] : [])],
+    tiles: [c.answer, c.foil, ...(c.other ? [c.other] : []), ...(c.extras ?? [])],
     why: c.why,
   }
 }
@@ -100,13 +116,14 @@ export function tileOrder(r: Run, step: number, salt = 0) {
 }
 export function correctPick(e: Exercise, a: number[]) {
   return (
-    a.length === (e.kind === "pick" ? 1 : e.kind === "match" ? 2 : 3) && a.every((v, i) => v === i)
+    a.length === (e.kind === "pick" ? 1 : e.kind === "match" ? 2 : e.tiles.length) &&
+    a.every((v, i) => v === i)
   )
 }
 function validPick(e: Exercise, a: unknown): a is number[] {
   return (
     Array.isArray(a) &&
-    a.length === (e.kind === "pick" ? 1 : e.kind === "match" ? 2 : 3) &&
+    a.length === (e.kind === "pick" ? 1 : e.kind === "match" ? 2 : e.tiles.length) &&
     a.every((v) => Number.isInteger(v) && v >= 0 && v < e.tiles.length) &&
     (e.kind !== "sequence" || new Set(a).size === a.length)
   )
@@ -162,6 +179,23 @@ export function startMinute(
   const variant = id.startsWith("review/")
     ? ((retry ? s.run?.variant : undefined) ?? chooseExample(s, id, now))
     : undefined
+  const stage = cutoverStage(id)
+  let cutover: Cutover | undefined
+  if (stage >= 0) {
+    const prior = Object.values(s.receipts ?? {})
+      .filter(
+        (x) =>
+          stage > 0 &&
+          x.lesson === workshopId(cutoverSlugs[stage - 1]) &&
+          x.cutover &&
+          x.answers.length === 2 &&
+          x.answers.every((a) => a[0] === 0)
+      )
+      .sort((a, b) => b.at - a.at)[0]
+    cutover = prior?.cutover ? moveCutover(prior.cutover, stage - 1, 0) : initialCutover(seed)
+    // A progress-only backup may lack its earlier transaction snapshot.
+    if (!prior) for (let i = 0; i < stage; i++) cutover = moveCutover(cutover, i, 0)
+  }
   const actual = variant ?? id
   const fresh =
     !s.exposures?.[actual] &&
@@ -173,6 +207,7 @@ export function startMinute(
     exposures: { ...s.exposures, [actual]: s.exposures?.[actual] ?? { key, at: now } },
     run: {
       key,
+      cutover,
       seed,
       lesson: id,
       variant,
@@ -213,6 +248,7 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
     f = flightFor(r),
     e = exercise(r, step)
   const receipt: Receipt = {
+    cutover: r.cutover,
     key: r.key,
     lesson: r.lesson,
     variant: r.variant,
@@ -361,6 +397,20 @@ export function validMinutes(v: unknown): v is Minutes {
     id === undefined || (typeof id === "string" && !!variantById(id))
   const assisted = (a: unknown) =>
     a === undefined || (Array.isArray(a) && a.length <= 2 && a.every((h) => typeof h === "boolean"))
+  const validCutover = (x: unknown, lesson: unknown) => {
+    if (typeof lesson !== "string" || cutoverStage(lesson) < 0) return x === undefined
+    if (!obj(x)) return false
+    return (
+      nat(x.source) &&
+      x.source >= 410 &&
+      x.source <= 428 &&
+      nat(x.target) &&
+      x.target >= 406 &&
+      x.target <= 428 &&
+      typeof x.verified === "boolean" &&
+      ["source", "paused", "target"].includes(String(x.writer))
+    )
+  }
   if (
     v.exposures !== undefined &&
     (!obj(v.exposures) ||
@@ -393,6 +443,7 @@ export function validMinutes(v: unknown): v is Minutes {
       !Object.entries(v.receipts).every(([k, x]) => {
         if (
           !obj(x) ||
+          !validCutover(x.cutover, x.lesson) ||
           x.key !== k ||
           !text(k, 80) ||
           typeof x.lesson !== "string" ||
@@ -419,6 +470,19 @@ export function validMinutes(v: unknown): v is Minutes {
   const r = v.run as Run
   if (
     !obj(r) ||
+    !validCutover(r.cutover, r.lesson) ||
+    (r.bench !== undefined &&
+      (!obj(r.bench) ||
+        typeof r.lesson !== "string" ||
+        !r.lesson.startsWith("backstage/") ||
+        (r.bench.cursor !== undefined && (!nat(r.bench.cursor) || r.bench.cursor > 60)) ||
+        (r.bench.hidden !== undefined && typeof r.bench.hidden !== "boolean") ||
+        (r.bench.voice !== undefined && !text(r.bench.voice, 3000)) ||
+        (r.bench.tiles !== undefined &&
+          (!Array.isArray(r.bench.tiles) ||
+            r.bench.tiles.length > 4 ||
+            new Set(r.bench.tiles).size !== r.bench.tiles.length ||
+            !r.bench.tiles.every((k) => nat(k) && k < 4))))) ||
     (r.modified !== undefined && !nat(r.modified)) ||
     !optionalVariant(r.variant) ||
     !assisted(r.helped) ||

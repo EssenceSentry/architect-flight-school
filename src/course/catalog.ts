@@ -6,6 +6,7 @@ import d5 from "../content/domain5.json" with { type: "json" }
 import { storyFlights } from "../journey/campaign"
 import { examFlights } from "../journey/exam"
 import { reviewExamples } from "../journey/reviews"
+import { workFlights } from "../journey/workshops"
 import b1 from "../minute/content/domain1.json" with { type: "json" }
 import b2 from "../minute/content/domain2.json" with { type: "json" }
 import b3 from "../minute/content/domain3.json" with { type: "json" }
@@ -82,7 +83,7 @@ function tutorial(f: Flight): Flight {
 }
 const sourceAt = (anchor: string) =>
   units.find((u) => u.id === anchor.split("/")[0])!.lessons[Number(anchor.split("/")[1])].source
-const additions = [...storyFlights(sourceAt), ...examFlights(sourceAt)]
+const additions = [...storyFlights(sourceAt), ...examFlights(sourceAt), ...workFlights]
 export const course: Flight[] = []
 function add(f: Flight) {
   if (f.lab && !practiced.has(f.lab.kind)) {

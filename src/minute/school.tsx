@@ -19,6 +19,7 @@ import planeArt from "@/flight-deck.webp"
 import { dayCode } from "@/tower/dates"
 import { chapterOf, chapters, course, flightIndex } from "../course/catalog"
 import { Instrument, Radio, Readout } from "../course/instruments"
+import { evidenceFor, TicketBench } from "../journey/bench"
 import { campaignById } from "../journey/campaign"
 import { ExperimentTrace, MemoryPanel, Readiness, SequenceLabel, StoryMap } from "../journey/panels"
 import {
@@ -459,6 +460,7 @@ function Landing({ r, s, update }: { r: Run } & Props) {
       </p>
       <SequenceLabel r={r} s={s} />
       <Prediction r={r} />
+      {b.category === "Ticketing lab" && <TicketBench r={r} update={update} />}
       {campaignById.get(r.lesson)?.experiment && (
         <ExperimentTrace
           kind={campaignById.get(r.lesson)!.experiment!}
@@ -520,7 +522,13 @@ function Landing({ r, s, update }: { r: Run } & Props) {
         {...tutorProps(s, r, update)}
         session={r.key}
         flight={b}
-        reading={b.lab && r.answers[0] ? b.lab.observe(r.answers[0][0]).reading : ""}
+        reading={
+          b.category === "Ticketing lab"
+            ? evidenceFor(r)
+            : b.lab && r.answers[0]
+              ? b.lab.observe(r.answers[0][0]).reading
+              : ""
+        }
         decision={r.answers
           .map(
             (a, i) =>
@@ -589,17 +597,20 @@ export function MinutePlayer({ s, update }: Props) {
       {r.answers[0] && <Prediction r={r} />}
       {b.lab && r.answers[0] && <Readout result={b.lab.observe(r.answers[0][0])} />}
       <small className="exercise-label">
-        {b.lab && !step
-          ? "Experiment · select and run"
-          : e.kind === "pick"
-            ? "Choose one"
-            : e.kind === "match"
-              ? "Match the pairs"
-              : "Tap in order"}
+        {b.category === "Ticketing lab" && !step
+          ? "Campaign decision"
+          : b.lab && !step
+            ? "Experiment · select and run"
+            : e.kind === "pick"
+              ? "Choose one"
+              : e.kind === "match"
+                ? "Match the pairs"
+                : "Tap in order"}
       </small>
       <h1 tabIndex={-1} ref={heading}>
         {e.prompt}
       </h1>
+      {b.category === "Ticketing lab" && <TicketBench r={r} update={update} />}
       {!feedback && (
         <details className="journey-fold">
           <summary>Explain your reasoning</summary>
@@ -632,7 +643,10 @@ export function MinutePlayer({ s, update }: Props) {
             Next decision <ArrowRight size={16} />
           </button>
         </div>
-      ) : b.lab && step === 0 ? (
+      ) : b.category === "Ticketing lab" &&
+        (step === 0 ||
+          (r.lesson === "backstage/crossover" && r.bench?.cursor !== 40)) ? null : b.lab &&
+        step === 0 ? (
         <Instrument
           lab={b.lab}
           order={tileOrder(r, 0)}
@@ -670,7 +684,13 @@ export function MinutePlayer({ s, update }: Props) {
         ]
           .filter(Boolean)
           .join(" · ")}
-        reading={b.lab && r.answers[0] ? b.lab.observe(r.answers[0][0]).reading : ""}
+        reading={
+          b.category === "Ticketing lab"
+            ? evidenceFor(r)
+            : b.lab && r.answers[0]
+              ? b.lab.observe(r.answers[0][0]).reading
+              : ""
+        }
       />
     </section>
   )

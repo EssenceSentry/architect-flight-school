@@ -196,6 +196,22 @@ export function previousLines(session: string): Line[] {
     return []
   }
 }
+export async function requestTutor(
+  token: string,
+  payload: { role: string; context: string; messages: { role: string; content: string }[] },
+  signal: AbortSignal
+): Promise<string> {
+  const response = await fetch("./api/tutor", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Flight-Session": token },
+    signal,
+    body: JSON.stringify(payload),
+  })
+  const data = await response.json()
+  if (!response.ok || typeof data.message !== "string")
+    throw Error(data.error || "Radio is unavailable.")
+  return data.message.slice(0, 3000)
+}
 export function Radio({
   session,
   flight,
@@ -230,7 +246,10 @@ export function Radio({
       try {
         if (!navigator.onLine) return offline()
         const r = await fetch("./api/session", { cache: "no-store" })
-        if (!r.ok || !r.headers.get("content-type")?.includes("application/json")) return
+        if (!r.ok || !r.headers.get("content-type")?.includes("application/json")) {
+          if (alive) offline()
+          return
+        }
         const v = await r.json()
         if (alive && typeof v.session === "string") setToken(v.session)
       } catch {
@@ -267,11 +286,9 @@ export function Radio({
     setReply("")
     const question = ask.trim() || "Give me a short hint about the deciding constraint."
     try {
-      const r = await fetch("/api/tutor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Flight-Session": token },
-        signal: ctrl.signal,
-        body: JSON.stringify({
+      const message = await requestTutor(
+        token,
+        {
           role,
           context: [
             flight.title,
@@ -293,10 +310,9 @@ export function Radio({
             ...conversation.slice(-8).map(({ role, content }) => ({ role, content })),
             { role: "user", content: question },
           ],
-        }),
-      })
-      const data = await r.json()
-      if (!r.ok) throw Error(data.error || "Radio is unavailable.")
+        },
+        ctrl.signal
+      )
       const lines: Line[] = [
         ...conversation.slice(-14),
         { id: crypto.randomUUID(), at: Date.now(), role: "user", content: question },
@@ -304,7 +320,7 @@ export function Radio({
           id: crypto.randomUUID(),
           at: Date.now() + 1,
           role: "assistant",
-          content: data.message.slice(0, 3000),
+          content: message,
         },
       ]
       remember(lines)

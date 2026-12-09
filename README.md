@@ -1,6 +1,6 @@
 # Architect Flight School
 
-Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **671 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Two correct decisions unlock the next lesson.
+Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **683 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Two correct decisions unlock the next lesson.
 
 ## Open the classroom
 
@@ -22,6 +22,7 @@ The first lesson distinguishes a shared work queue from publish/subscribe fanout
 
 | Lessons | Activity |
 | ---: | --- |
+| 12 | Interview the owner, rewind a double charge, read four artifacts, rebuild the request path, test worker cost curves, chair an egress review and carry the ledger through three cutover lessons. |
 | 8 | Build Marquee Tickets through launch, sellout, acquisition and regional recovery. Compare both designs in three animated drills. |
 | 15 | Work five exam dossiers across the path in three encounters each: identify a constraint, reject a plausible distractor and solve a fresh case. |
 | 21 | Revisit a past decision in an adaptive review slot. Instructor memory selects the example inside the fixed path. |
@@ -40,6 +41,12 @@ The first lesson distinguishes a shared work queue from publish/subscribe fanout
 The path covers 21 exam tasks across five domains. The source briefing for each concept maps to numbered skills and AWS documentation. Every landing links to an AWS reference. The case cards were drafted from the original keyed scenarios with OpenAI model `gpt-5.4-mini-2026-03-17` and edited for the shorter format. The certification guide defines the scope. Flight School mastery and XP are practice measures. [AWS SAP-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03.html)
 
 The [exam coverage map](docs/exam-coverage.md) links all 115 numbered skills to required lessons and all 105 named services or features to assessed decisions. The build checks the teaching text against the source briefings. The field-lesson questions were drafted with the same OpenAI model and edited. Use lesson time as a study estimate. XP, progression and daily goals depend on your answers, and older timed-out attempts can resume with their answers intact.
+
+## Marquee ticketing labs
+
+The first new lab follows the arena sellout. Ask the box-office owner one question and use the reply to evaluate two recovery offers. In the connected classroom the OpenAI customer answers using the selected fact. The signed-off notes are available offline. Later lessons revisit the same checkout system through a payment replay, a hidden request path, a six-line policy, a route table, a bill, and ECS deployment events.
+
+The worker comparison uses an illustrative rate card. Move the volume slider to see where the two costs cross. The architecture review asks you to choose a measurement before weighing competing proposals. Three migration lessons preserve the ledger positions and write owner across the freeze, verification and routing change.
 
 ## Readiness, memory and handoff
 

@@ -259,6 +259,18 @@ try {
     .getByText(/Keep the museum lights on/)
     .first()
     .waitFor()
+  assert.equal(await o.locator(".plate-frame").count(), 0)
+  await o.getByRole("button", { name: "Show illustrated hint" }).click()
+  const illustrated = o.locator(".lesson-plate")
+  assert.match(await illustrated.getAttribute("aria-label"), /Keep the museum lights on/)
+  await illustrated.locator(".plate-frame img").evaluate(async (image) => {
+    await image.decode()
+    if (!image.naturalWidth) throw Error("Adaptive illustration did not load")
+  })
+  assert.deepEqual(
+    await o.evaluate((k) => JSON.parse(localStorage.getItem(k)).minutes.run.helped, key),
+    [true, true]
+  )
   const freshId = "dossier/continuity/2",
     cold = finish(start(prefix(freshId), freshId))
   await seed(cold)

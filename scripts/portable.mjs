@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 import { readFile, writeFile } from "node:fs/promises"
 import { basename, extname, resolve } from "node:path"
 import { build } from "vite"
+import { buildIllustrations } from "./illustration-packs.mjs"
 
 const base = resolve("dist")
 const html = await readFile(resolve(base, "index.html"), "utf8")
@@ -35,11 +36,15 @@ const output = html
   )
   .replace(style[0], () => `<style>${css}</style>`)
   .replace("/favicon.svg", `data:image/svg+xml;base64,${favicon.toString("base64")}`)
-await writeFile(resolve(base, "architect-flight-school.html"), output)
-console.log(`Portable application: ${(Buffer.byteLength(output) / 1024 / 1024).toFixed(2)} MiB`)
+const plates = await buildIllustrations(base)
+const web = output.replace("</head>", () => plates.manifest + "</head>")
+const standalone = web.replace("</body>", () => plates.inline + "</body>")
+await writeFile(resolve(base, "classroom.html"), web)
+await writeFile(resolve(base, "architect-flight-school.html"), standalone)
+console.log(`Portable application: ${(Buffer.byteLength(standalone) / 1024 / 1024).toFixed(2)} MiB`)
 
 const worker = await readFile("scripts/service-worker.js", "utf8")
-const hash = createHash("sha256").update(output).update(worker)
+const hash = createHash("sha256").update(web).update(plates.digest).update(worker)
 for (const name of [
   "app.webmanifest",
   "icons/flight-180.png",
@@ -49,7 +54,9 @@ for (const name of [
   hash.update(await readFile(resolve(base, name)))
 await writeFile(
   resolve(base, "sw.js"),
-  worker.replace("__BUILD_DIGEST__", hash.digest("hex").slice(0, 24))
+  worker
+    .replace("__BUILD_DIGEST__", hash.digest("hex").slice(0, 24))
+    .replace("/* PLATE_PACKS */", plates.names.map((n) => JSON.stringify(n) + ",").join(""))
 )
 
 // Ship a dependency-free validator with the Mac classroom.

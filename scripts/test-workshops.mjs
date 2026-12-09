@@ -82,6 +82,8 @@ const site = createServer(async (req, res) => {
   }
   if (path.startsWith("/icons/") && /^\/icons\/flight-(180|192|512)\.png$/.test(path))
     files[path] = path.slice(1)
+  if (/^\/plates\/\d{1,2}-[a-f0-9]{16}\.bin$/.test(path)) files[path] = path.slice(1)
+  if (files[path] === "architect-flight-school.html") files[path] = "classroom.html"
   if (!files[path]) return res.writeHead(404).end()
   res.setHeader(
     "content-type",
@@ -210,6 +212,8 @@ try {
       await slider.fill("5")
       await page.getByText("1 bank charge posted", { exact: true }).waitFor()
       await launch("memory")
+      assert.equal(await btn("Show illustrated hint").count(), 0)
+      assert.equal(await page.locator(".plate-frame").count(), 0)
       await btn("Hide and rebuild").click()
       await btn(routeNodes[0]).click()
       await page.reload()

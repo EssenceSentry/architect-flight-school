@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
-import { mkdtemp, readFile, rm } from "node:fs/promises"
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
@@ -56,6 +56,9 @@ try {
           navigator.serviceWorker.addEventListener("controllerchange", r, { once: true })
         )
     })
+    await page
+      .getByText("Lessons, illustrations and simulators are available offline.", { exact: true })
+      .waitFor({ state: "attached" })
     if (engine === chromium) {
       const cdp = await context.newCDPSession(page)
       const manifest = await cdp.send("Page.getAppManifest")
@@ -74,6 +77,11 @@ try {
         ).text(),
       }
     })
+    assert.equal(
+      cached.urls.filter((path) => /^\/plates\/\d+-[a-f0-9]{16}\.bin$/.test(path)).length,
+      22
+    )
+    assert(!cached.portable.includes('<script type="application/octet-stream" id="plate-pack-'))
     assert(!cached.urls.some((p) => p.includes("/api/")))
     assert(!/<meta name="flight-session"/.test(cached.portable))
     assert(cached.urls.includes("/icons/flight-512.png"))
@@ -86,6 +94,17 @@ try {
       await closed
     } else await context.setOffline(true)
     await page.reload()
+    const illustration = page.locator(".plate-frame img")
+    await illustration.waitFor()
+    assert(
+      await illustration.evaluate(async (image) => {
+        await image.decode()
+        return image.naturalWidth >= 1000
+      })
+    )
+    await page.getByRole("button", { name: "Enlarge illustration" }).click()
+    await page.getByRole("dialog").waitFor()
+    await page.getByRole("button", { name: "Close illustration" }).click()
     await page.getByRole("button", { name: "Next decision" }).click()
     await page.getByLabel("Shared work backlog").selectOption({ label: "SQS" })
     await page.getByLabel("Independent copies").selectOption({ label: "SNS fanout" })
@@ -132,8 +151,11 @@ try {
       ],
       { encoding: "utf8", maxBuffer: 4 * 1024 * 1024 }
     )
+  const firstPack =
+    "/plates/" + (await readdir("dist/plates")).find((file) => file.startsWith("0-"))
   assert.match(request("/"), /Pair this device/)
   assert.equal(request("/api/session", ["-o", "/dev/null", "-w", "%{http_code}"]), "401")
+  assert.equal(request(firstPack, ["-o", "/dev/null", "-w", "%{http_code}"]), "401")
   const code = (await readFile(join(temp, "pairing-code.txt"), "utf8")).trim(),
     jar = join(temp, "cookie")
   const pair = [
@@ -150,11 +172,12 @@ try {
   ]
   assert.equal(request("/pair", pair), "303")
   assert.match(request("/", ["-b", jar]), /<meta name="flight-session"/)
-  assert.equal(request("/pair", pair), "403")
+  assert.equal(request(firstPack, ["-b", jar, "-o", "/dev/null", "-w", "%{http_code}"]), "200")
   assert.equal(
     request("/mobile-setup", ["-b", jar, "-o", "/dev/null", "-w", "%{http_code}"]),
     "404"
   )
+  assert.equal(request("/pair", pair), "403")
   console.log(
     "Verified the private HTTPS gateway, trusted certificate, one-use pairing and isolation from Mac setup."
   )

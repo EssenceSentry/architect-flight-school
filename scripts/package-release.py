@@ -1,5 +1,7 @@
 """Package the desktop offline app, installable static site and private classroom."""
 import argparse
+import json
+import re
 from pathlib import Path
 from shutil import copy2
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -11,23 +13,32 @@ out.mkdir(parents=True, exist_ok=True)
 root = Path(__file__).resolve().parents[1]
 built = root / "dist"
 shell = "architect-flight-school.html"
+web_shell = built / "classroom.html"
+match = re.search(r'<script type="application/json" id="plate-index">([^<]+)</script>',
+                  web_shell.read_text())
+if match is None:
+    raise ValueError("Missing illustration manifest in the classroom build")
+packs = json.loads(match.group(1))["files"]
 assets = ["app.webmanifest", "sw.js", *[f"icons/flight-{size}.png" for size in (180, 192, 512)]]
 copy2(built / shell, out / shell)
 for edition in ("pwa", "classroom"):
     target = out / f"architect-flight-school-{edition}.zip"
     with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as archive:
         prefix = "" if edition == "pwa" else "architect-flight-school/"
-        for name in [shell, *assets]:
+        archive.write(web_shell, prefix + shell)
+        for name in [*packs, *assets]:
             archive.write(built / name, prefix + name)
         if edition == "pwa":
-            archive.write(built / shell, "index.html")
+            archive.write(web_shell, "index.html")
         else:
             archive.write(built / "server/study-schema.mjs", prefix + "dist/server/study-schema.mjs")
-            for name in ("README.md", "docs/exam-coverage.md", "Start Flight School.command",
+            for name in ("README.md", "docs/exam-coverage.md", "public/infographics/1.1--0.webp", "Start Flight School.command",
                          "Start Mobile Classroom.command", "server/classroom.mjs", "server/mobile.mjs"):
                 archive.write(root / name, prefix + name)
     with ZipFile(target) as archive:
         assert archive.testzip() is None
-        assert archive.read(prefix + shell) == (out / shell).read_bytes()
+        assert archive.read(prefix + shell) == web_shell.read_bytes()
+        for name in packs:
+            assert archive.read(prefix + name) == (built / name).read_bytes()
         if edition == "classroom":
             assert archive.getinfo(prefix + "Start Mobile Classroom.command").external_attr >> 16 & 0o111

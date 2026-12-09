@@ -328,8 +328,18 @@ const server = createServer(async (req, res) => {
       "architect-flight-school.html": "text/html; charset=utf-8",
     }
     const name = req.url?.slice(1)
+    if (req.method === "GET" && /^plates\/\d{1,2}-[a-f0-9]{16}\.bin$/.test(name)) {
+      const file = [join(root, "dist", name), join(root, name)].find(existsSync)
+      if (file) return reply(res, 200, readFileSync(file), "application/octet-stream")
+      return reply(res, 404, { error: "Illustration pack unavailable." })
+    }
     if (req.method === "GET" && Object.hasOwn(files, name)) {
-      const f = [join(root, "dist", name), join(root, name)].find(existsSync)
+      const f = [
+        name === "architect-flight-school.html"
+          ? join(root, "dist", "classroom.html")
+          : join(root, "dist", name),
+        join(root, name),
+      ].find(existsSync)
       if (f) return reply(res, 200, readFileSync(f), files[name])
       return reply(res, 404, { error: "Build the installable classroom." })
     }
@@ -337,7 +347,7 @@ const server = createServer(async (req, res) => {
       return reply(res, 200, { session: nonce })
     if (req.method === "GET" && req.url === "/") {
       const file = [
-        join(root, "dist", "architect-flight-school.html"),
+        join(root, "dist", "classroom.html"),
         join(root, "architect-flight-school.html"),
       ].find(existsSync)
       if (!file) return reply(res, 503, { error: "Build the app with npm run portable." })

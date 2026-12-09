@@ -233,7 +233,8 @@ const server = createServer(
         })
         return res.end()
       }
-      if (!allowed.has(req.url)) return send(404, "Page not found.")
+      if (!allowed.has(req.url) && !/^\/plates\/\d{1,2}-[a-f0-9]{16}\.bin$/.test(req.url))
+        return send(404, "Page not found.")
       if (!publicBrand.has(req.url) && !paired(req))
         return req.method === "GET" && req.url === "/"
           ? send(200, form, "text/html; charset=utf-8")

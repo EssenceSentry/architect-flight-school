@@ -1,0 +1,103 @@
+.lesson-plate {
+  container-type: inline-size;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.plate-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  background: var(--muted);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.plate-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.plate-enlarge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.plate-enlarge:focus-visible {
+  outline-offset: -3px;
+}
+.plate-enlarge svg {
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--shadow-control);
+}
+.plate-retry {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+.lesson-plate figcaption {
+  margin: 0.45rem 0 0;
+  max-width: 68ch;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.plate-hint {
+  margin: 0.6rem 0;
+}
+.plate-dialog {
+  margin: auto;
+  padding: 1rem;
+  max-width: min(96vw, 75rem);
+  max-height: 96dvh;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+}
+.plate-dialog::backdrop {
+  background: color-mix(in srgb, var(--foreground) 64%, transparent);
+}
+.plate-dialog header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.plate-dialog header button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.plate-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 74dvh;
+  object-fit: contain;
+  margin: auto;
+}
+.plate-dialog p {
+  margin: 0.5rem 0 0;
+  max-width: 70ch;
+}
+@container (min-width: 36rem) {
+  .plate-frame {
+    height: 22rem;
+    aspect-ratio: auto;
+  }
+  .plate-frame img {
+    max-height: 22rem;
+    width: auto;
+    max-width: 100%;
+  }
+}

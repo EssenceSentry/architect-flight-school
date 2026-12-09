@@ -16,6 +16,14 @@ Once paired, use **Share → Add to Home Screen** in iPhone Safari or **Install 
 
 For a web host with existing HTTPS, extract the static PWA ZIP into one directory and serve its index. It installs under the same path and works offline. The desktop standalone HTML opens directly from disk. The connected Mac classroom and its paired devices share lesson progress, instructor memory, receipts and the current conversation. Offline edits reconcile on reconnect. Static and single-file editions keep a browser-local log and support manual export/import.
 
+## Illustrated lessons
+
+Every lesson and adaptive example has an individually generated engineering exhibit. In the first lesson, a feeder sends one ticket to a worker while a duplicating press makes a copy for each subscriber. Tap the expand control to inspect the mechanism. Read the caption for the corresponding architecture rule.
+
+![Two cobalt machines illustrate SQS work distribution and SNS fanout.](public/infographics/1.1--0.webp)
+
+Concepts, field lessons and walkthroughs display their illustrations as you study. In practice lessons, **Show illustrated hint** reveals the exhibit and records help for the remaining decisions. The memory exercise reveals its drawing in the debrief. The installed app saves the full gallery for offline study, and the portable HTML carries it inside the file. Image viewing uses no tutor credit.
+
 ## The path
 
 The first lesson distinguishes a shared work queue from publish/subscribe fanout. Apply per-entity ordering to a refund, learn to read a directed wiring panel, then switch a link and test whether delivery still meets policy. Subsequent chapters follow the same pattern of learning a distinction, testing it and revisiting it later.

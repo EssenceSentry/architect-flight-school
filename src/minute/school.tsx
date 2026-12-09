@@ -19,6 +19,7 @@ import planeArt from "@/flight-deck.webp"
 import { dayCode } from "@/tower/dates"
 import { chapterOf, chapters, course, flightIndex } from "../course/catalog"
 import { Instrument, Radio, Readout } from "../course/instruments"
+import { LessonPlate } from "../illustrations/lesson-plate"
 import { evidenceFor, TicketBench } from "../journey/bench"
 import { campaignById } from "../journey/campaign"
 import { ExperimentTrace, MemoryPanel, Readiness, SequenceLabel, StoryMap } from "../journey/panels"
@@ -459,6 +460,7 @@ function Landing({ r, s, update }: { r: Run } & Props) {
         {score === 2 ? "Both decisions mastered." : "Get both decisions right to advance."}
       </p>
       <SequenceLabel r={r} s={s} />
+      <LessonPlate key={r.key} flight={b} reveal />
       <Prediction r={r} />
       {b.category === "Ticketing lab" && <TicketBench r={r} update={update} />}
       {campaignById.get(r.lesson)?.experiment && (
@@ -583,6 +585,24 @@ export function MinutePlayer({ s, update }: Props) {
           <Layers3 size={20} />
           <p>{b.rule}</p>
         </div>
+      )}
+      {r.lesson !== "backstage/memory" && (
+        <LessonPlate
+          key={r.key}
+          flight={b}
+          reveal={!r.variant && ["Concept", "Field lesson", "Walkthrough"].includes(b.category)}
+          onHint={() =>
+            update((v) => {
+              const current = v.run
+              if (!current || current.key !== r.key || current.end) return v
+              const helped = [
+                current.answers.length === 0 || !!current.helped?.[0],
+                current.answers.length < 2 || !!current.helped?.[1],
+              ]
+              return { ...v, run: { ...current, helped } }
+            })
+          }
+        />
       )}
       {r.answers[0] && campaignById.get(r.lesson)?.experiment && (
         <div className="journey-strip">

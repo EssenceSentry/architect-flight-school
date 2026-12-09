@@ -36,14 +36,34 @@ export function Installation() {
       }
     window.addEventListener("flight-install", update)
     window.addEventListener("appinstalled", done)
+    let alive = true
+    function offlineUnavailable() {
+      if (alive) setStatus("Offline installation is unavailable in this browser.")
+    }
+    async function reportOffline() {
+      const manifest = document.getElementById("plate-index")
+      const files: string[] = manifest ? JSON.parse(manifest.textContent ?? "{}").files : []
+      const saved = await Promise.all(
+        files.map((file) => caches.match(new URL(file, location.href)))
+      )
+      if (alive && saved.every(Boolean))
+        setStatus("Lessons, illustrations and simulators are available offline.")
+    }
     if (web && isSecureContext && "serviceWorker" in navigator && import.meta.env.PROD) {
+      setStatus("Saving the course for offline study…")
+      navigator.serviceWorker.addEventListener("controllerchange", controllerChanged)
       navigator.serviceWorker
         .register("./sw.js", { updateViaCache: "none" })
         .then(() => navigator.serviceWorker.ready)
-        .then(() => setStatus("Lessons and simulators are available offline."))
-        .catch(() => setStatus("Offline installation is unavailable in this browser."))
+        .then(reportOffline)
+        .catch(offlineUnavailable)
+    }
+    function controllerChanged() {
+      reportOffline().catch(offlineUnavailable)
     }
     return () => {
+      alive = false
+      navigator.serviceWorker?.removeEventListener("controllerchange", controllerChanged)
       window.removeEventListener("flight-install", update)
       window.removeEventListener("appinstalled", done)
     }

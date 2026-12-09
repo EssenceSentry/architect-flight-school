@@ -1,0 +1,478 @@
+/*
+ * Maps direction tokens to Tailwind utilities and defines the shared text and
+ * surface classes. Import after Tailwind; the direction itself comes from the
+ * Vite plugin, so this file is the same for every project.
+ */
+@import "./status.css";
+@import "./modes.css";
+@import "./native-select.css" layer(base);
+
+/* Matches the same conditions as modes.css, for shadcn's dark: classes. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--ff-sans);
+  --font-heading: var(--ff-heading);
+  --font-mono: var(--ff-mono);
+  --font-figure: var(--ff-figure);
+
+  --color-page: var(--page);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-sunken: var(--sunken);
+  --color-raised: var(--raised);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-good: var(--status-good);
+  --color-warning: var(--status-warning);
+  --color-serious: var(--status-serious);
+  --color-critical: var(--status-critical);
+  --color-critical-ink: var(--status-critical-ink);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  /* State tints mixed from the text colour, so they show on any surface in
+     either mode: bg-hover under the pointer or the keyboard's highlight,
+     bg-track behind a meter, progress bar or slider. */
+  --color-hover: var(--hover);
+  --color-track: var(--track);
+
+  /* Elevation steps, set per direction: shadow-control for inputs and quiet
+     buttons, shadow-action for the primary button, shadow-overlay for anything
+     that floats, shadow-panel for a panel's ring and shadow on another box. */
+  --shadow-control: var(--elevation-control);
+  --shadow-action: var(--elevation-action);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-panel: 0 0 0 1px var(--panel-ring), var(--panel-shadow);
+
+  --animate-shimmer: shimmer 2s linear infinite;
+
+  /* State changes settle quickly and never bounce: an exponential ease-out. */
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-feature-settings: "ss01" on;
+    font-optical-sizing: auto;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  /* Scrolling regions inside the page keep a slim bar in the theme's border colour. */
+  :where(body *) {
+    scrollbar-width: thin;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+  /* The parts a browser draws by default carry the theme too. */
+  :root {
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+  }
+  a {
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+  }
+  /* Running text avoids a short last line. */
+  p {
+    text-wrap: pretty;
+  }
+  /* Icons are drawn at one weight per direction, matched to its text. */
+  .lucide {
+    stroke-width: var(--icon-stroke, 2);
+  }
+  /* Monospaced text keeps one glyph per cell: no "ffl" ligatures in IDs, paths or logs. */
+  .font-mono,
+  .label-mono,
+  code,
+  kbd,
+  pre,
+  samp {
+    font-variant-ligatures: none;
+  }
+  body {
+    @apply bg-page text-foreground;
+    /* A direction may light the top of the page; the image never repeats. */
+    background-image: var(--page-texture);
+    background-repeat: no-repeat;
+    min-height: 100svh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--ff-heading);
+    font-weight: var(--heading-weight);
+    letter-spacing: var(--heading-tracking);
+    text-wrap: balance;
+  }
+}
+
+/* Running text: a comfortable 65-70 characters a line in every direction.
+   Measured in em, which tracks average letters; ch is the width of "0",
+   which is much wider than a letter in some faces. */
+@utility measure {
+  max-width: 32em;
+}
+
+@layer components {
+  .atelier-masthead {
+    color-scheme: var(--masthead-mode, inherit);
+    color: var(--masthead-ink);
+    background: var(--masthead-fill);
+    border-bottom: 1px solid var(--masthead-edge);
+    box-shadow: var(--masthead-shadow, none);
+  }
+  /* A direction may light the app bar's lower edge with its accent. */
+  .atelier-masthead::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--masthead-glow, none);
+    pointer-events: none;
+  }
+  .atelier-masthead [data-app-name] {
+    font-size: var(--masthead-name-size);
+    letter-spacing: var(--heading-tracking);
+  }
+  .atelier-masthead [data-app-mark] {
+    color: var(--primary-ink);
+  }
+  /* The one panel a screen leads with. A direction gives it its own fill,
+     mode and, where panels are ruled, a heavier rule. */
+  .atelier-lead {
+    color-scheme: var(--lead-mode, inherit);
+    --panel-bg: var(--lead-fill);
+    --panel-rule: var(--lead-rule);
+    color: var(--foreground);
+  }
+  .atelier-section-title {
+    font-size: var(--section-size);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  /* Small caps-style label above a section title. */
+  .eyebrow {
+    font-family: var(--eyebrow-font);
+    font-size: var(--eyebrow-size);
+    font-weight: var(--eyebrow-weight);
+    letter-spacing: var(--eyebrow-tracking);
+    text-transform: var(--eyebrow-transform);
+    color: var(--eyebrow-color);
+    line-height: 1.2;
+  }
+  /* Figures: hero numbers and stat values. Proportional, never tabular. */
+  .figure {
+    font-family: var(--ff-figure);
+    font-weight: var(--figure-weight);
+    letter-spacing: var(--figure-tracking);
+    line-height: 1;
+  }
+  /* Aligned numbers in tables, axes and logs. */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .label-mono {
+    font-family: var(--label-font);
+  }
+  /* A status word: "Running", "Example data". A direction sets it in its
+     sans unless mono labels are its voice. */
+  .label-status {
+    font-family: var(--status-font, var(--ff-sans));
+    font-size: var(--status-size, 0.75rem);
+  }
+  .panel {
+    background: var(--panel-bg, var(--card));
+    color: var(--card-foreground);
+    border-radius: var(--panel-radius, calc(var(--radius) * 1.4));
+    border-top: var(--panel-rule, 0 solid transparent);
+    box-shadow:
+      0 0 0 1px var(--panel-ring),
+      var(--panel-shadow);
+  }
+  .well {
+    background: var(--sunken);
+    border-radius: var(--radius);
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      var(--well-shadow, 0 0 0 transparent);
+  }
+  /* Anything floating takes shadow-overlay, and with it the page's mode: a
+     panel opened from a dark app bar on a light page is a light panel. */
+  .shadow-overlay {
+    color-scheme: var(--page-scheme, inherit);
+  }
+  /* A loading placeholder. A band of light crosses it at one speed whatever
+     its size, and every placeholder starts together, so a screenful moves as
+     one. The band is moved with a transform, which costs nothing to paint. */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: color-mix(in oklab, var(--foreground) 9%, transparent);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 40vw;
+    background-image: linear-gradient(
+      100deg,
+      transparent 20%,
+      light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.07)) 50%,
+      transparent 80%
+    );
+    transform: translateX(-40vw);
+    animation: var(--animate-shimmer);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      display: none;
+    }
+  }
+  /* A screen arrives once: the children of its main container rise into
+     place in order when the page loads. Nothing re-enters on a data update
+     or a keyboard step, and reduced motion shows everything at rest. */
+  @media (prefers-reduced-motion: no-preference) {
+    .atelier-enter > * {
+      animation: atelier-enter 560ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: calc(var(--enter-index, 0) * 60ms);
+    }
+    .atelier-enter > :nth-child(2) {
+      --enter-index: 1;
+    }
+    .atelier-enter > :nth-child(3) {
+      --enter-index: 2;
+    }
+    .atelier-enter > :nth-child(4) {
+      --enter-index: 3;
+    }
+    .atelier-enter > :nth-child(5) {
+      --enter-index: 4;
+    }
+    .atelier-enter > :nth-child(n + 6) {
+      --enter-index: 5;
+    }
+    /* A sparkline is drawn from its first value to its latest, then the dot
+       marking the latest lands. */
+    .sparkline {
+      animation: atelier-wipe 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+    }
+    .sparkline-dot {
+      animation: atelier-fade 260ms ease-out 820ms backwards;
+    }
+    /* A meter fills to its value. */
+    .meter-fill {
+      transform-origin: left;
+      animation: atelier-fill 800ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+    }
+  }
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 999px;
+    background: var(--primary);
+    opacity: 0.25;
+    animation: live-pulse 1.8s ease-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot::after {
+      animation: none;
+    }
+  }
+}
+
+/* Scroll: tied to position, not time, and only where the browser can do it
+   without script. Elsewhere, and with reduced motion, everything is at rest.
+   scroll-rise resolves a block as it enters, scroll-parallax drifts a layer
+   against the page, scroll-progress fills a bar with the reader's position,
+   and atelier-scroll gives a long screen both: its opening blocks arrive on
+   load and the rest as they are reached. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-rise,
+    .atelier-enter.atelier-scroll > :nth-child(n + 3) {
+      animation: atelier-scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+      animation-delay: 0s;
+    }
+    .scroll-parallax {
+      animation: atelier-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    .scroll-progress {
+      transform-origin: left;
+      animation: atelier-fill linear both;
+      animation-timeline: scroll(nearest block);
+    }
+  }
+}
+@supports not (animation-timeline: view()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+@keyframes atelier-scroll-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--scroll-rise, 28px)) scale(var(--lumen-enter-scale, 1));
+    filter: blur(var(--lumen-enter-blur, 0px));
+  }
+}
+@keyframes atelier-parallax {
+  from {
+    transform: translateY(var(--parallax, 32px));
+  }
+  to {
+    transform: translateY(calc(var(--parallax, 32px) * -1));
+  }
+}
+
+@keyframes live-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes atelier-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes atelier-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes atelier-rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes atelier-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes atelier-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-40vw);
+  }
+  60%,
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+/* Plot output inherits the direction's type and recedes into the panel. */
+figure.plot-figure svg {
+  overflow: visible;
+}
+/* A chart is drawn the first time it appears: lines and areas from left to
+   right, bars up from the baseline, then points and notes. PlotFigure sets
+   data-enter for that first draw only and keeps the timing through redraws,
+   so a resize or a theme change never replays it. */
+@media (prefers-reduced-motion: no-preference) {
+  figure.plot-figure[data-enter] :is(g[aria-label="line"], g[aria-label="area"]) {
+    animation: atelier-wipe 1000ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--plot-enter-offset, 0ms);
+  }
+  figure.plot-figure[data-enter] g[aria-label="bar"] {
+    animation: atelier-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--plot-enter-offset, 0ms);
+  }
+  figure.plot-figure[data-enter] :is(g[aria-label="dot"], g[aria-label="text"]) {
+    animation: atelier-fade 400ms ease-out backwards;
+    animation-delay: calc(var(--plot-enter-offset, 0ms) + 450ms);
+  }
+}
+
+/* A chart's tooltip floats like any other overlay. Its first line names the
+   point and its last line is the value, which is the one set in ink. */
+figure.plot-figure [aria-label="tip"] path {
+  filter: drop-shadow(0 6px 14px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5)));
+}
+figure.plot-figure [aria-label="tip"] text {
+  font-family: var(--ff-sans);
+  fill: var(--foreground);
+}
+figure.plot-figure [aria-label="tip"] text > tspan:first-child:not(:last-child) {
+  fill: var(--muted-foreground);
+}
+figure.plot-figure [aria-label="tip"] text > tspan:last-child {
+  font-weight: 600;
+}

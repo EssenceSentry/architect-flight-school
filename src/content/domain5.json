@@ -1,0 +1,633 @@
+[
+  {
+    "id": "5.1",
+    "title": "Design infrastructure as code",
+    "lessons": [
+      {
+        "title": "Synthesize abstractions into reviewable changes",
+        "body": "CloudFormation declares the desired resource graph in templates and owns stack creation, updates, and rollback. CDK lets you program reusable constructs with loops and conditionals, then synthesizes a CloudFormation template. Review both the construct code and deployment diff. Use a change set to inspect planned replacements before updating stateful resources. Keep stable logical IDs and decide separately how to preserve resources on replacement and on stack deletion.",
+        "skills": ["5.1.1"],
+        "source": "https://docs.aws.amazon.com/cdk/v2/guide/deploy.html",
+        "recall": "How do CDK constructs, synthesis, and CloudFormation change sets support a repeatable review?"
+      },
+      {
+        "title": "Enforce before provisioning and repair after drift",
+        "body": "CDK Aspects traverse construct trees before synthesis and can flag violations early in CDK code. CloudFormation Hooks can block noncompliant provisioning through supported CloudFormation operations. An Organizations SCP bounds member-account permissions for covered principals and actions. A detective AWS Config rule can find noncompliant existing resources and trigger Systems Manager Automation for approved repairs. CloudFormation drift detection compares supported properties against the template. Reconcile the source template with intended changes so the next deployment preserves the repair.",
+        "skills": ["5.1.2"],
+        "source": "https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html",
+        "recall": "Which controls block a noncompliant stack and which repair drift after deployment?"
+      },
+      {
+        "title": "Choose between deploy-time and runtime secret access",
+        "body": "Use Secrets Manager when rotation and application credential management matter. Parameter Store SecureString suits encrypted configuration values managed by your own process. A CloudFormation dynamic reference preserves a reference in the template and resolves it during a relevant stack operation. Rotating the secret alone leaves that resource property unchanged by CloudFormation. For a long-lived application that must pick up rotations, fetch with its runtime role, use bounded caching, and refresh connections when credentials change.",
+        "skills": ["5.1.3"],
+        "source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references-secretsmanager.html",
+        "recall": "What happens to a running workload after Secrets Manager rotates a secret referenced by CloudFormation?"
+      },
+      {
+        "title": "Deploy baseline controls by account and Region",
+        "body": "A CloudFormation StackSet keeps stack instances derived from one template across accounts and Regions. With Organizations trusted access, service-managed permissions target OUs and can deploy automatically to accounts added to those OUs in the selected Regions. Use self-managed permissions with explicit roles for accounts outside the organization. Pilot on a small target set and choose concurrency and failure tolerance to limit rollout exposure.",
+        "skills": ["5.1.4"],
+        "source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-associate-stackset-with-org.html",
+        "recall": "How do you roll out a baseline to new accounts in selected Regions at scale?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "5.1-q1",
+        "title": "One construct, several environments",
+        "prompt": "Twelve product teams duplicate the same VPC and load-balancer templates. Platform engineering wants typed inputs and unit tests for a reusable construct. Operations requires CloudFormation stack ownership and review of planned changes before deployment. Which design satisfies both?",
+        "options": [
+          "Share an AWS CLI script that discovers and updates resources directly.",
+          "Use a shared CDK construct library and review a CloudFormation change set from the synthesized template.",
+          "Store one CloudFormation template per environment and lint each template separately.",
+          "Use a shared CodeBuild image that runs provisioning API calls and emits an inventory."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Direct API calls provide procedural reuse. They leave CloudFormation outside the resource lifecycle.",
+          "CDK shares tested programming abstractions and produces the templates CloudFormation manages. Change sets expose the planned stack changes for review.",
+          "Independent templates retain stack ownership but perpetuate implementation drift across teams and lack the requested common construct.",
+          "A common build image standardizes tooling. Inventory after API calls provides neither stack ownership nor a reviewable plan."
+        ],
+        "source": "https://docs.aws.amazon.com/cdk/v2/guide/deploy.html",
+        "lesson": 0
+      },
+      {
+        "id": "5.1-q2",
+        "title": "Block a template and repair fleet drift",
+        "prompt": "A company requires encrypted storage. New unencrypted volumes must be blocked before CloudFormation provisions them, and supported existing noncompliant volumes must be detected for an approved migration workflow. Some stacks are written by hand. Which two controls meet the requirements?",
+        "options": [
+          "Add a CDK Aspect to the company construct library.",
+          "Use a detective AWS Config rule with an approved Systems Manager Automation remediation workflow.",
+          "Review a CloudFormation change set after the stack update completes.",
+          "Enable a CloudFormation Hook in fail mode for the covered resource types.",
+          "Enable automatic detection of rejected provisioning calls in CloudTrail."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "An Aspect can validate the CDK construct tree. Hand-authored CloudFormation templates bypass it.",
+          "The rule evaluates existing resources, and the workflow can implement migration with approvals and health checks.",
+          "Change sets are a pre-update review mechanism. They provide no required automatic enforcement or inventory-wide remediation.",
+          "The Hook applies to covered CloudFormation operations regardless of whether a stack originates in CDK or handwritten templates.",
+          "An audit trail for API actions cannot validate a request before provisioning or find all existing noncompliant resources."
+        ],
+        "source": "https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html",
+        "lesson": 1
+      },
+      {
+        "id": "5.1-q3",
+        "title": "Rotate a worker credential without deploying",
+        "prompt": "A long-running worker uses a database credential rotated by Secrets Manager. The database and rotation are already configured. The worker must recover from rotation without a stack update, rebuild, or restart. The pipeline must never read the credential. Which approach meets the requirement?",
+        "options": [
+          "Write a versionless CloudFormation dynamic reference into a fixed worker environment variable.",
+          "Periodically refresh a CodeBuild project variable populated from Secrets Manager and rebuild the worker.",
+          "Read Secrets Manager with the worker's runtime role and refresh cached credentials and connections as needed.",
+          "Store the initial value in Parameter Store SecureString and fetch it once when the worker starts."
+        ],
+        "correct": [2],
+        "reasons": [
+          "A dynamic reference is resolved during the relevant CloudFormation operation. Its presence cannot refresh a fixed value held by the running worker.",
+          "The build process would read the credential and a new build would be needed.",
+          "Runtime retrieval and rotation-aware caching allow the worker to pick up the current credential independently of deployment.",
+          "Encryption protects the stored value. A one-time read of a separate copy cannot track rotation."
+        ],
+        "source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references-secretsmanager.html",
+        "lesson": 2
+      },
+      {
+        "id": "5.1-q4",
+        "title": "Bootstrap new accounts in approved Regions",
+        "prompt": "A central team maintains a single baseline template for every account in two OUs, in three approved Regions. New member accounts must get the baseline after joining either OU. The team wants to avoid maintaining deployment roles manually in each account. Which design is best?",
+        "options": [
+          "Activate trusted access and use a service-managed CloudFormation StackSet targeting the two OUs and three Regions with automatic deployments enabled.",
+          "Use a self-managed CloudFormation StackSet and list the current account IDs in a deployment manifest.",
+          "Delegate administration of an AWS Config aggregator and use it to roll out the baseline template.",
+          "Run a CloudFormation stack from the management account in each Region and share its template through S3."
+        ],
+        "correct": [0],
+        "reasons": [
+          "Service-managed StackSets integrate with Organizations and automatically create stack instances in the selected Regions for accounts added to target OUs.",
+          "Explicit targets and custom execution roles create the work the central team wants to avoid.",
+          "An aggregator offers consolidated configuration and compliance data. It cannot deploy arbitrary CloudFormation baseline stacks.",
+          "Template sharing distributes the definition. It does not provision independent member-account stacks as OUs gain members."
+        ],
+        "source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-associate-stackset-with-org.html",
+        "lesson": 3
+      },
+      {
+        "id": "5.1-q5",
+        "title": "Keep a repaired resource aligned with its template",
+        "prompt": "An operator changes a declared property on a supported CloudFormation resource during an incident. The fix is intentional and must persist through later stack deployments. What should the team do before the next release?",
+        "options": [
+          "Run drift detection and wait for CloudFormation to update the template from the live resource.",
+          "Add a CDK Aspect that alerts any time a stack enters UPDATE_COMPLETE.",
+          "Enable recurring Config evaluation and redeploy the original template at the next release.",
+          "Detect the drift, update the versioned infrastructure definition to the approved value, and review the change set before applying it."
+        ],
+        "correct": [3],
+        "reasons": [
+          "Detection reports differences and leaves the template unchanged.",
+          "A synthesis-time check cannot reconcile an intended out-of-band change with the source of truth.",
+          "Compliance re-evaluation may surface the current condition while the original template still describes the previous desired state.",
+          "The live state and the declared intent become aligned through a reviewed change that future releases retain."
+        ],
+        "source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html",
+        "lesson": 1
+      }
+    ]
+  },
+  {
+    "id": "5.2",
+    "title": "Design CI/CD and DevSecOps pipelines",
+    "lessons": [
+      {
+        "title": "Promote the tested build",
+        "body": "CodePipeline coordinates source, build, validation, approval, and deploy actions. CodeCommit can supply the versioned source for teams using it. CodeBuild compiles, tests, and packages artifacts. A supported CodeDeploy action handles deployment and traffic shifting. Publish a uniquely identified artifact once and promote the same revision through each stage. Keep environment settings separate so production receives the exact binary tested in staging.",
+        "skills": ["5.2.1"],
+        "source": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
+        "recall": "How do you establish that the exact artifact tested in staging is deployed to production?"
+      },
+      {
+        "title": "Scan for exposure and verify publisher identity",
+        "body": "For container releases, ECR enhanced scanning with Amazon Inspector finds vulnerable operating system and language packages. A release gate should wait for a scan result for the candidate digest and apply the team's severity policy. Continuous scanning covers supported images as new findings appear. Sign the image using ECR integration with AWS Signer and verify the trusted signature at deployment admission. A signature binds publisher identity to content, while scan findings inform risk decisions.",
+        "skills": ["5.2.2"],
+        "source": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-signing.html",
+        "recall": "What different evidence do a vulnerability scan and a signature provide?"
+      },
+      {
+        "title": "Delegate deployments and protect the artifact chain",
+        "body": "Let the tooling-account pipeline assume a specific least-privilege role for a supported deployment action in each target account. Grant the required S3 artifact access and KMS permissions to the principals that actually consume the artifact. For cross-Region actions, provision artifact stores and encryption keys in the pipeline account in each action Region. Build the promotable artifact in the pipeline account, because CodePipeline limits artifact handoffs between two different accounts outside it.",
+        "skills": ["5.2.3"],
+        "source": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html",
+        "recall": "Which roles, artifact buckets, keys, and regional copies support a cross-account pipeline?"
+      },
+      {
+        "title": "Evaluate AI changes against a versioned baseline",
+        "body": "Keep a representative test set of queries and expected evidence. Bedrock RAG evaluation can evaluate retrieval alone or retrieval plus generation, so you can distinguish missing evidence from an unfaithful answer. Compare candidates with the current baseline using the same inputs and criteria. Gate on thresholds for the metrics that matter, including relevant slices and critical failure cases. Human review can help calibrate model-judged ratings on ambiguous examples.",
+        "skills": ["5.2.4"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-eval-llm-results.html",
+        "recall": "How would you distinguish a retrieval regression from a generation regression before an AI release?"
+      },
+      {
+        "title": "Choose how much traffic a release can risk",
+        "body": "Blue/green keeps separate old and new environments for rapid traffic switching at the cost of overlapping capacity. A canary exposes a small share first, then shifts the rest if guardrails hold. A rolling update replaces a bounded batch at a time and can leave both versions serving together. Attach customer-facing alarms and enable rollback for the relevant failure events. Maintain schema compatibility across the deployment window so restoring the old version remains viable.",
+        "skills": ["5.2.5"],
+        "source": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+        "recall": "How do deployment strategy and rollback signals constrain the impact of a failed rollout?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "5.2-q1",
+        "title": "Deploy what staging approved",
+        "prompt": "A compliance team needs evidence that the artifact approved after staging was exactly the artifact run in production. Developers currently rebuild in each environment to supply account-specific settings. Which pipeline design best meets the objective?",
+        "options": [
+          "Trigger separate CodeBuild projects from the same commit, then compare the build logs across environments.",
+          "Use a production-specific dependency lockfile and require a second build approval.",
+          "Build once in CodeBuild, validate and approve the versioned artifact in CodePipeline, and deploy it with environment settings supplied separately.",
+          "Deploy from a CodeCommit branch and approve a move of its production pointer after staging."
+        ],
+        "correct": [2],
+        "reasons": [
+          "The same commit can yield different output due to environment differences or dependency changes. Log comparison does not establish artifact identity.",
+          "A separate lockfile explicitly allows different build inputs, and approval of that build does not prove staging tested it.",
+          "Promoting the recorded artifact identity preserves what staging tested while allowing deployment configuration to vary.",
+          "A source revision or branch pointer alone identifies source, not the packaged artifact produced from it."
+        ],
+        "source": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html",
+        "lesson": 0
+      },
+      {
+        "id": "5.2-q2",
+        "title": "Protect the container release gate",
+        "prompt": "An EKS platform must block an image with a known critical vulnerability at release time and must accept only an image authenticated by a trusted signing profile. New vulnerability findings for released images need to remain visible. Which two steps meet the requirements?",
+        "options": [
+          "Enable ECR enhanced continuous scanning with Amazon Inspector and enforce a gate on findings for the candidate digest.",
+          "Require immutable version tags without enforcing signatures.",
+          "Configure ECR Basic scanning at push and use the tag's creation time as evidence of signature verification.",
+          "Sign images with AWS Signer and enforce trusted signature verification for the deployed digest.",
+          "Send ECR push events to an audit topic before deploying."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "Enhanced continuous scanning provides the findings needed for the release gate and can report new findings for eligible released images.",
+          "Tag immutability limits reassignment of tags. It neither authenticates the publisher nor examines package vulnerabilities.",
+          "Basic scan results and push timestamps cannot establish cryptographic provenance, and scan-on-push alone misses newly published findings after release.",
+          "Signature verification establishes the trust of the signer and the integrity of the exact content being admitted.",
+          "Push notifications show repository activity without evaluating either release criterion."
+        ],
+        "source": "https://docs.aws.amazon.com/inspector/latest/user/ecr-integration.html",
+        "lesson": 1
+      },
+      {
+        "id": "5.2-q3",
+        "title": "Promote through a second account and Region",
+        "prompt": "A tooling account hosts a CodePipeline pipeline and builds the revision in us-east-1. A supported CodeDeploy action must deploy to a production account in eu-west-1. Which two pipeline changes are required for cross-account access and cross-Region artifact delivery?",
+        "options": [
+          "Create the eu-west-1 artifact store in the production account and have CodeDeploy push the artifact there.",
+          "Configure an eu-west-1 S3 artifact store and customer-managed KMS key in the tooling account.",
+          "Use only the existing us-east-1 artifact bucket with an S3 Multi-Region Access Point.",
+          "Use a Region-local production principal with static keys stored as CodeBuild environment variables.",
+          "Allow the pipeline service role to assume a scoped production action role and grant the required artifact bucket and key permissions."
+        ],
+        "correct": [1, 4],
+        "reasons": [
+          "CodePipeline requires its cross-Region artifact store to belong to the pipeline account.",
+          "The regional artifact store gives CodePipeline a destination for its automatic copy, and the customer-managed key supports scoped cross-account access.",
+          "The pipeline must have the action Region in its artifact-store configuration.",
+          "A scoped role assumption provides delegated access without distributing static credentials.",
+          "The action role provides authority in production, while S3 and KMS authorization allow the appropriate principals to consume the build."
+        ],
+        "source": "https://docs.aws.amazon.com/codepipeline/latest/userguide/actions-create-cross-region.html",
+        "lesson": 2
+      },
+      {
+        "id": "5.2-q4",
+        "title": "Distinguish missing evidence from unsupported answers",
+        "prompt": "A support assistant's retrieval index and model prompt are changing in the same release. The acceptance test must detect both a failure to retrieve the right documents and a failure to answer faithfully from retrieved evidence. Which test design gives the clearest release signal?",
+        "options": [
+          "Compare runtime guardrail intervention rates for the current and proposed assistants.",
+          "Run a latency load test with a fixed set of short prompts and require the same mean token count.",
+          "Score answer wording with exact string matching and treat mismatches as retriever failures.",
+          "Run Bedrock RAG evaluation on a versioned benchmark with reference evidence and report context coverage and answer faithfulness against the current release."
+        ],
+        "correct": [3],
+        "reasons": [
+          "Guardrail interventions measure a different surface and may stay flat despite retrieval or grounding regressions.",
+          "Latency and response length do not reveal whether the right evidence arrived or supported the answer.",
+          "Equivalent paraphrases can fail exact match, and incorrect answers can arise during retrieval or generation.",
+          "Coverage measures retrieval against the known evidence. Faithfulness measures whether the generated answer is supported by the retrieved evidence."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-eval-llm-results.html",
+        "lesson": 3
+      },
+      {
+        "id": "5.2-q5",
+        "title": "Roll back a Lambda release on real failures",
+        "prompt": "A Lambda API needs to expose a new version to 10 percent of requests for 15 minutes. An elevated error rate during that window must automatically restore traffic to the last working version. Which approach satisfies both requirements?",
+        "options": [
+          "Point the production alias to the new version immediately and have the pipeline wait 15 minutes for a manual review.",
+          "Use a CodeDeploy Lambda canary configuration with the production alias, a deployment alarm, and automatic rollback on alarm.",
+          "Run a CloudWatch Synthetics canary against the newly published version for 15 minutes before shifting all user traffic.",
+          "Put an approval after deployment and rely on CloudFormation drift detection if request errors rise."
+        ],
+        "correct": [1],
+        "reasons": [
+          "An immediate alias update sends all traffic to the candidate and requires manual recovery.",
+          "The canary shifts the requested fraction through the alias. Deployment alarm handling and rollback restore the previous working revision when errors breach the guardrail.",
+          "Synthetic transactions help validate a candidate but do not implement a 10 percent user exposure or rollback.",
+          "An approval provides a human checkpoint, and drift detection compares configuration. Neither responds to the user-facing error rate with traffic rollback."
+        ],
+        "source": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html",
+        "lesson": 4
+      }
+    ]
+  },
+  {
+    "id": "5.3",
+    "title": "Design observability and monitoring solutions",
+    "lessons": [
+      {
+        "title": "Correlate metrics, logs, and traces",
+        "body": "Metrics quantify a rate or distribution, structured logs explain individual events, and a distributed trace connects the request's spans across services. Standardize OpenTelemetry instrumentation and propagate trace context through service calls and messaging. AWS Distro for OpenTelemetry can collect and export telemetry, with CloudWatch for metrics and logs and X-Ray for traces. Include trace IDs in logs and bound dimensions such as tenant or request identifiers to control metric cardinality.",
+        "skills": ["5.3.1"],
+        "source": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html",
+        "recall": "Which signals connect a slow end-user request to a downstream dependency?"
+      },
+      {
+        "title": "Find the container behind the fleet average",
+        "body": "Use CloudWatch Container Insights for ECS or EKS to see resource usage and service health at the granularity you need, such as task, pod, or container. A normal cluster mean can hide a container near its memory limit. Correlate the affected workload's resource metrics, restart events, and application logs. Application traces are useful when the problem is a slow request path rather than a saturated container.",
+        "skills": ["5.3.2"],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html",
+        "recall": "How do you find the container hidden by healthy cluster-level averages?"
+      },
+      {
+        "title": "Stream logs then move older data to cheaper storage",
+        "body": "CloudWatch Logs subscriptions can continuously ship eligible records to an authorized centralized destination. For a cross-account subscription, the logical destination is in the log group's Region, while the AWS resource it points to may be in a different Region. Route delivery to central S3 through a suitable streaming destination such as Amazon Data Firehose. Use S3 lifecycle rules to transition less frequently accessed logs, choosing archival classes for the permitted restore delay and retrieval cost.",
+        "skills": ["5.3.3"],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions.html",
+        "recall": "How do you centralize logs across accounts and Regions while controlling archival cost?"
+      },
+      {
+        "title": "Route a symptom to an appropriate response",
+        "body": "A CloudWatch metric alarm evaluates a statistic over defined periods. Choose how many datapoints must breach, and decide whether missing values represent expected silence or failed telemetry. A composite alarm combines alarm states and can suppress noisy paging. SNS can notify responders, and an EventBridge rule can route an alarm transition to a controlled Systems Manager Automation for a known failure with a safe fix.",
+        "skills": ["5.3.4"],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+        "recall": "When should a symptom page a human and when should it trigger automation?"
+      },
+      {
+        "title": "Measure inference, quality, and agent behavior",
+        "body": "Track latency percentiles, throttles, and errors for inference health. For a SageMaker model, capture inference data and compare feature distributions to the training baseline. When ground-truth outcomes arrive, join them to predictions to test model quality. For an agent, instrument end-to-end task completion along with tool-call failure, step latency, and token use. A healthy invocation may still produce an incorrect answer or send an agent through unnecessary steps.",
+        "skills": ["5.3.5"],
+        "source": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html",
+        "recall": "How do you distinguish feature drift, quality change, inference performance, and agent tool failures?"
+      },
+      {
+        "title": "Exercise scripted journeys and observe real users",
+        "body": "CloudWatch Synthetics canaries run scripted flows on a schedule, so you can verify a checkout even during quiet hours. CloudWatch RUM records experience from real browsers, including page performance and JavaScript errors, so you can identify affected browser and location cohorts. Use test identities for scripted state changes and set privacy controls and sampling for real-user telemetry.",
+        "skills": ["5.3.6"],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-RUM.html",
+        "recall": "How do synthetic canaries and real-user monitoring complement each other?"
+      },
+      {
+        "title": "Alert when a user-facing promise is at risk",
+        "body": "A service-level indicator defines how to measure user-visible performance. An objective adds a goal and evaluation interval, such as 99.9 percent of eligible requests succeeding over a rolling 28 days. The error budget is the allowable fraction of bad outcomes. Use an Application Signals SLO with a compatible indicator and alarm on how quickly the budget is being consumed. Choose shorter windows for severe failures and longer windows for sustained degradation.",
+        "skills": ["5.3.7"],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html",
+        "recall": "What does an error-budget burn-rate alert capture that an instance health alarm misses?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "5.3-q1",
+        "title": "Follow a slow request across runtimes",
+        "prompt": "Requests enter a Python API, then call a Java service and a worker. Each team emits its own CloudWatch metrics. During intermittent latency, responders need the critical path for particular requests and the associated service logs without migrating away from CloudWatch. Which design meets the need?",
+        "options": [
+          "Use an account-level CloudWatch dashboard showing the average latency of all services.",
+          "Create a different metric dimension value for every request and reconstruct the path from metric datapoints.",
+          "Use an X-Ray trace only at ingress and rely on resource tags to attribute the rest of the request.",
+          "Instrument service boundaries with OpenTelemetry, propagate trace context, export spans to X-Ray, and include trace IDs in CloudWatch Logs."
+        ],
+        "correct": [3],
+        "reasons": [
+          "Averages show fleet trends and cannot connect calls belonging to one specific request.",
+          "Per-request metrics incur high cardinality and still lack parent-child span relationships.",
+          "Ingress instrumentation measures the overall call. Tags do not provide spans or causality in downstream services.",
+          "Propagated context ties spans to the same request so responders can find the slow step and retrieve its logs."
+        ],
+        "source": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html",
+        "lesson": 0
+      },
+      {
+        "id": "5.3-q2",
+        "title": "Find the source of an EKS restart loop",
+        "prompt": "Only a subset of pods in an EKS cluster restart under load, though worker nodes report low average CPU and memory utilization. The team needs a managed CloudWatch view to identify which workload approaches its memory limit and check its container-level events. What should the team implement?",
+        "options": [
+          "Enable Container Insights with enhanced observability for EKS and drill into the affected pod and container metrics and logs.",
+          "Enable EC2 detailed monitoring and compare the cluster's average CPU with average network throughput.",
+          "Increase X-Ray trace sampling on all successful HTTP requests and group traces by load balancer.",
+          "Create an ALB unhealthy target alarm and use it as the only workload diagnostic."
+        ],
+        "correct": [0],
+        "reasons": [
+          "Enhanced container observability exposes fine-grained resource and workload health signals even when cluster averages remain normal.",
+          "More frequent node metrics still aggregate across the workloads on each node.",
+          "Traces can expose a slow dependency but do not identify the resource limit or restart reason of a container.",
+          "An unhealthy target alarm signals a consequence and cannot distinguish suspected memory pressure from other restart causes."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html",
+        "lesson": 1
+      },
+      {
+        "id": "5.3-q3",
+        "title": "Centralize a multi-Region audit stream",
+        "prompt": "Application accounts in three Regions must deliver selected CloudWatch Logs events continuously to a security account. Investigators need quick access to recent data and can wait hours to recover older records. Which two steps fit the delivery and retention requirements?",
+        "options": [
+          "Attach every subscription filter directly to the S3 Glacier Deep Archive storage class.",
+          "Configure authorized cross-account CloudWatch Logs destinations in each source Region and use streaming delivery to central S3.",
+          "Use CloudWatch cross-account dashboards as the primary long-term copy of each log event.",
+          "Run a daily CloudWatch Logs export job for each source log group.",
+          "Configure central S3 Lifecycle transitions after the recent investigation window, using an archival class compatible with the restore requirement."
+        ],
+        "correct": [1, 4],
+        "reasons": [
+          "An S3 storage class is not a CloudWatch Logs subscription destination.",
+          "A same-Region logical destination supports the subscription; the delivery path can then centralize records in the security account.",
+          "Dashboards support visualization and don't create a durable compliance copy of the raw logs.",
+          "Batch export creates a periodic snapshot that fails the continuous delivery requirement.",
+          "Lifecycle transitions keep recent objects promptly accessible while moving older data to a class with lower storage cost."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions.html",
+        "lesson": 2
+      },
+      {
+        "id": "5.3-q4",
+        "title": "Page on correlated deterioration",
+        "prompt": "One-minute CPU spikes are common during reporting jobs. The on-call team wants a single page only when elevated CPU and elevated customer latency each persist through multiple evaluation periods. The individual alarm states must stay visible to responders. Which setup meets the requirement?",
+        "options": [
+          "Send both metric alarms to one SNS topic and use SNS delivery retries to filter short events.",
+          "Build a dashboard containing both time series and publish an SNS message each reporting period.",
+          "Configure each metric alarm with a suitable datapoints-to-alarm threshold and publish the composite AND alarm to SNS.",
+          "Alert on a metric-math sum of CPU percentage and latency milliseconds with one shared threshold."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Each underlying alarm would independently notify SNS. Retry policy controls delivery of those messages, not signal correlation.",
+          "A timed message does not depend on the simultaneous occurrence of both sustained conditions.",
+          "The individual alarms retain their states, and the composite pages only when both are in alarm.",
+          "Adding unrelated units allows one large signal to offset the absence of the other and loses the requested individual alarm states."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+        "lesson": 3
+      },
+      {
+        "id": "5.3-q5",
+        "title": "Tell feature drift from a delivery problem",
+        "prompt": "A SageMaker fraud model serves predictions with stable p95 latency. A marketing launch changes the mix of customers. Confirmed chargeback labels arrive 30 days later. The team wants an early warning of changed inputs and a subsequent estimate of current predictive quality. Which approach achieves both?",
+        "options": [
+          "Raise an alarm when endpoint invocation latency exceeds its baseline by 20 percent.",
+          "Configure SageMaker Model Monitor to compare captured inputs against a feature baseline and join predictions to ground truth for a delayed quality check.",
+          "Track infrastructure utilization and compare the number of running endpoints to the number used during training.",
+          "Monitor the percentage of scores above the production threshold and treat that percentage as the new precision."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Latency tells you how quickly the model responds. Healthy response times can coexist with changed input distributions and poorer predictions.",
+          "Feature distribution monitoring can flag the shift early. Joined outcomes measure actual model quality after the labeling delay.",
+          "Endpoint capacity and training infrastructure do not measure how input distributions or outcomes change.",
+          "The predicted-positive fraction reflects a decision rate. Precision requires actual positives among predicted positives."
+        ],
+        "source": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html",
+        "lesson": 4
+      },
+      {
+        "id": "5.3-q6",
+        "title": "Verify checkout during quiet hours and across browsers",
+        "prompt": "A retailer needs an alert when checkout breaks at 03:00 even with zero visitors. It also wants to isolate a slow JavaScript release affecting actual users of one browser. Which two services provide the complementary signals?",
+        "options": [
+          "CloudWatch Synthetics to run a scheduled checkout journey using a test account.",
+          "CloudWatch Container Insights to group real-user page loads by browser family.",
+          "CloudWatch RUM to measure browser performance and errors from actual checkout traffic.",
+          "CloudTrail management events to record each customer checkout interaction.",
+          "CloudWatch metric filters on ALB access logs as the only source of browser JavaScript error telemetry."
+        ],
+        "correct": [0, 2],
+        "reasons": [
+          "The scheduled journey tests checkout regardless of whether a customer visits.",
+          "Container metrics measure backend resource consumption rather than browser performance.",
+          "RUM captures client-side performance and errors, allowing the team to identify the browser cohort.",
+          "Management events record AWS control-plane activity rather than customer checkout steps.",
+          "Server access logs can show requests and response codes but cannot observe client-side JavaScript errors directly."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html",
+        "lesson": 5
+      },
+      {
+        "id": "5.3-q7",
+        "title": "Catch rapid error-budget consumption",
+        "prompt": "A public API promises that at least 99.9 percent of eligible requests succeed over a rolling 28 days. The on-call team wants an alert while a failure spike is rapidly using the budget, even if the current rolling goal still passes. Which design meets the objective?",
+        "options": [
+          "Alarm when five failures occur in a minute, using the same threshold for every API.",
+          "Create a period-based objective requiring 99.9 percent of hours to contain at least one successful request.",
+          "Alarm on instance CPU at the API's normal peak and reset the alarm each month.",
+          "Create a request-based availability SLO using an eligible-request success ratio and configure a burn-rate alarm."
+        ],
+        "correct": [3],
+        "reasons": [
+          "An absolute failure count ignores request volume and the allowed fraction of bad requests.",
+          "The result can satisfy the proposed hourly test even while most requests fail in every hour.",
+          "CPU is an infrastructure symptom and does not quantify the request-based promise.",
+          "The ratio represents the stated promise, and the burn rate can warn before the rolling error budget is exhausted."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html",
+        "lesson": 6
+      }
+    ]
+  },
+  {
+    "id": "5.4",
+    "title": "Design operational automation and resilient systems",
+    "lessons": [
+      {
+        "title": "Plan headroom and route verified health events",
+        "body": "Estimate the capacity needed during expected peaks and failover. Compare planned usage with each Region's applicable Service Quotas and request adjustable increases with time to spare. CloudWatch usage metrics or custom metrics can alarm on shrinking headroom. EventBridge can route relevant health or alarm state changes to a scoped Systems Manager Automation, with the runbook rechecking the signal before it makes changes.",
+        "skills": ["5.4.1"],
+        "source": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html",
+        "recall": "Which quotas and health notifications need attention before a regional failover?"
+      },
+      {
+        "title": "Limit how failures and repairs spread",
+        "body": "Set a time budget and limit retries to the transient, idempotent operations that benefit. Exponential backoff and jitter spread retried calls. A circuit breaker can stop calls to a repeatedly failing dependency while it recovers. Bulkheads such as per-tenant worker pools isolate pressure, and rate limits protect shared capacity. For fleet remediation, cap concurrency, halt on errors, and verify health between batches. In-flight actions may still finish after an error threshold stops new work.",
+        "skills": ["5.4.2"],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/circuit-breaker.html",
+        "recall": "How do retries, cell boundaries, and bounded automation limit cascading failures?"
+      },
+      {
+        "title": "Match capacity changes to the demand signal",
+        "body": "Use target tracking with per-capacity-unit demand, such as requests per target or queue backlog per worker, when adding capacity lowers the metric. Scheduled scaling can raise minimum or desired capacity ahead of a known one-time event. Predictive scaling uses recurring historical patterns to launch capacity in advance. Combine a planned capacity increase with reactive scaling for unexpected demand, and account for warmup when sizing the head start.",
+        "skills": ["5.4.3"],
+        "source": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+        "recall": "When should scaling be scheduled, predictive, or driven by observed demand?"
+      },
+      {
+        "title": "Recover with a health signal that matches the failure",
+        "body": "An EC2 Auto Scaling group can replace instances that fail configured load balancer health checks. Allow for startup and tune the health check to catch an unhealthy application without replacing an entire fleet during a shared dependency incident. An ECS service maintains desired task count and replaces unhealthy tasks. For asynchronous Lambda processing, choose event age and retry limits, retain exhausted events in a failure destination or dead-letter queue, and make side effects idempotent.",
+        "skills": ["5.4.4"],
+        "source": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html",
+        "recall": "What health check catches a dead application on an otherwise healthy EC2 host?"
+      },
+      {
+        "title": "Codify the incident checklist",
+        "body": "Use Patch Manager for managed-node baselines and compliance, and Systems Manager Automation for a runbook that checks eligibility, executes recovery steps, verifies success, and escalates or rolls back on failure. Schedule planned changes in a maintenance window or start a runbook from a verified event where appropriate. Use scoped roles, defined cohort tags, concurrency and error limits, and recorded execution outcomes.",
+        "skills": ["5.4.5"],
+        "source": "https://docs.aws.amazon.com/systems-manager/latest/userguide/running-automations-scale-controls.html",
+        "recall": "How do you codify a repair checklist with approvals, concurrency limits, and a stop threshold?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "5.4-q1",
+        "title": "Remove a ceiling before failover",
+        "prompt": "A standby Region normally runs a small EC2 fleet. A tested failover requires 600 On-Demand vCPUs in the relevant quota category, but the Region's current quota is 400. The team must detect future headroom loss before failover. Which action best addresses the problem?",
+        "options": [
+          "Increase the standby Auto Scaling group's maximum size and page if the group reaches that size.",
+          "Set predictive scaling with an override that can exceed the group's maximum capacity.",
+          "Request a sufficient increase for the standby Region's relevant Service Quotas quota and alarm on measured utilization relative to the approved limit.",
+          "Install a CloudWatch agent on each standby instance and alarm on the CPU idle percentage."
+        ],
+        "correct": [2],
+        "reasons": [
+          "ASG maximum is an internal group limit. EC2 still enforces the relevant Regional vCPU quota.",
+          "The override can allow a group size above its previous maximum. It gives no authority to exceed EC2 quotas.",
+          "The increase addresses the known quota constraint. Utilization monitoring flags subsequent loss of quota headroom.",
+          "CPU idle percentage measures use of running CPUs. It does not represent how many additional vCPUs EC2 is permitted to launch."
+        ],
+        "source": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html",
+        "lesson": 0
+      },
+      {
+        "id": "5.4-q2",
+        "title": "Prevent a retry storm and isolate tenants",
+        "prompt": "A service uses one worker pool for every tenant. One tenant's slow partner API consumes the shared threads, and retries amplify the partner's overload. Other tenants use independent partner accounts. Which two changes best preserve their service while allowing recovery from brief failures?",
+        "options": [
+          "Apply bounded retries with jittered exponential backoff for transient errors and open a circuit for the failing integration when repeated attempts fail.",
+          "Increase the timeout and retry indefinitely from the API, worker, and partner adapter.",
+          "Use one global thread limit but keep all tenants in a single first-in-first-out worker queue.",
+          "Disable the partner integration organization-wide when any tenant exceeds a latency threshold.",
+          "Isolate tenants or groups of tenants with separate worker pools and capacity limits."
+        ],
+        "correct": [0, 4],
+        "reasons": [
+          "Retry bounds and jitter limit amplification. A scoped circuit allows the unhealthy dependency time to recover while reducing occupied resources.",
+          "Retries at multiple layers multiply calls. Long timeouts and unbounded attempts occupy shared workers during the outage.",
+          "A shared queue and thread limit still allow one tenant to consume the budget available to other tenants.",
+          "Organization-wide shutdown extends the failure to otherwise healthy integrations.",
+          "Bulkheads reserve independent capacity so a tenant's saturated pool has limited impact on others."
+        ],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html",
+        "lesson": 1
+      },
+      {
+        "id": "5.4-q3",
+        "title": "Warm workers before a one-time import",
+        "prompt": "An import starts at a fixed announced time. Workers take 25 minutes to warm up, and the import has no comparable historical pattern. Projections give a reliable minimum worker count but the remaining load is uncertain. Which scaling design is most appropriate?",
+        "options": [
+          "Use only target tracking on queue backlog per worker after the event begins.",
+          "Use only predictive scaling and raise the maximum ASG size before the import.",
+          "Schedule a fixed number of workers for the entire import and disable dynamic scaling.",
+          "Schedule a temporary minimum-capacity increase before the event and retain target tracking on queue backlog per worker."
+        ],
+        "correct": [3],
+        "reasons": [
+          "Backlog appears after the event starts. Workers launched in response cannot be warm for the opening wave.",
+          "Predictive scaling uses historical patterns, which the prompt specifically says are unavailable for this event.",
+          "A fixed fleet can cover the projected minimum but leaves the uncertain portion without a scaling response.",
+          "A scheduled capacity floor meets the warmup deadline. Target tracking adjusts above that floor when demand is higher than expected."
+        ],
+        "source": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
+        "lesson": 2
+      },
+      {
+        "id": "5.4-q4",
+        "title": "Replace an instance with a dead application",
+        "prompt": "EC2 status checks remain healthy after an application process hangs. The ALB application health checks mark the instance unhealthy and stop routing traffic to it, yet the Auto Scaling group leaves the instance running. The application needs several minutes to start. Which change restores capacity automatically?",
+        "options": [
+          "Enable Elastic Load Balancing health checks on the Auto Scaling group and size the health check grace period for application startup.",
+          "Increase the EC2 status-check alarm frequency and keep the existing Auto Scaling health check configuration.",
+          "Configure a lower ALB unhealthy threshold to remove the instance from routing more quickly.",
+          "Use target tracking on group average CPU without changing the health check used for replacement."
+        ],
+        "correct": [0],
+        "reasons": [
+          "The group will use the ALB-reported condition for instance replacement, and the grace period allows newly launched instances to initialize.",
+          "The health signal being checked remains healthy for the specified application failure.",
+          "ALB already recognizes the failed target. Changing how fast it detects the failure does not make the group replace it.",
+          "A scaling policy adjusts desired capacity in response to demand. It doesn't tell the group to replace a specific unhealthy instance."
+        ],
+        "source": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html",
+        "lesson": 3
+      },
+      {
+        "id": "5.4-q5",
+        "title": "Stop a patch wave before it spreads",
+        "prompt": "A fleet of 500 Systems Manager managed nodes needs monthly patching. The operations team requires a documented canary cohort, a cap on simultaneous changes, and automatic suspension of new work when failures exceed a threshold. Which runbook design best meets the requirements?",
+        "options": [
+          "Invoke a Lambda function once per node at the same scheduled minute, with retries for all failed invocations.",
+          "Use Patch Manager and a Systems Manager Automation workflow that verifies the canary before broader waves, with concurrency and error thresholds on each wave.",
+          "Install all patches in one Maintenance Window and depend on the maintenance window end time to limit bad outcomes.",
+          "Apply the baseline across all nodes and create an SNS notification after the compliance scan completes."
+        ],
+        "correct": [1],
+        "reasons": [
+          "A simultaneous invocation per node gives no canary success gate or cap on the number of nodes changing at once.",
+          "Patch baselines define approved updates, and staged Automation with rate controls limits simultaneous changes and stops starting new executions when errors exceed the configured threshold.",
+          "The window defines when tasks can run. Time boundaries do not give progressive rollout or a failure threshold.",
+          "The compliance scan provides retrospective evidence after the fleet was exposed."
+        ],
+        "source": "https://docs.aws.amazon.com/systems-manager/latest/userguide/running-automations-scale-controls.html",
+        "lesson": 4
+      }
+    ]
+  }
+]

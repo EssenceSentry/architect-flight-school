@@ -1,0 +1,1000 @@
+[
+  {
+    "id": "1.1",
+    "title": "Design architectures built for the cloud",
+    "lessons": [
+      {
+        "title": "Pick the delivery contract before the broker",
+        "body": "Use SQS standard for buffered competing workers that tolerate duplicates and best-effort ordering. Choose FIFO when sequence matters within a business entity and make that entity the message group. Use SNS for push fan-out, often with a separate SQS queue for each consumer. EventBridge Classic routes by event contents and its rules are unordered. The newer EventBridge Custom Event Bus also offers retained events and FIFO subscribers scoped to event groups. Use Kinesis Data Streams when consumers need an independently replayable stream. Put records needing relative order on the same partition key and watch for hot keys. A consumer can crash after a side effect and before acknowledgment, so use a stable operation ID with atomic deduplication or an idempotent downstream API.",
+        "skills": ["1.1.1"],
+        "source": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-custom-bus-what-is.html",
+        "recall": "How would you preserve per-order sequence and keep a redelivered message from charging a customer twice?"
+      },
+      {
+        "title": "Move state where any instance can read it",
+        "body": "Keep request handlers disposable and externalize sessions so retries and deployments can land on any replica. DynamoDB supports low-latency keyed state and conditional updates. S3 fits larger immutable objects addressed by key. ElastiCache fits hot, short-lived state or cache-aside reads. Choose persistence and failover settings according to what losing cache entries would cost. For a durable cart, write the authoritative item first and treat the cache as rebuildable.",
+        "skills": ["1.1.2"],
+        "source": "https://docs.aws.amazon.com/lambda/latest/dg/concepts-application-design.html",
+        "recall": "What happens to sessions when a replacement worker receives the next request? Where would you put session and object state?"
+      },
+      {
+        "title": "Separate stream capture, transformation, and querying",
+        "body": "Capture replayable high-rate inputs in Kinesis Data Streams. Use Lambda for bounded record processing and configure partial-batch handling, retries, and monitoring for consumer lag. Land immutable records in S3 for backfills. Use Glue to prepare partitioned columnar output and update the Glue Data Catalog. Athena can query the result with SQL on demand. Select partitions aligned with common filters and compact small files to limit scan and metadata costs.",
+        "skills": ["1.1.3"],
+        "source": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+        "recall": "Construct a pipeline that can ingest live events, replay them, and answer ad hoc SQL queries on historical data."
+      },
+      {
+        "title": "Choose the workflow owner",
+        "body": "Use Step Functions Standard for durable visual state machines, auditable execution history, longer waits, and callback task tokens. Express fits short, high-volume workflows. Asynchronous Express can run more than once, and synchronous Express uses at-most-once workflow execution. Lambda durable functions fit code-first orchestration with checkpointed steps and waits. Keep replayed code deterministic and make external effects idempotent because a payment can succeed before the completion checkpoint is recorded.",
+        "skills": ["1.1.4"],
+        "source": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+        "recall": "How would you make an approval workflow that survives a process restart and a two-day wait?"
+      },
+      {
+        "title": "Route across boundaries with explicit grants",
+        "body": "For EventBridge Classic, set a sender rule targeting the destination bus ARN and grant the sender role permission to put events. The destination bus policy permits the sender. Destination rules filter account and event type. Check supported destination Regions and configure target retries and a dead-letter queue. Plan direct fan-out from the producer because Classic bus rules do not relay received events onward through a third bus. With the newer Custom Event Bus, cross-account sharing via AWS RAM lets same-Region consumers own their subscriptions on the shared bus.",
+        "skills": ["1.1.5"],
+        "source": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html",
+        "recall": "Which permissions and routing steps let a producer in one account deliver events to a bus in another?"
+      },
+      {
+        "title": "Separate orchestration from container capacity",
+        "body": "ECS provides AWS-native task and service orchestration. EKS exposes Kubernetes APIs for teams that depend on Kubernetes tooling, controllers, and workload abstractions. Fargate supplies managed compute for supported containers in either orchestrator. EC2-backed capacity is appropriate when workloads need privileged host access, specialized instances, or node-level agents. Check the workload's constraints before choosing a compute model.",
+        "skills": ["1.1.6"],
+        "source": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+        "recall": "When does a microservice fleet need EKS instead of ECS? What separate decision does Fargate answer?"
+      },
+      {
+        "title": "Match the service network to its callers",
+        "body": "ECS Service Connect adds a managed proxy, short service names, and standardized logs and metrics to ECS services in Cloud Map namespaces. Across VPCs, the proxies still need network paths. VPC Lattice creates an application-level service network across accounts and VPCs, with access policies, routing, and observability for the exposed services. Pick Lattice when the callers and targets span several platforms or teams and need common governance.",
+        "skills": ["1.1.7"],
+        "source": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html",
+        "recall": "Which connection model suits cross-account service discovery and authorization? When is ECS Service Connect simpler?"
+      },
+      {
+        "title": "Treat an image digest as the release artifact",
+        "body": "ECR basic scanning finds operating-system package vulnerabilities. Enhanced scanning integrates with Amazon Inspector for OS and supported language package findings and can continuously rescan. Use digest references for reproducible rollbacks, preview lifecycle rules before applying, and retain images that are still deployable. Expiring an untagged digest blindly can break a replacement task even while the currently running tasks look healthy.",
+        "skills": ["1.1.8"],
+        "source": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html",
+        "recall": "How do you establish exactly what image went live and keep a safe rollback image?"
+      },
+      {
+        "title": "Scale the bottleneck you actually have",
+        "body": "Use Lambda reserved concurrency to bound a function's consumption and reserve capacity. Provisioned concurrency keeps environments initialized for latency-sensitive traffic. ECS Service Auto Scaling uses Application Auto Scaling to adjust desired task count. Scale queue workers on backlog per task or message age when CPU stays low. On EKS, Horizontal Pod Autoscaler adds pods while Cluster Autoscaler provisions nodes when pods are unschedulable. Configure both when demand grows across both layers.",
+        "skills": ["1.1.9"],
+        "source": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+        "recall": "Which signals tell you to scale consumers, pods, cluster nodes, or Lambda concurrency?"
+      },
+      {
+        "title": "Choose ingress by protocol and client contract",
+        "body": "ALB handles HTTP routing by host or path and can integrate with AWS WAF. NLB handles transport-level TCP or UDP and can provide static zonal addresses. API Gateway fits API authorization, quotas, throttling, or managed WebSocket routes. In EKS, AWS Load Balancer Controller provisions ALBs for supported ingress resources and NLBs for appropriately configured Services. Start from protocol, health checks, traffic shape, security, and the cost of running capacity between requests.",
+        "skills": ["1.1.10"],
+        "source": "https://docs.aws.amazon.com/eks/latest/userguide/aws-load-balancer-controller.html",
+        "recall": "Choose ingress for HTTP routing, fixed IP TCP traffic, and a managed API contract."
+      },
+      {
+        "title": "Run only the latency-sensitive logic at the edge",
+        "body": "CloudFront Functions handles small viewer-time logic such as canonical URL rewrites and header-based redirects. Put content variants in the cache key only when required to avoid serving the wrong content. Lambda@Edge supports origin-request and origin-response triggers and request-body access when enabled. Origin-event functions generally run on cache misses, making them a good fit when the expensive work should execute only on origin fetches.",
+        "skills": ["1.1.11"],
+        "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html",
+        "recall": "Which edge tasks fit CloudFront Functions, and which require Lambda@Edge?"
+      },
+      {
+        "title": "Keep WebSocket connection state outside the handler",
+        "body": "API Gateway WebSocket APIs route connect, disconnect, and application messages. Store connection IDs with authenticated subscription data in DynamoDB. Consumers of a publish-subscribe channel resolve recipients and call the management API to push updates. Clean up stale IDs on disconnect and on Gone responses, since disconnect notifications are best effort. Use durable replay or a snapshot for clients that reconnect and need missed state.",
+        "skills": ["1.1.12"],
+        "source": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api.html",
+        "recall": "Where does a WebSocket application store connection IDs, and how does a backend push an update?"
+      },
+      {
+        "title": "Make tenant identity part of authorization and storage",
+        "body": "A silo can give a tenant dedicated compute, database, or encryption resources at higher operating cost. A pool improves utilization while requiring enforced isolation at every hop. Derive tenant context from trusted identity and validated authorization, such as mapped Cognito claims. Scope queries and cache keys by tenant, apply database row-level security where supported, and direct calls through an appropriately scoped role or policy. Tenant-specific keys can support separate key management, while access controls still determine which data an identity can read.",
+        "skills": ["1.1.13"],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html",
+        "recall": "How do you carry authenticated tenant identity through compute, authorization, and data storage?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "1.1-q01",
+        "title": "Ordered refund processing",
+        "prompt": "A retailer's publisher sends an adjustment before its refund for each order. Workers must preserve that sequence while handling orders concurrently. A worker can fail after applying the refund and before deleting its message. Which TWO choices meet the requirements?",
+        "options": [
+          "Use one SQS FIFO message group for the entire company.",
+          "Send all operations through an SQS FIFO queue using the order ID as the message group.",
+          "Use independent SNS standard subscriptions and rely on their arrival order.",
+          "Enable content-based deduplication and remove application-level protection.",
+          "Make the refund API deduplicate using a persistent operation ID."
+        ],
+        "correct": [1, 4],
+        "reasons": [
+          "One group preserves order by serializing unrelated orders too.",
+          "Each order has its own sequence and different orders can run in parallel.",
+          "Standard SNS delivery cannot give the dependent operations a per-order sequence.",
+          "Publisher deduplication cannot make a worker's external side effect atomic with acknowledgment.",
+          "A stable operation ID lets the refund system detect and ignore repeated requests."
+        ],
+        "source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagegroupid-property.html",
+        "lesson": 0
+      },
+      {
+        "id": "1.1-q02",
+        "title": "Cart survives replacements",
+        "prompt": "A checkout service runs across three AZs. Carts must survive replacement of every container. Basket updates need conditional writes to avoid lost updates and carts can grow to include attachments up to 5 MB each. Which design best fits?",
+        "options": [
+          "Pin each session to a container and store attachments on the container filesystem.",
+          "Store complete baskets and attachments in individual DynamoDB items.",
+          "Store cart records with conditional writes in DynamoDB and keep attachment bytes in S3 under references in each cart.",
+          "Store entire carts in an ElastiCache cluster without a durable source and use load-balancer stickiness."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Replacement makes local data unavailable regardless of routing affinity.",
+          "Large attachments exceed the DynamoDB item size limit.",
+          "Keyed records give conditional updates while object storage handles large attachment bytes.",
+          "The cache becomes the durability boundary and stickiness does not protect its contents."
+        ],
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-use-s3-too.html",
+        "lesson": 1
+      },
+      {
+        "id": "1.1-q03",
+        "title": "Rebuild yesterday's metrics",
+        "prompt": "A telemetry team needs subsecond custom handlers, independent consumers, and replay within its configured retention window. Analysts only run SQL against historical S3 data. They regularly need to backfill the curated output from raw inputs. Which TWO design choices fit?",
+        "options": [
+          "Use a single standard SQS queue as the retained log for independent consumers.",
+          "Capture records in Kinesis Data Streams and attach Lambda for bounded event handling.",
+          "Process older events by scanning the processing function's log messages.",
+          "Land raw events in S3, transform and compact them with Glue, and publish partitions for Athena.",
+          "Store all curated records as individual DynamoDB items and make Athena scan Lambda outputs."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "Consumers of one queue compete for messages and acknowledgments remove them.",
+          "Kinesis retains records and allows independent consumers. Lambda can handle each batch as it arrives.",
+          "Function logs are a diagnostic stream and may omit the authoritative input or duplicate it.",
+          "Immutable raw records support backfills while a curated, cataloged dataset supports SQL scans.",
+          "This adds another data path without a durable, directly queryable S3 dataset."
+        ],
+        "source": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+        "lesson": 2
+      },
+      {
+        "id": "1.1-q04",
+        "title": "Approval that takes days",
+        "prompt": "An insurance company needs a claims workflow that stops for a human decision for up to ten days. Operations wants a visual state machine and an execution history accessible through the Step Functions API. Which approach meets the requirements?",
+        "options": [
+          "Keep a conventional Lambda invocation running until it receives approval.",
+          "Use a code-first durable Lambda function and inspect checkpoints in its execution tooling.",
+          "Use an Express state machine and poll the approval system inside each execution.",
+          "Use a Standard state machine with a callback task token and explicit timeout."
+        ],
+        "correct": [3],
+        "reasons": [
+          "An ordinary invocation cannot hold execution open for days.",
+          "This solves durable waiting, but does not provide the requested Step Functions state machine and history.",
+          "Express executions are designed for short workflows and cannot wait for ten days.",
+          "Standard provides a durable visual workflow with native callback and execution history."
+        ],
+        "source": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
+        "lesson": 3
+      },
+      {
+        "id": "1.1-q05",
+        "title": "Events sent straight to both receivers",
+        "prompt": "A company uses Classic EventBridge buses. A source account in one Region must send the same incident event to two receiver accounts in a different supported Region. Which TWO steps produce the desired routing with no custom relay?",
+        "options": [
+          "Configure the source rule or rules to target both receiver bus ARNs directly.",
+          "Send to the first receiver only and add a Classic bus rule there to forward the received event to the second account.",
+          "Set explicit receiver bus permissions and configure the sending rule's IAM role with the corresponding PutEvents access.",
+          "Allow the two receiver accounts to read the source bus's archive and expect automatic live delivery.",
+          "Give the receiving consumers permissions to poll the sender's Classic event bus."
+        ],
+        "correct": [0, 2],
+        "reasons": [
+          "A direct target for each receiver avoids unsupported forwarding chains.",
+          "Classic does not forward a received cross-account event onward to a third account.",
+          "Both sides must allow delivery across the account boundary.",
+          "Archive access does not establish a live fan-out.",
+          "Classic buses deliver through rules and targets."
+        ],
+        "source": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cross-account.html",
+        "lesson": 4
+      },
+      {
+        "id": "1.1-q06",
+        "title": "Scale Kubernetes across two layers",
+        "prompt": "A team must retain Kubernetes controllers and a security DaemonSet that needs host privileges. On sale days it needs to add HTTP replicas, then add capacity when new pods cannot be scheduled. Which TWO choices meet its constraints?",
+        "options": [
+          "Deploy the workload to an EKS cluster with only Fargate profiles.",
+          "Replace Kubernetes deployments with ECS services and enable ECS Service Auto Scaling.",
+          "Run EKS with an EC2-backed node group that supports the host agent.",
+          "Set provisioned concurrency on the image's container registry.",
+          "Use Horizontal Pod Autoscaler for replicas and Cluster Autoscaler for unschedulable pods."
+        ],
+        "correct": [2, 4],
+        "reasons": [
+          "Fargate does not support privileged containers or DaemonSets.",
+          "ECS would require replacing the Kubernetes controllers and DaemonSet.",
+          "EC2-backed nodes expose the node-level capabilities the team depends on.",
+          "Provisioned concurrency concerns Lambda execution environments. ECR stores images.",
+          "Pod and node scalers each act on the right layer."
+        ],
+        "source": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html",
+        "lesson": 5
+      },
+      {
+        "id": "1.1-q07",
+        "title": "One application network across teams",
+        "prompt": "Workloads on ECS, EKS, and EC2 in different accounts must call selected HTTP services. The platform team needs service-level authentication and access logs without exposing entire VPC address ranges. Which approach fits best?",
+        "options": [
+          "Peer every VPC and rely on VPC Flow Logs as the only authorization mechanism.",
+          "Use a shared VPC Lattice service network with IAM auth policies and access logs.",
+          "Configure ECS Service Connect for every workload, including native Kubernetes pods and EC2 daemons.",
+          "Use a public ALB and have each team maintain an IP allow list of all clients."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Peering grants network routes, while flow logs record traffic and enforce no authorization.",
+          "Lattice supports application-level connectivity and policies across VPCs and accounts.",
+          "Service Connect is an ECS feature for participating ECS services.",
+          "Public ingress and IP lists do not provide the required private shared service network or IAM caller authorization."
+        ],
+        "source": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html",
+        "lesson": 6
+      },
+      {
+        "id": "1.1-q08",
+        "title": "Preserve image rollbacks",
+        "prompt": "A platform team deploys by ECR digest. Running services must be replaceable during rollback, and new CVEs in both OS and language libraries must be found after release. Which TWO changes solve these problems?",
+        "options": [
+          "Configure continuous enhanced scanning with ECR and Inspector.",
+          "Configure only basic scan-on-push for each image.",
+          "Set a lifecycle rule that deletes all untagged images after one hour, regardless of deployment references.",
+          "Preview lifecycle policies and retain all referenced release and rollback digests with a tracked tagging policy.",
+          "Mirror the newest mutable tag into every environment and deploy by that tag."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "Continuous enhanced scanning reevaluates eligible images for newly discovered vulnerabilities and covers supported language packages.",
+          "A one-time basic scan misses subsequent discoveries and does not cover the required language packages.",
+          "Digest-pinned workloads can require untagged images for restarts or rollback.",
+          "Retention follows actual deployment references and protects rollback artifacts.",
+          "A mutable tag does not guarantee that a deployment or rollback pulls the original bytes."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html",
+        "lesson": 7
+      },
+      {
+        "id": "1.1-q09",
+        "title": "An origin-only edge decision",
+        "prompt": "A CDN serves assets from multiple origins. When the cache misses, routing must consult an external HTTPS provider outside the distribution. Cache hits must skip that lookup, and the cache key already captures all relevant response variants. Which integration fits?",
+        "options": [
+          "Add a CloudFront Function on viewer-request to call the provider on all requests.",
+          "Use a Lambda@Edge origin-request function.",
+          "Use a Lambda@Edge viewer-response function to select the origin after receiving the response.",
+          "Add an ALB rule based on the provider's current response body."
+        ],
+        "correct": [1],
+        "reasons": [
+          "A viewer-request function runs before cache lookup and cannot call an arbitrary external endpoint.",
+          "Origin-request runs on origin fetch and Lambda@Edge can call an external network endpoint.",
+          "The origin has already been selected when a viewer response is produced.",
+          "ALB routing rules cannot fetch external decisions to select a target."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html",
+        "lesson": 10
+      },
+      {
+        "id": "1.1-q10",
+        "title": "Live updates in tenant rooms",
+        "prompt": "An incident app uses API Gateway WebSocket APIs. Several subscribers in one tenant should see each alert, and a user must never subscribe to another tenant by guessing its ID. Which TWO choices fit the design?",
+        "options": [
+          "Accept the tenant ID in each subscribe message as authoritative.",
+          "Use an SQS queue with a competing consumer for each browser.",
+          "Bind connection and subscription records to verified tenant identity and authorize subscriptions server-side.",
+          "Store only the latest connection ID in Lambda memory and post updates to it.",
+          "Fan out from a durable subscription registry using the API Gateway management API and remove stale connections safely."
+        ],
+        "correct": [2, 4],
+        "reasons": [
+          "Untrusted message data can be changed by a client and is insufficient for authorization.",
+          "Competing consumers distribute work across connections and cannot fan out to each one.",
+          "Trusted identity and server-side authorization enforce the tenant boundary.",
+          "Lambda execution state is ephemeral and one ID loses other subscribers.",
+          "Persisted mappings survive replacement and allow safe fan-out and cleanup."
+        ],
+        "source": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-how-to-call-websocket-api-connections.html",
+        "lesson": 11
+      },
+      {
+        "id": "1.1-q11",
+        "title": "Fixed ingress for HTTP services",
+        "prompt": "A public HTTPS service already runs behind an ALB with AWS WAF and host-based routing. A partner must allow-list two existing Elastic IP addresses in the service Region. Which architecture meets both requirements?",
+        "options": [
+          "Attach the two existing Elastic IP addresses directly to the ALB.",
+          "Add a public NLB with an Elastic IP per AZ, configure a TCP listener targeting the ALB, and retain HTTPS and WAF at the ALB.",
+          "Replace the ALB with a public NLB using the two Elastic IP addresses, then configure host and URL-path listener rules on the NLB.",
+          "Put the existing ALB behind a standard Global Accelerator with its default AWS-allocated anycast addresses."
+        ],
+        "correct": [1],
+        "reasons": [
+          "An ALB does not accept existing zonal Elastic IP addresses.",
+          "The NLB supplies the fixed addresses and the ALB keeps the HTTP-aware routing and WAF controls.",
+          "NLB listener rules do not evaluate HTTP host or URL path.",
+          "New anycast addresses cannot satisfy the partner's existing Elastic IP requirement."
+        ],
+        "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/application-load-balancer-target.html",
+        "lesson": 9
+      },
+      {
+        "id": "1.1-q12",
+        "title": "Warm capacity with a hard cap",
+        "prompt": "An interactive Lambda function must never run more than 50 requests concurrently because its backend can only handle 50. Measurements show that its p99 latency target during business hours requires 20 pre-initialized execution environments. Which TWO settings meet these requirements?",
+        "options": [
+          "Set reserved concurrency to 50 for the function.",
+          "Set provisioned concurrency to 50 and rely on it to cap all invocations.",
+          "Use one execution environment for each of 20 parallel function versions.",
+          "Configure scheduled provisioned concurrency of 20 on the alias receiving business-hours traffic.",
+          "Set reserved concurrency to 20 and rely on it to initialize 20 environments."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "Reserved concurrency enforces the upper limit and allocates capacity exclusively to that function.",
+          "Provisioned concurrency controls warm capacity. Invocations can spill over to regular capacity.",
+          "Multiple versions do not guarantee that any environment is initialized and ready.",
+          "Provisioned concurrency initializes environments, and scheduled scaling can match the known demand window.",
+          "Reserved concurrency sets aside quota and does not pre-initialize environments."
+        ],
+        "source": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
+        "lesson": 8
+      }
+    ]
+  },
+  {
+    "id": "1.2",
+    "title": "Integrate AI and ML services into architectures",
+    "lessons": [
+      {
+        "title": "Keep model access scoped to the application boundary",
+        "body": "Bedrock offers a managed runtime for supported foundation models. Teams can invoke from workload accounts using application-specific roles, or call a platform-owned gateway or assume a narrowly scoped role in a model account. A hub simplifies common controls but brings shared quotas and a shared failure boundary. Interface VPC endpoints can provide private runtime access. An application inference profile helps attribute usage. For cross-Region inference, inspect the allowed destination Regions and make the IAM and SCP policy match the chosen profile and residency constraints.",
+        "skills": ["1.2.1"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/geographic-cross-region-inference.html",
+        "recall": "How do you constrain model access and inference geography across multiple accounts?"
+      },
+      {
+        "title": "Give agents constrained tools",
+        "body": "Use AgentCore Gateway to publish selected APIs or Lambda functions as discoverable tools. Configure inbound agent authentication and outbound credentials for each target. Use the agent runtime for orchestration and use Knowledge Bases for grounding in documents. For tools that modify records, authorize each call in the underlying service, validate inputs, and require approval or an idempotency key where duplicate or unintended actions matter.",
+        "skills": ["1.2.2"],
+        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
+        "recall": "Which controls keep a tool-using assistant inside the user's delegated authority?"
+      },
+      {
+        "title": "Choose inference mode from the request contract",
+        "body": "SageMaker AI real-time endpoints suit sustained, interactive and latency-sensitive requests. Serverless inference suits intermittent workloads that fit supported resources and can tolerate startup latency, with provisioned concurrency available for supported cases. Asynchronous inference queues large payloads or slower work and writes outputs to S3. Batch Transform suits offline scoring of a known dataset. Pick accelerators from measured throughput and latency, then load-test autoscaling and the tail under burst conditions.",
+        "skills": ["1.2.3"],
+        "source": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html",
+        "recall": "Which inference mode fits an interactive request, a large slow payload, and an overnight dataset?"
+      },
+      {
+        "title": "Tune ingestion and retrieval independently",
+        "body": "Choose parsing and chunking from the document structure and the question users need answered. Embed and index chunks with document IDs, permissions metadata, and effective dates. Sync changes and deletions from sources, and verify the actual indexed result. At query time, constrain results with authorization-derived filters where supported, use semantic or supported hybrid search, and rerank when benchmarked gains justify extra latency. Customer-managed Bedrock knowledge bases allow more control over the vector store, while managed knowledge bases can manage ingestion, storage and retrieval. Evaluate which documents were retrieved first, then assess the generated answer and its citations.",
+        "skills": ["1.2.4"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+        "recall": "How do you diagnose stale documents, irrelevant chunks, and unauthorized search results in a retrieval pipeline?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "1.2-q01",
+        "title": "Approved geography under burst load",
+        "prompt": "An EU application needs managed foundation-model inference. During launches it exceeds single-Region on-demand capacity. Data processing must stay inside the destination Regions the security team approved, and the model has a Bedrock geographic inference profile whose destinations all qualify. Which TWO actions address the constraints?",
+        "options": [
+          "Use the verified geographic inference profile in the invocation.",
+          "Use a global profile and restrict only the invoking subnet to an EU route table.",
+          "Update identity and organization policies to allow the required source and profile destination authorizations.",
+          "Create one interface endpoint per VPC and assume it controls the Regions used for inference.",
+          "Create an application inference profile for a single-Region model and rely on cost allocation to increase Regional capacity."
+        ],
+        "correct": [0, 2],
+        "reasons": [
+          "The geographic profile spreads inference capacity across its defined destinations.",
+          "A VPC route cannot constrain Bedrock's global profile destinations.",
+          "An SCP blocking a required destination can cause an entire geographic-profile request to fail.",
+          "PrivateLink affects network access to the API. The profile governs where Bedrock processes the inference.",
+          "Usage attribution does not expand a single-Region profile's model placement."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/geographic-cross-region-inference.html",
+        "lesson": 0
+      },
+      {
+        "id": "1.2-q02",
+        "title": "Agents update internal tickets",
+        "prompt": "A support agent must look up policies and update existing tickets through an internal API. Support teams need scoped tool identities and every ticket update requires a server-side entitlement check. Which design meets these needs with managed AWS components?",
+        "options": [
+          "Index tickets and policy documents in a vector store and let the retrieved text authorize ticket updates.",
+          "Give the agent's execution role administrator access to the ticket data store and let prompts police updates.",
+          "Use a SageMaker real-time endpoint with tickets attached in the model container.",
+          "Use Knowledge Bases for policies, expose scoped ticket APIs through AgentCore Gateway, and enforce authorization in the ticket service."
+        ],
+        "correct": [3],
+        "reasons": [
+          "A vector index supports retrieval, while a protected action requires independently validated authorization.",
+          "An administrator role bypasses least privilege and a prompt cannot enforce entitlement.",
+          "A prediction endpoint does not provide the needed tool authorization or source freshness.",
+          "The agent reads relevant policy and invokes an explicitly scoped tool with a service-enforced entitlement check."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
+        "lesson": 1
+      },
+      {
+        "id": "1.2-q03",
+        "title": "Large imaging requests",
+        "prompt": "A trained vision model takes two minutes to score each 100 MB input. Requests arrive sporadically and must be queued automatically as they arrive. Results can be delivered to S3 and the endpoint should be able to scale to zero while idle. Which SageMaker AI inference mode meets these requirements?",
+        "options": [
+          "Serverless Inference with a synchronous client invocation.",
+          "Asynchronous Inference with an S3 input and an autoscaling policy that permits zero instances.",
+          "Real-time Inference behind a synchronous API Gateway request.",
+          "Batch Transform over a predefined nightly manifest."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Serverless synchronous inference is intended for smaller, shorter requests.",
+          "Asynchronous endpoints support queued large or slow requests, store results in S3, and can scale to zero when configured.",
+          "The interactive contract does not fit a queued two-minute workflow and large payload.",
+          "The known-dataset batch job introduces a fixed scoring window instead of accepting each job as it arrives."
+        ],
+        "source": "https://docs.aws.amazon.com/sagemaker/latest/dg/async-inference.html",
+        "lesson": 2
+      },
+      {
+        "id": "1.2-q04",
+        "title": "Retrieve current policy by department",
+        "prompt": "A Bedrock knowledge base answers questions from frequently revised internal handbooks. Users can only access their department's documents. Evaluations show answers sometimes cite retired policies or omit exact policy codes. Which TWO changes directly improve retrieval?",
+        "options": [
+          "Append a prompt instructing the model to ignore unauthorized text after it has been retrieved.",
+          "Fine-tune a model once on all handbooks instead of updating the retrieval index.",
+          "Sync new revisions and deletions, and use trusted department and effective-version constraints at retrieval time.",
+          "Benchmark a supported hybrid search configuration with literal-code and conceptual queries before deploying it.",
+          "Increase the generation temperature so exact codes are more likely to be found."
+        ],
+        "correct": [2, 3],
+        "reasons": [
+          "Filtering after retrieval introduces unauthorized context into the generation path.",
+          "Fine-tuning does not keep references current or provide document-level authorization.",
+          "A current index and enforceable metadata constraints address staleness and access during retrieval.",
+          "Hybrid search can complement vector relevance with keyword matching for literal policy codes.",
+          "Generation randomness does not improve which documents are retrieved."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html",
+        "lesson": 3
+      },
+      {
+        "id": "1.2-q05",
+        "title": "Control the model account boundary",
+        "prompt": "A regulated business wants foundation-model invocations to be made only by a service role in a platform account. Workloads in three application accounts must keep their distinct identities and avoid public network paths. Which design meets the ownership constraint?",
+        "options": [
+          "Use an authenticated private platform API backed by a dedicated platform execution role, and invoke the Bedrock runtime through its interface VPC endpoint.",
+          "Deploy a Bedrock runtime VPC endpoint in all three application accounts and let their workload roles invoke the model directly.",
+          "Give each workload the platform service role's long-lived access keys.",
+          "Publish an unauthenticated public platform API and rely on a model's system prompt for tenant checks."
+        ],
+        "correct": [0],
+        "reasons": [
+          "The platform mediates authenticated workload calls and its own role invokes Bedrock over a private endpoint.",
+          "A private endpoint alone does not move invocation identity or authorization to the platform account.",
+          "Sharing long-lived credentials undermines workload identity and makes revocation and auditing harder.",
+          "The public unauthenticated surface violates both the network and identity requirements."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html",
+        "lesson": 0
+      }
+    ]
+  },
+  {
+    "id": "1.3",
+    "title": "Design hybrid cloud integration patterns",
+    "lessons": [
+      {
+        "title": "Diversify physical paths and test the routes",
+        "body": "For deterministic private connectivity, use Direct Connect with diverse locations, customer routers, and carriers as the required resilience dictates. Use a Direct Connect gateway and transit virtual interfaces to reach a Transit Gateway for several VPCs. Choose Site-to-Site VPN when you need an encrypted path quickly or as independent backup. Use both tunnels per VPN and design BGP preferences in both directions. Measure failover and backup throughput under realistic load, and separately satisfy encryption requirements for the primary path.",
+        "skills": ["1.3.1"],
+        "source": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html",
+        "recall": "How can two dedicated links still share a failure domain, and how would you test the backup path?"
+      },
+      {
+        "title": "Distinguish a copy job from a file protocol",
+        "body": "DataSync transfers files or objects in scheduled or on-demand tasks, with change detection and verification options. S3 File Gateway gives local NFS or SMB clients an ongoing file share over S3 plus local cache, with concurrency semantics to verify if anyone also writes objects directly. Transfer Family exposes managed SFTP, FTPS, FTP, or AS2 as appropriate. It suits external file exchange contracts that must retain existing protocols.",
+        "skills": ["1.3.2"],
+        "source": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+        "recall": "Choose a service for a one-time NFS copy, an ongoing hybrid share, and partner SFTP uploads."
+      },
+      {
+        "title": "Wrap the legacy contract at its boundary",
+        "body": "Use API Gateway as the new HTTP contract, with Lambda or mapping templates for format and field transforms as appropriate. If legacy applications already speak JMS, AMQP, or another supported protocol, choose the matching Amazon MQ broker engine and isolate transformations in an adapter. Preserve correlation identifiers and use a canonical event contract so a legacy change does not propagate to every consumer. Put lengthy work behind asynchronous messaging.",
+        "skills": ["1.3.3"],
+        "source": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html",
+        "recall": "How would you connect a legacy JMS application while preserving its existing protocol?"
+      },
+      {
+        "title": "Trace DNS one direction at a time",
+        "body": "For on-premises clients resolving an AWS private hosted zone, point an on-premises conditional forwarder to inbound Route 53 VPC Resolver endpoints in a VPC associated with the zone. For AWS workloads resolving on-premises domains, associate a domain-specific rule using outbound endpoints and on-premises DNS targets. Place endpoint addresses in separate AZs and allow both TCP and UDP port 53 over private connectivity. In split-horizon DNS, the same suffix can have different public and private answers. Audit missing private records and avoid recursive forwarding loops.",
+        "skills": ["1.3.4"],
+        "source": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html",
+        "recall": "Trace private DNS resolution from on premises to AWS and then in the reverse direction."
+      },
+      {
+        "title": "Place the infrastructure where the constraint lives",
+        "body": "AWS Outposts places AWS-operated compute and storage at your site and depends on its Regional service link for supported control-plane operations. Use EKS Anywhere for a Kubernetes cluster managed locally on your infrastructure, including supported disconnected installation patterns. ECS Anywhere registers your hosts with a Regional ECS cluster and suits compatible existing ECS tasks with external capacity. Use Local Zones for supported AWS services near a metro without installing hardware at your facility.",
+        "skills": ["1.3.5"],
+        "source": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html",
+        "recall": "Which requirements point toward Outposts, a Local Zone, or an independently operated Kubernetes cluster?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "1.3-q01",
+        "title": "Network continuity during a facility loss",
+        "prompt": "A hospital uses one Direct Connect circuit to a Transit Gateway and must tolerate the entire colocation facility going offline. Existing IP ranges cannot change. A cheaper connection is acceptable for low-bandwidth critical flows during failure. Which TWO actions address the failure mode?",
+        "options": [
+          "Add another virtual interface on the same physical Direct Connect circuit.",
+          "Add a dynamic Site-to-Site VPN to the Transit Gateway over an independent internet path and configure both tunnels.",
+          "Add a second link in a link aggregation group at the same facility and rely on DNS failover.",
+          "Test BGP withdrawal and verify that critical traffic routes over the VPN within the required capacity.",
+          "Change the internal VPC routes to a public NAT gateway when the circuit fails."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "The virtual interfaces share the physical fault domain.",
+          "The independent internet path can survive a Direct Connect facility failure.",
+          "The facility outage affects both links and DNS cannot fix the underlying private route.",
+          "A failover test verifies routing and the reduced backup capacity under a realistic fault.",
+          "A public NAT gateway does not establish a route to the hospital's private network."
+        ],
+        "source": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html",
+        "lesson": 0
+      },
+      {
+        "id": "1.3-q02",
+        "title": "One-time copy and ongoing partner exchange",
+        "prompt": "A lab must migrate 80 TB from a local NFS server to S3 with verification and a final incremental pass. After cutover, external partners will continue uploading directly to AWS using existing SFTP clients. Which TWO services match these needs?",
+        "options": [
+          "AWS Transfer Family for the external SFTP endpoint.",
+          "Amazon S3 File Gateway as the public SFTP server.",
+          "AWS DataSync for the NFS copy and final incremental pass.",
+          "Amazon MQ as the transport for both file workflows.",
+          "An EBS snapshot of the local NFS volume stored in the target S3 bucket."
+        ],
+        "correct": [0, 2],
+        "reasons": [
+          "Transfer Family preserves the partner-facing protocol and writes to AWS storage.",
+          "S3 File Gateway provides an NFS or SMB file interface and cannot serve SFTP clients.",
+          "DataSync supports NFS-to-S3 transfer, verification, and incremental runs.",
+          "A managed message broker does not give the two required file transfer interfaces.",
+          "A local NFS volume cannot be snapped directly using the EBS snapshot API."
+        ],
+        "source": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+        "lesson": 1
+      },
+      {
+        "id": "1.3-q03",
+        "title": "Keep legacy JMS clients",
+        "prompt": "An order system publishes messages via the ActiveMQ JMS client. Rewriting the sender is out of scope. A new HTTP API must accept JSON and translate requests to the legacy XML document format. Which design meets both contracts?",
+        "options": [
+          "Use an SNS standard topic as a drop-in JMS broker and let consumers serialize JSON as XML.",
+          "Use an Amazon MQ ActiveMQ broker for the JMS clients and API Gateway plus a Lambda adapter that validates and transforms the HTTP payload.",
+          "Use an SQS FIFO queue because FIFO guarantees wire compatibility with ActiveMQ.",
+          "Put an NLB in front of the legacy application and configure it to transform the HTTP body."
+        ],
+        "correct": [1],
+        "reasons": [
+          "SNS publish and subscribe APIs do not implement the ActiveMQ client wire protocol.",
+          "This preserves the message client and supplies a clear mapping boundary for the new HTTP interface.",
+          "Ordering and wire compatibility are independent properties.",
+          "NLB operates at the transport layer and cannot transform JSON into XML."
+        ],
+        "source": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html",
+        "lesson": 2
+      },
+      {
+        "id": "1.3-q04",
+        "title": "Resolve the two private zones",
+        "prompt": "An on-premises office owns corp.example. Workloads in several VPCs must resolve it, and office clients must resolve cloud.example from a Route 53 private hosted zone. The sites are privately connected. Which TWO configurations satisfy these requirements?",
+        "options": [
+          "Create outbound endpoints and configure the office DNS servers to send cloud.example queries to them.",
+          "Publish both zones with private IP answers on the public internet.",
+          "Use an outbound endpoint and share or associate a rule forwarding corp.example to office DNS servers with the VPCs.",
+          "Associate the cloud.example private zone with an inbound endpoint's VPC and configure office DNS to forward cloud.example to the inbound IPs.",
+          "Point the office DNS servers directly at the Amazon-provided VPC resolver address."
+        ],
+        "correct": [2, 3],
+        "reasons": [
+          "Outbound endpoints send VPC-side queries toward DNS servers outside the VPC.",
+          "Public records are outside the required private resolution design.",
+          "The outbound rule sends just the office suffix to its authoritative DNS path.",
+          "The inbound endpoint receives office-side queries and resolves the associated private zone.",
+          "The VPC's built-in resolver address is not the on-premises inbound endpoint."
+        ],
+        "source": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html",
+        "lesson": 3
+      },
+      {
+        "id": "1.3-q05",
+        "title": "Operate Kubernetes during isolation",
+        "prompt": "A research facility has existing bare-metal hardware and requires Kubernetes manifests and a local control plane. It can stage install artifacts in a local mirror but cannot connect the cluster to the internet during installation or operation. Which hybrid compute option fits?",
+        "options": [
+          "Deploy to a nearby AWS Local Zone.",
+          "Register bare-metal hosts as ECS Anywhere external instances.",
+          "Install AWS Outposts and rely on the Regional service link for provisioning.",
+          "Install EKS Anywhere on supported infrastructure using its air-gapped deployment path."
+        ],
+        "correct": [3],
+        "reasons": [
+          "A Local Zone runs AWS infrastructure near users on AWS-managed hardware.",
+          "ECS Anywhere uses ECS orchestration and registration with a Regional service.",
+          "Outposts brings AWS-managed hardware and a Regional control-plane dependency.",
+          "EKS Anywhere supports a locally hosted Kubernetes control plane and an air-gapped install workflow."
+        ],
+        "source": "https://anywhere.eks.amazonaws.com/docs/getting-started/airgapped/",
+        "lesson": 4
+      }
+    ]
+  },
+  {
+    "id": "1.4",
+    "title": "Design network architectures",
+    "lessons": [
+      {
+        "title": "Choose service exposure or network reachability",
+        "body": "Use peering for direct, nontransitive connectivity between two VPCs with nonoverlapping CIDRs. Transit Gateway provides hub-and-spoke transitive routing with route tables for environment segmentation and hybrid attachments. PrivateLink exposes a specific service or resource via a consumer endpoint without opening routes to the provider's whole network. An NLB-backed endpoint service is a common way to publish a private service, including to consumers whose CIDRs overlap.",
+        "skills": ["1.4.1"],
+        "source": "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html",
+        "recall": "Two businesses have overlapping CIDRs and need access to one service. Which connectivity pattern fits?"
+      },
+      {
+        "title": "Allocate address space for future routing",
+        "body": "Use IPAM scopes and pools to allocate VPC CIDRs by environment and Region, reserve space for growth, and detect overlaps before interconnection. Choose AZ-local subnets with enough addresses for replicas and scaling. Public subnets route internet traffic to an internet gateway. Private subnets can route IPv4 internet egress through NAT, and isolated data subnets can use no internet default route. Give tiers separate route tables and security controls based on their intended connectivity.",
+        "skills": ["1.4.2"],
+        "source": "https://docs.aws.amazon.com/vpc/latest/ipam/what-it-is-ipam.html",
+        "recall": "How would you reserve and allocate nonoverlapping CIDRs as accounts and Regions grow?"
+      },
+      {
+        "title": "Put each control where it can enforce the policy",
+        "body": "Security groups are stateful ENI controls. Network ACLs are stateless subnet controls and need explicit return-path rules where traffic is allowed. Use WAF for HTTP-layer controls and Network Firewall for routed packet or flow inspection. Gateway Load Balancer integrates third-party network appliances. Stateful centralized inspection needs symmetric forward and return routes, including Transit Gateway appliance mode for the inspection VPC attachment when appropriate. Use VPC Flow Logs to diagnose traffic metadata and separate firewall or application logs for decisions and details.",
+        "skills": ["1.4.3"],
+        "source": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/centralized-network-security-for-vpc-to-vpc-and-on-premises-to-vpc-traffic.html",
+        "recall": "Where would you place subnet, workload, and centralized inspection controls? What can asymmetric routing break?"
+      },
+      {
+        "title": "Deploy IPv6 as a separate forwarding path",
+        "body": "Add IPv6 CIDRs and addresses while keeping IPv4 routes, then update security rules, load balancer addressing, AAAA DNS, and observability for both families. Use an internet gateway for Internet-reachable IPv6 services and an egress-only internet gateway when private workloads need outbound native IPv6. For IPv6-only clients that still depend on named IPv4 services, enable DNS64 and route the synthesized IPv6 prefix to a NAT gateway for NAT64. Validate every dependency before moving a tier to IPv6-only subnets.",
+        "skills": ["1.4.4"],
+        "source": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html",
+        "recall": "Which routes and translation components let IPv6-only workers reach IPv4 dependencies?"
+      },
+      {
+        "title": "Pick DNS routing or static global entry points",
+        "body": "Route 53 chooses DNS answers using policies such as latency, weighted, failover, and geolocation. Select the policy based on the desired routing behavior and consider resolver caching and record TTL. For static anycast IPs, edge entry, and rapid health-based routing of supported TCP or UDP traffic, use Global Accelerator with regional endpoints. In either case, separately plan session recovery and data replication for applications that fail over.",
+        "skills": ["1.4.5"],
+        "source": "https://docs.aws.amazon.com/global-accelerator/latest/dg/introduction-benefits-of-migrating.html",
+        "recall": "When would DNS routing fail a fixed-address or rapid traffic-shift requirement?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "1.4-q01",
+        "title": "Expose one service after a merger",
+        "prompt": "Two companies use overlapping IPv4 ranges. The acquired company's VPC needs private client access to one provider-owned TCP service. The provider refuses general network reachability and renumbering will take months. Which design meets the immediate requirement?",
+        "options": [
+          "Create VPC peering and advertise overlapping ranges in both route tables.",
+          "Attach both VPCs to a Transit Gateway and propagate every CIDR.",
+          "Publish the service through an NLB-backed PrivateLink endpoint service and allow the acquired company's interface endpoint.",
+          "Use VPC sharing to attach the acquired company's existing VPC as a subnet of the provider VPC."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Overlapping VPC CIDRs prevent peering.",
+          "Transit Gateway routing does not disambiguate overlapping address advertisements or limit access to one service.",
+          "The consumer reaches a locally addressed endpoint and receives access only to the published service.",
+          "VPC sharing shares use of selected subnets. It does not import an independent VPC as a subnet."
+        ],
+        "source": "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html",
+        "lesson": 0
+      },
+      {
+        "id": "1.4-q02",
+        "title": "Fit new accounts into the address plan",
+        "prompt": "An enterprise launches VPCs from 40 accounts. It must avoid CIDR overlap with corporate networks, publish a small edge tier, run application tasks without direct inbound internet access, and leave database subnets without internet egress. Which TWO measures satisfy these goals?",
+        "options": [
+          "Use a delegated IPAM with dedicated allocation pools that exclude on-premises ranges and segment CIDR allocations by environment.",
+          "Give each app team the same /16 so future peering remains predictable.",
+          "Associate the same route table with every tier because security groups alone define public subnets.",
+          "Give the edge, application, and database subnets tier-specific route tables, with an internet gateway route for the public edge and no internet default on the data subnets.",
+          "Use a DNS suffix to separate all environments and allow any CIDR assignments."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "Central pools prevent collisions and provide auditable allocation controls.",
+          "Duplicated ranges prevent straightforward network connectivity.",
+          "The route table's internet gateway path is part of public subnet reachability.",
+          "Separate route tables enforce different paths for tiers with different exposure requirements.",
+          "Names do not prevent packet routing conflicts from overlapping ranges."
+        ],
+        "source": "https://docs.aws.amazon.com/vpc/latest/ipam/what-it-is-ipam.html",
+        "lesson": 1
+      },
+      {
+        "id": "1.4-q03",
+        "title": "Traffic inspection in both directions",
+        "prompt": "After introducing a centralized inspection VPC, flows between application VPCs are dropped intermittently. A stateful AWS Network Firewall has one endpoint per AZ. The team also needs managed SQL injection rules for a public ALB. Which TWO changes address the requirements?",
+        "options": [
+          "Enable appliance mode on the inspection VPC's Transit Gateway attachment and route both directions through the inspection path.",
+          "Disable statefulness and rely on VPC Flow Logs to block suspicious connections.",
+          "Place AWS WAF in front of every Transit Gateway attachment.",
+          "Install an inbound network ACL denying all ephemeral ports and keep return flows asymmetric.",
+          "Associate an AWS WAF web ACL with the public ALB and configure its managed SQL injection protections."
+        ],
+        "correct": [0, 4],
+        "reasons": [
+          "Appliance mode helps keep a flow on the same inspecting AZ when combined with correct routes.",
+          "Flow Logs record traffic metadata and do not block traffic.",
+          "WAF works with supported application-layer resources and cannot attach to Transit Gateway.",
+          "A stateless subnet ACL does not restore symmetry and may block legitimate return traffic.",
+          "WAF inspects the public HTTP traffic and can use managed rules for SQL injection."
+        ],
+        "source": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/troubleshooting-general-issues.html",
+        "lesson": 2
+      },
+      {
+        "id": "1.4-q04",
+        "title": "IPv6-only workers with a legacy dependency",
+        "prompt": "New workers use an IPv6-only subnet and call a named third-party IPv4-only API on the public internet. Workers also need outbound native IPv6 without unsolicited IPv6 internet ingress. Which TWO changes meet the requirements?",
+        "options": [
+          "Assign Elastic IPv4 addresses to the IPv6-only workers.",
+          "Enable DNS64 and route the synthesized 64:ff9b::/96 prefix to a public NAT gateway capable of NAT64.",
+          "Replace all worker DNS queries with cached A records stored in application configuration.",
+          "Route native ::/0 traffic to an egress-only internet gateway.",
+          "Route both native IPv6 and synthesized IPv6 traffic to an IPv4-only NAT instance with no translation configuration."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "Workers in an IPv6-only subnet do not have primary IPv4 addresses to map.",
+          "DNS64 synthesizes a usable IPv6 destination for names with only A records, and NAT64 translates the connection.",
+          "An A record supplies an IPv4 address which an IPv6-only worker cannot use directly.",
+          "The egress-only gateway supports outbound native IPv6 and established replies.",
+          "An unconfigured IPv4-only instance cannot forward or translate these IPv6 connections."
+        ],
+        "source": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html",
+        "lesson": 3
+      },
+      {
+        "id": "1.4-q05",
+        "title": "Static global addresses for UDP",
+        "prompt": "Gaming clients use UDP and allow-list exactly two IPv4 destinations. The operator needs traffic to enter the AWS backbone near players and automatic redirection if one Region becomes unhealthy. Which solution fits?",
+        "options": [
+          "Publish latency-based Route 53 records pointing at each Regional NLB's DNS name.",
+          "Use CloudFront and configure UDP as an alternate origin protocol.",
+          "Run one ALB in each Region and publish an AAAA record for each one.",
+          "Use a standard Global Accelerator with a UDP listener and Regional NLB endpoints."
+        ],
+        "correct": [3],
+        "reasons": [
+          "DNS policy can choose endpoints, but it does not supply a shared pair of static anycast IPv4 destinations.",
+          "CloudFront does not provide arbitrary UDP proxying.",
+          "ALBs serve supported application-layer protocols, and cannot carry this UDP protocol.",
+          "Global Accelerator supplies two static anycast IPv4 addresses and routes UDP to healthy endpoints."
+        ],
+        "source": "https://docs.aws.amazon.com/global-accelerator/latest/dg/introduction-benefits-of-migrating.html",
+        "lesson": 4
+      }
+    ]
+  },
+  {
+    "id": "1.5",
+    "title": "Design data, storage, and database architectures",
+    "lessons": [
+      {
+        "title": "Give open data a table contract",
+        "body": "Put durable lake data in S3 and track schema and locations in the Glue Data Catalog. Lake Formation governs access for integrated services. Iceberg adds table snapshots, schema evolution, and transactional commits to object-backed analytics. Redshift Spectrum can query external S3 data without a full warehouse load. Select partitioning and table maintenance from actual query and write patterns because over-partitioning or frequent small writes can leave expensive metadata and file scans.",
+        "skills": ["1.5.1"],
+        "source": "https://docs.aws.amazon.com/redshift/latest/dg/c-using-spectrum.html",
+        "recall": "How would you share a transactional lake table among SQL engines without rewriting entire datasets?"
+      },
+      {
+        "title": "Choose a speed layer and an offline layer",
+        "body": "Use MSK when producers and consumers already use Kafka APIs. Use direct Redshift streaming ingestion when stream data must become queryable in a materialized view quickly. Maintain an S3 landing path for durable replay or deeper processing when necessary. EMR can run large Spark or Hadoop transformations and historical backfills. AppFlow handles supported SaaS-to-AWS flows without a bespoke connector. Choose streaming by the latency budget and batch by process volume, reproducibility, and aggregation window.",
+        "skills": ["1.5.2"],
+        "source": "https://docs.aws.amazon.com/redshift/latest/dg/materialized-view-streaming-ingestion.html",
+        "recall": "How do streaming and batch layers handle latency, replay, and repeated events?"
+      },
+      {
+        "title": "Start from access semantics",
+        "body": "Use RDS for managed relational engines and established joins, constraints, transactions, and compatibility. Aurora is a managed relational option for supported MySQL or PostgreSQL workloads needing Aurora's storage and replica architecture. DynamoDB scales key-based access when keys and indexes fit known queries. Decide whether a query requires the latest committed version and confirm consistency by read type. Use Redshift for scans, aggregations and analytics, and keep transactional traffic on a database built for that access pattern.",
+        "skills": ["1.5.3"],
+        "source": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+        "recall": "Which access patterns favor key-value, relational, graph, or analytical storage?"
+      },
+      {
+        "title": "Separate load, AZ loss, and Region loss",
+        "body": "RDS Multi-AZ DB instance deployments have a standby for failover that does not serve reads. A supported Multi-AZ DB cluster has readable standby instances. Use read replicas to scale reads when replica lag is acceptable. Aurora Global Database has a primary writer Region and secondary Regions that serve local reads. Failover RPO depends on replication progress, and write forwarding sends eligible writes to the primary. DynamoDB global tables support multi-active replicas with either eventual or, in supported configurations, strong multi-Region consistency.",
+        "skills": ["1.5.4"],
+        "source": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+        "recall": "Which database mechanisms separately address read load, an AZ failure, and a regional outage?"
+      },
+      {
+        "title": "Match the storage interface and throughput model",
+        "body": "Use S3 for object APIs, lifecycle tiering, and independent compute. EBS is AZ-scoped block storage for instance volumes and block-based workloads. EFS provides shared NFS file access with elastic capacity and a Regional option. FSx variants serve distinct protocols and needs, including Windows SMB, ONTAP, OpenZFS, and high-throughput Lustre for parallel compute. Start with the required interface, concurrency, availability boundary, access frequency, and measured IOPS or throughput.",
+        "skills": ["1.5.5"],
+        "source": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+        "recall": "Which storage interface suits a Windows share, HPC parallel I/O, and independent object reads?"
+      },
+      {
+        "title": "Design freshness and failure behavior before adding a cache",
+        "body": "Use ElastiCache for general-purpose caches with application-driven keys, expiry, invalidation and fallback. DAX accelerates repeated eventually consistent DynamoDB reads through a compatible client and supports write-through for eligible operations. Strongly consistent reads pass through to DynamoDB. Estimate the miss path to size the source, protect it against stampedes, and include tenant context in keys so shared caching does not cross authorization boundaries.",
+        "skills": ["1.5.6"],
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.consistency.html",
+        "recall": "How would you protect inventory correctness when caching a frequently viewed product catalog?"
+      },
+      {
+        "title": "Share governed access or only approved results",
+        "body": "The Glue Data Catalog stores table definitions and partitions. Lake Formation shares governed catalog resources and underlying data across accounts, with named or tag-based grants and supported row or column controls. Use AWS RAM resource sharing and consumer resource links where the integrated query engine needs them. AWS Clean Rooms suits partners that want controlled collaborative analysis without distributing raw datasets. Analysis rules can restrict operations and outputs.",
+        "skills": ["1.5.7"],
+        "source": "https://docs.aws.amazon.com/lake-formation/latest/dg/cross-account-permissions.html",
+        "recall": "How can internal analysts see selected columns while an external partner sees only approved aggregate results?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "1.5-q01",
+        "title": "Warehouse joins with an open lake",
+        "prompt": "Data engineers use Spark to update a large S3 dataset and must support schema evolution and transactional snapshots. Existing Redshift analysts need to join it to warehouse tables without maintaining a full redundant copy. Which TWO choices match these constraints?",
+        "options": [
+          "Store the data as an Iceberg table and catalog it for the participating engines.",
+          "Write partitioned CSV and expect Spark to enforce snapshots across individual objects.",
+          "Copy every version into a new RDS instance and run warehouse joins there.",
+          "Expose the cataloged external table through Redshift Spectrum.",
+          "Move the raw data to DynamoDB and create a GSI for each warehouse join."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "Iceberg supplies table metadata and transactional table semantics on object storage.",
+          "CSV objects alone do not provide coordinated table snapshots.",
+          "This creates copies and moves analytical joins into a transactional database.",
+          "Spectrum can query supported external Iceberg tables in S3 alongside warehouse data.",
+          "DynamoDB indexes support keyed access and are poorly matched to warehouse joins."
+        ],
+        "source": "https://docs.aws.amazon.com/redshift/latest/dg/c-using-spectrum.html",
+        "lesson": 0
+      },
+      {
+        "id": "1.5-q02",
+        "title": "Stream existing Kafka events into SQL",
+        "prompt": "A company already publishes Kafka events to Amazon MSK. Its Redshift dashboard needs new records within seconds. Nightly Spark jobs require their own raw-event archive so they can be replayed independently of Kafka retention and Redshift. Which TWO additions satisfy these requirements?",
+        "options": [
+          "Schedule AppFlow to poll MSK as a generic Kafka connector every night.",
+          "Use Redshift streaming ingestion from MSK into a materialized view.",
+          "Require Kafka producers to insert synchronously into a relational database before acknowledging each event.",
+          "Run a second Kafka consumer that lands immutable records in S3 for scheduled EMR Spark jobs.",
+          "Deliver only summarized Redshift dashboard outputs to S3 and use them to reproduce raw-event pipelines."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "AppFlow is for supported SaaS and AWS integrations and a nightly pull misses the freshness target.",
+          "Native streaming ingestion makes stream data available to Redshift without a periodic S3 load.",
+          "A second transactional sink adds producer coupling and leaves the SQL and archive requirements unresolved.",
+          "A separate raw landing path supports scalable backfills even after Kafka retention expires.",
+          "Summaries drop information required to reproduce transformations from raw inputs."
+        ],
+        "source": "https://docs.aws.amazon.com/redshift/latest/dg/materialized-view-streaming-ingestion.html",
+        "lesson": 1
+      },
+      {
+        "id": "1.5-q03",
+        "title": "Operational consistency versus analytical joins",
+        "prompt": "An ordering service relies on PostgreSQL foreign keys, multi-table transactions, and the PostgreSQL wire protocol. Product analysts run large columnar scans and hourly aggregations over several years of order history. Which architecture preserves the application contract and keeps analytical scans off the operational writer?",
+        "options": [
+          "Move both workloads to DynamoDB and replace foreign keys with Global Secondary Indexes.",
+          "Use Redshift as the transactional order database and run PostgreSQL writes against it.",
+          "Use Aurora PostgreSQL for orders and replicate the necessary data into Redshift for analytics.",
+          "Use S3 as the primary order database and rely on multi-object PUT operations for cross-record transactions."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Secondary indexes do not reproduce a PostgreSQL schema or its foreign-key constraints.",
+          "Redshift is a warehouse with a different transactional and compatibility model.",
+          "Aurora preserves PostgreSQL semantics. Redshift serves the columnar analytics independently.",
+          "S3 object operations do not offer the relational transaction contract."
+        ],
+        "source": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+        "lesson": 2
+      },
+      {
+        "id": "1.5-q04",
+        "title": "Regional readers and a recovery writer",
+        "prompt": "A PostgreSQL-compatible single-writer application requires local reads in two Regions and a way to promote a secondary after loss of the primary Region. Read lag is acceptable, but the business wants to measure possible data loss in a disaster. Which design fits?",
+        "options": [
+          "Use an RDS Multi-AZ DB instance deployment and send second-Region reads to its standby.",
+          "Use a single Aurora Regional reader and publish it globally using Route 53.",
+          "Use DynamoDB global tables in MRSC mode while preserving all PostgreSQL joins and constraints.",
+          "Use Aurora Global Database, route reads to Regional reader endpoints, and monitor replication lag and promotion behavior."
+        ],
+        "correct": [3],
+        "reasons": [
+          "The Multi-AZ DB instance standby is within one Region and cannot serve reads.",
+          "A globally accessible DNS name does not place the reader or its data in the second Region.",
+          "DynamoDB uses a different API and data model.",
+          "Secondary clusters serve local reads and can provide a new primary during disaster recovery. Monitored lag informs recovery-point risk."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html",
+        "lesson": 3
+      },
+      {
+        "id": "1.5-q05",
+        "title": "Parallel reads and Windows shares",
+        "prompt": "A render farm uses hundreds of Linux workers that need a shared high-throughput POSIX namespace backed by an S3 asset repository. The finance team separately needs a managed SMB share with Active Directory integration. Which TWO storage selections address the requirements?",
+        "options": [
+          "Use FSx for Lustre with an S3 data repository association for the render farm.",
+          "Attach a single EBS volume to Linux workers across all AZs as their shared filesystem.",
+          "Use FSx for Windows File Server for the finance share.",
+          "Mount EFS directly as an SMB share for finance.",
+          "Put both workloads behind an S3 API and require the existing Windows clients to use object keys."
+        ],
+        "correct": [0, 2],
+        "reasons": [
+          "Lustre supports high-throughput parallel file access and integration with S3 datasets.",
+          "EBS volumes are AZ-scoped, and Multi-Attach alone does not supply a multi-AZ filesystem.",
+          "This provides managed Windows SMB shares and Active Directory integration.",
+          "EFS provides NFS access. SMB requires an SMB file service or an adapter.",
+          "The existing workloads call file protocols and would require a new storage integration to call object APIs directly."
+        ],
+        "source": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+        "lesson": 4
+      },
+      {
+        "id": "1.5-q06",
+        "title": "Hot catalog and authoritative stock checks",
+        "prompt": "A catalog uses DynamoDB and receives many repeated key lookups. A few seconds of staleness are acceptable for descriptions. At checkout, inventory needs the latest committed value from the base table before a conditional reservation. Which TWO choices fit?",
+        "options": [
+          "Serve all requests from the DAX cache and rely on its TTL to ensure a current stock value.",
+          "Use DAX for repeated, eventually consistent catalog lookups.",
+          "Use a strongly consistent base-table read for the stock display and a conditional DynamoDB update for the reservation.",
+          "Use a GSI read with ConsistentRead enabled to validate inventory.",
+          "Increase DAX TTL for inventory items until writes cannot race with reads."
+        ],
+        "correct": [1, 2],
+        "reasons": [
+          "Expiration limits the reuse of cached data and does not guarantee an authoritative stock check.",
+          "DAX accelerates frequently repeated eventually consistent lookups.",
+          "DynamoDB can provide an authoritative read here, while the conditional mutation prevents conflicting reservations.",
+          "Global Secondary Index reads support eventual consistency only.",
+          "TTL tuning cannot serialize a read-modify-write sequence."
+        ],
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.consistency.html",
+        "lesson": 5
+      },
+      {
+        "id": "1.5-q07",
+        "title": "Publish internal columns and partner aggregates",
+        "prompt": "Multiple company accounts need in-place SQL access to selected columns from cataloged S3 tables. External partners need to compute joint aggregate metrics without getting access to each other's underlying rows. Which TWO capabilities fit?",
+        "options": [
+          "Use Lake Formation cross-account grants for the approved internal table columns.",
+          "Give all accounts unrestricted S3 GetObject access and use Glue descriptions to mark confidential columns.",
+          "Send encrypted snapshots of the full tables to all partners and give them the decrypt key.",
+          "Create a Clean Rooms collaboration with appropriate analysis rules for partner aggregates.",
+          "Share AWS Glue catalog definitions by email and remove S3 permissions from the analytics services."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "Lake Formation can share cataloged tables and enforce approved column access for integrated query engines.",
+          "S3 permissions on the underlying files can bypass column-level protections.",
+          "A full decryptable snapshot exposes the raw rows.",
+          "A Clean Rooms collaboration supports controlled analysis with configurable query and output restrictions.",
+          "Definitions alone do not establish governed access to query the actual dataset."
+        ],
+        "source": "https://docs.aws.amazon.com/clean-rooms/latest/userguide/what-is.html",
+        "lesson": 6
+      }
+    ]
+  }
+]

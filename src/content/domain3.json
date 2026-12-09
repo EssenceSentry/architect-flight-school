@@ -1,0 +1,660 @@
+[
+  {
+    "id": "3.1",
+    "title": "Design architectures based on AWS pricing models",
+    "lessons": [
+      {
+        "title": "Cover the baseline and choose how to serve the tail",
+        "body": "Build an hourly usage curve after rightsizing. Use On-Demand for uncertain or noninterruptible spikes, and Spot for work that can checkpoint, retry, and tolerate unavailable capacity. Buy a commitment against the durable floor. Compute Savings Plans follow eligible EC2, Fargate, and Lambda usage across Regions. EC2 Instance Savings Plans trade flexibility for rates within an instance family and Region. A Regional EC2 Reserved Instance provides a billing benefit, while a matching Zonal RI also reserves capacity in one AZ. An On-Demand Capacity Reservation holds matching EC2 capacity in an AZ, including while unused, and can benefit from a matching discount. In managed services, provisioned capacity can reserve a throughput rate that you pay for regardless of usage. With hypothetical rates of $0.08/hr committed and $0.12/hr On-Demand per unit, a unit used only 50% of hours costs $0.06/hr on average On-Demand. It must be used more than two-thirds of the time for the commitment to win.",
+        "skills": ["3.1.1"],
+        "source": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html",
+        "recall": "How would you cover steady compute demand, an interruptible tail, and a firm requirement for AZ capacity?"
+      },
+      {
+        "title": "Choose the unit you pay for",
+        "body": "Step Functions Standard meters state transitions and supports long-lived executions, job waits, and callback tokens. Express meters requests and duration at billed memory, runs up to five minutes, and fits high-volume short workflows. Asynchronous Express is at-least-once, so a workflow that writes or publishes must tolerate duplicates. Standard enables exactly-once workflow execution unless you configure retries. Design external side effects for safe retries independently.",
+        "skills": ["3.1.2"],
+        "source": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
+        "recall": "Compare billing units and delivery guarantees before choosing a workflow or compute service."
+      },
+      {
+        "title": "Benchmark Lambda and Graviton on completed work",
+        "body": "Compare cost per completed request or job at the latency and throughput target. Graviton can improve price-performance when the runtime, system libraries, and compiled dependencies support arm64. Benchmark both architectures before migrating. Lambda charges by request and configured memory times execution duration. More memory gives more CPU. If a function averages 0.8 seconds at 512 MiB and 0.3 seconds at 1,024 MiB, billed compute falls from 0.4 to 0.3 GB-seconds per execution, a 25% reduction at the same rate. Compare total costs and latency with representative payloads.",
+        "skills": ["3.1.2"],
+        "source": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html",
+        "recall": "What measurements show whether more Lambda memory or a move to Graviton lowers cost per successful request?"
+      },
+      {
+        "title": "Rightsize for the binding resource and scale to demand",
+        "body": "Use Compute Optimizer recommendations as candidates, then check memory, peak CPU, network, throughput, and p99 latency over a representative window. Supply memory metrics with the CloudWatch agent when needed. Scheduled scaling raises capacity before predictable spikes, including time to warm instances. Target tracking handles uncertainty using a metric that moves inversely with capacity at steady demand, such as requests per target or queue backlog per worker. Keep a reliable Fargate base for a deadline or availability floor. Assign retryable excess throughput to Fargate Spot, save progress, and handle the interruption signal. ECS retries Spot placement when there is no spare capacity. Configure any required On-Demand recovery explicitly.",
+        "skills": ["3.1.3"],
+        "source": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-capacity-providers.html",
+        "recall": "How would you rightsize and scale consumers with a fixed deadline and variable arrival rate?"
+      },
+      {
+        "title": "Match inference latency and utilization to the service tier",
+        "body": "Use Bedrock Standard for interactive traffic and consider Priority when the latency target justifies its rate. Flex suits supported workloads that can tolerate higher latency and reduced throughput. Use batch inference for supported jobs that can read and write asynchronously via S3. Compare reserved or provisioned throughput to metered inference when demand is stable and sustained. Measure model quality, output length, requests per model unit, and cost per good result together.",
+        "skills": ["3.1.4"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/capacity-limits-cost-optimization.html",
+        "recall": "Which utilization and latency patterns favor batch, on-demand, or provisioned inference?"
+      },
+      {
+        "title": "Choose a SageMaker AI hosting mode for an owned model",
+        "body": "Compare a real-time endpoint for continuous low-latency serving, serverless for supported intermittent synchronous workloads with cold-start tolerance, and asynchronous inference for queued requests with scale-to-zero options. Use Batch Transform for offline inference that needs no persistent endpoint. Include accelerators, payload limits, endpoint idle time, and batching throughput when comparing modes. Evaluate a SageMaker AI Savings Plan after measuring the durable floor of eligible use.",
+        "skills": ["3.1.4"],
+        "source": "https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html",
+        "recall": "Choose a SageMaker hosting mode for interactive, intermittent, large asynchronous, and batch requests."
+      },
+      {
+        "title": "Cache stable prompts and price both misses and hits",
+        "body": "With a supported Bedrock model, put shared instructions or context first and changing input last. Check the model's minimum prefix, TTL, and cache read and write rates. A miss can cost more than an ordinary input. A large prefix repeated within the TTL can repay the write premium. If ten calls each contain a 10,000-token prefix, with hypothetical rates of $3, $3.75, and $0.30 per million ordinary, write, and read tokens, prefix cost falls from $0.30 to $0.0645 with one write and nine hits. Unique suffixes and output remain billable. Evaluate hit rate before committing to projected savings. Bedrock batch inference and prompt caching should be evaluated as distinct paths.",
+        "skills": ["3.1.4"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+        "recall": "What cache-hit rate and reusable prefix would justify prompt caching under hypothetical token prices?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "3.1-q1",
+        "title": "Commit to the portable floor",
+        "prompt": "A platform has $10/hour in steady eligible compute spend at On-Demand rates and a variable $0–$18/hour tail. Half of the steady service will move from EC2 to Fargate and the remainder may change EC2 family and Region. Some burst jobs can be retried. What purchase strategy lowers cost while preserving those moves?",
+        "options": [
+          "Buy EC2 Instance Savings Plans sized from the maximum observed spend and use On-Demand for anything uncovered.",
+          "Size a Compute Savings Plan from the sustainable baseline at Savings Plans rates, use Spot for eligible burst jobs, and keep On-Demand for other excess usage.",
+          "Buy Regional Standard EC2 Reserved Instances sized from the baseline and keep the commitment when moving to Fargate.",
+          "Create On-Demand Capacity Reservations for the baseline in its current AZ and use them after the migration."
+        ],
+        "correct": [1],
+        "reasons": [
+          "An EC2 Instance Savings Plan is tied to a family and Region, excludes Fargate usage, and peak-based sizing risks unused commitment hours.",
+          "The covered compute services can change while the plan continues to apply to eligible usage. Spot and On-Demand suit different portions of the unpredictable tail.",
+          "Regional EC2 RIs provide EC2 billing benefits. Fargate usage cannot consume them.",
+          "An EC2 Capacity Reservation reserves capacity with matching attributes in an AZ and does not create a rate discount by itself."
+        ],
+        "source": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html",
+        "lesson": 0
+      },
+      {
+        "id": "3.1-q2",
+        "title": "Reserve launch capacity for one weekend",
+        "prompt": "For a billing cutover, a stateful application must launch 40 EC2 instances of a specific type in one AZ next Saturday. A one- or three-year purchase cannot be approved. The company already has a Compute Savings Plan. Which option meets the capacity requirement?",
+        "options": [
+          "Configure scheduled scaling to set desired capacity to 40, leaving the launch configuration On-Demand.",
+          "Increase the Compute Savings Plan commitment ahead of the weekend to cover the expected concurrent instances.",
+          "Submit 40 Spot requests with multiple compatible pools in the same AZ.",
+          "Secure a matching On-Demand Capacity Reservation in that AZ before cutover and release it after the launch window."
+        ],
+        "correct": [3],
+        "reasons": [
+          "Scheduled scaling requests capacity at a known time. The placement can still fail if the capacity pool is exhausted.",
+          "The plan discounts eligible spend without holding any launch slots, and an added commitment extends beyond the event.",
+          "Spot pools are interruptible and their spare capacity can be unavailable at cutover.",
+          "A matching reservation holds the specific capacity for launch. Eligible Savings Plan coverage can apply, and unused reserved capacity is billable while held."
+        ],
+        "source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+        "lesson": 0
+      },
+      {
+        "id": "3.1-q3",
+        "title": "Orchestrate two workflows with different guarantees",
+        "prompt": "A processing system receives millions of sub-minute events. The classifier and its writes are idempotent. A separate return workflow waits up to 48 hours for a supervisor to send a callback to the same execution. Which TWO choices fit these requirements?",
+        "options": [
+          "Run the high-volume classifier as Asynchronous Express, with duplicate-safe writes.",
+          "Use Standard with a callback task token for the return workflow.",
+          "Use Synchronous Express with a task token for the 48-hour approval.",
+          "Keep each approval Lambda invocation running while it waits for the supervisor.",
+          "Use Asynchronous Express for returns and rely on its exactly-once guarantee to preserve approval state."
+        ],
+        "correct": [0, 1],
+        "reasons": [
+          "Short, high-volume work can use request-and-duration pricing. Idempotency handles Asynchronous Express's possible duplicate executions.",
+          "Standard supports the callback integration and allows the approval to span 48 hours.",
+          "Express has a five-minute maximum and does not support the callback task-token pattern.",
+          "A Lambda invocation can run for at most 15 minutes and would bill for active waiting time.",
+          "Asynchronous Express is at-least-once and cannot keep an execution alive over the approval window."
+        ],
+        "source": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html",
+        "lesson": 1
+      },
+      {
+        "id": "3.1-q4",
+        "title": "Meet a queue deadline without keeping every worker warm",
+        "prompt": "An ECS queue receives a large, predictable import at 08:00 and smaller bursts throughout the day. Minimum throughput must survive a lack of spare capacity. Jobs checkpoint and resume. CPU averages 15%, but memory peaks often. Which TWO changes meet the throughput target while reducing waste?",
+        "options": [
+          "Halve the configured CPU and memory immediately because average CPU is below 20%.",
+          "Increase the scheduled regular Fargate floor before 08:00 and use target tracking on backlog per worker for changing demand.",
+          "Move the entire queue service to Fargate Spot and rely on ECS to replace unavailable Spot with regular Fargate.",
+          "Review resource recommendations against peak memory, then use Fargate Spot for resumable work beyond the regular Fargate floor.",
+          "Set a single fixed task count based on the busiest day and purchase its entire capacity as a commitment."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "Memory may be the binding resource. Reducing memory from average CPU can cause termination under peak load.",
+          "The schedule accommodates startup before the known import, and queue backlog per worker responds to deviations. The regular Fargate floor protects minimum throughput.",
+          "ECS retries Spot placement. It does not automatically substitute regular Fargate when Spot is unavailable.",
+          "Rightsizing from peak resource measurements avoids overpaying for idle CPU without overlooking memory. A checkpointed job can tolerate Spot interruptions.",
+          "Sizing a fixed fleet to the highest observed load pays peak costs through low demand."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-capacity-providers.html",
+        "lesson": 3
+      },
+      {
+        "id": "3.1-q5",
+        "title": "Serve live agents and an overnight corpus",
+        "prompt": "A Bedrock model is supported for batch inference and prompt caching. The live help desk sends 200 requests a minute with identical long instructions followed by distinct customer text. A separate corpus has millions of independent records and can finish overnight. Which TWO changes cut inference costs while keeping both usage patterns?",
+        "options": [
+          "Send live help-desk requests to batch inference and poll for each reply.",
+          "Create a Bedrock batch job for the offline corpus and monitor its completion against the deadline.",
+          "Use cache checkpoints after the customer-specific suffix so all requests share one prefix.",
+          "Purchase reserved model capacity exclusively for the overnight workload based on the maximum hourly record count.",
+          "Put the stable instructions first, configure prompt caching where supported, and track cache-read and cache-write token volumes on live requests."
+        ],
+        "correct": [1, 4],
+        "reasons": [
+          "Live users need interactive responses. A batch job is queued and cannot satisfy the per-request latency requirement.",
+          "An asynchronous bulk job fits the offline deadline and can use batch rates on a supported model.",
+          "A checkpoint after unique customer content creates distinct prefixes. Put the checkpoint at the end of the shared prefix.",
+          "A peak-sized reserved purchase covers hours that the offline workload may leave idle. Batch fits the S3-backed job and has no persistent capacity commitment.",
+          "Identical prefixes within the TTL can use cache-read pricing. Measuring writes and reads tests the expected savings."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+        "lesson": 4
+      }
+    ]
+  },
+  {
+    "id": "3.2",
+    "title": "Optimize data transfer and network costs",
+    "lessons": [
+      {
+        "title": "Optimize the cache before paying for more origin capacity",
+        "body": "Route static and dynamic paths through separate CloudFront cache behaviors. An S3 bucket can serve private immutable assets through Origin Access Control, while an ALB serves application traffic. Include only request values that change a reusable response in the cache key. Use object versioning and long TTLs for immutable assets, and isolate private responses so they cannot leak across users. Origin Shield consolidates misses across regional edge caches and can reduce origin traffic for expensive or distant origins. Compare the added Shield charge to avoided origin requests and transfer. CloudFront origin failover can retry eligible GET, HEAD, or OPTIONS requests against a secondary origin on configured failures. Route writes and maintain their consistency with a separate design.",
+        "skills": ["3.2.1"],
+        "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html",
+        "recall": "How would you raise a CDN hit ratio without sharing personalized responses between users?"
+      },
+      {
+        "title": "Draw the path and count every billed boundary",
+        "body": "For each flow, record source and destination service, AZ, Region, direction, and volume. Model line items for data transfer, NAT processing, and any fixed hourly charge. Same-Region S3 and DynamoDB gateway endpoints avoid NAT processing and carry no endpoint hourly or processing charge. Route private subnets to a NAT gateway in the same AZ when you use zonal NAT gateways and traffic volume or failure isolation justifies it. Preserve cross-AZ paths needed for availability, and remove needless crossings for routine traffic. With hypothetical costs of $0.01 per billed GB for one cross-AZ hop and $0.045/hour per extra gateway, a 730-hour month breaks even at 3,285 billed GB on that hop. Include all charged directions and verify Region-specific rates before applying the calculation.",
+        "skills": ["3.2.2"],
+        "source": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html",
+        "recall": "Draw the complete S3 traffic path. Which processing, cross-AZ, and fixed charges survive a routing change?"
+      },
+      {
+        "title": "Replicate what the recovery or locality target requires",
+        "body": "For S3 Cross-Region Replication, scope rules to required prefixes or tags. Budget destination storage, replication requests, inter-Region transfer, and optional Replication Time Control. Use S3 Batch Replication when pre-existing objects must also be covered. Consider destination storage classes and lifecycle rules against restore needs.",
+        "skills": ["3.2.3"],
+        "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html",
+        "recall": "Which data should cross Regions to meet the recovery target and which can stay local?"
+      },
+      {
+        "title": "Price each replica of an active DynamoDB table",
+        "body": "DynamoDB global tables fit local reads and writes across Regions. Budget replicated write usage in every replica including the source, as well as regional storage, reads, and any needed backup features. For 20 million writes to an on-demand global table with three fully replicated Regions, and one replicated write request unit per write per Region, estimate 60 million replicated write request units before pricing by Region and adding index writes. Compare the cost of every live replica with backup and restore when the application can tolerate the recovery window and a single active Region.",
+        "skills": ["3.2.3"],
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/global-tables-billing.html",
+        "recall": "How do replica count, write rate, and cross-Region transfer affect global table cost?"
+      },
+      {
+        "title": "Choose between routed connectivity and service access",
+        "body": "Transit Gateway provides transitive network routing across many networks and charges for applicable attachments and data processing. Follow which VPC or other attachment sends a byte into each gateway and include inter-Region transfer where relevant. PrivateLink exposes a service privately and works with overlapping consumer and provider CIDRs. For a typical interface endpoint, account for endpoint-hours in each AZ and GB processed, plus provider-side load balancer charges where applicable. It is a good fit when consumers need one service and no routed network access. A centralized inspection or endpoint VPC can lower fixed costs, while the extra transit and AZ crossings can make centralized design more expensive for high-volume flows.",
+        "skills": ["3.2.4"],
+        "source": "https://aws.amazon.com/privatelink/pricing/",
+        "recall": "How would you compare private service access and broad routed connectivity for two overlapping networks?"
+      },
+      {
+        "title": "Route inference capacity without moving the surrounding stack",
+        "body": "Use a compatible Bedrock geographic cross-Region inference profile when a single Region throttles and approved Regions have spare capacity. Check the profile's full destination set against data residency constraints and permissions. Global profiles trade geographic control for a larger pool, and can have different token rates. Bedrock managed routing adds no separate cross-Region transfer charge for the inference request. Compare the specific profile's rates from the source Region and count any independent cross-Region traffic from retrieving context, loading input, storing output, or calling other services. Keep high-volume retrieval and storage close to the invoking application where practical.",
+        "skills": ["3.2.5"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html",
+        "recall": "Which inference routing profile preserves the required geography while absorbing regional demand spikes?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "3.2-q1",
+        "title": "Cut CDN misses and preserve safe failover",
+        "prompt": "A global documentation portal serves versioned PDFs. Its cache key includes analytics parameters that never change the PDF. A private secondary S3 origin holds identical versioned assets. Uploads go through a separate API. Which TWO settings reduce PDF origin cost while preserving failover for downloads?",
+        "options": [
+          "Set the PDF cache TTL to zero so the primary is checked for every download.",
+          "Forward the analytics parameters in the cache key to preserve a separate cached copy for each campaign.",
+          "Exclude the analytics parameters from the PDF cache key and use long TTLs for versioned objects.",
+          "Configure a CloudFront origin group for the PDF behavior with the secondary S3 origin and failover status codes.",
+          "Send PDF uploads through the origin group and rely on CloudFront to retry POST against the secondary."
+        ],
+        "correct": [2, 3],
+        "reasons": [
+          "A zero TTL gives up the bandwidth and request savings from reusable PDF responses.",
+          "Making irrelevant parameters part of the identity fragments the cache and sends more requests to S3.",
+          "The same versioned path identifies the same bytes, so the response can be shared safely across campaigns.",
+          "Download methods are eligible for CloudFront origin failover on configured failures. A secondary copy can serve the same object.",
+          "CloudFront origin failover does not switch origins for POST requests. Uploads need their own recovery approach."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html",
+        "lesson": 0
+      },
+      {
+        "id": "3.2-q2",
+        "title": "Remove NAT processing from an S3 flow",
+        "prompt": "Private subnets in three AZs send 12 TB/month to S3 in the same Region through a single zonal NAT gateway. They also send 20 GB/month to a public API, which may remain on the existing gateway. Which change removes the largest avoidable charge with the least additional fixed infrastructure?",
+        "options": [
+          "Create an S3 gateway endpoint in the VPC and associate it with all three private route tables.",
+          "Add two zonal NAT gateways so every private subnet can reach S3 through a local NAT gateway.",
+          "Create S3 interface endpoints in every AZ and route all S3 calls to them.",
+          "Send S3 traffic to a central transit VPC and its NAT gateway to consolidate the outbound path."
+        ],
+        "correct": [0],
+        "reasons": [
+          "The endpoint routes same-Region S3 traffic privately without NAT processing, endpoint hours, or gateway endpoint processing fees.",
+          "A gateway per AZ removes some inter-AZ transfer, but S3 volume still incurs NAT processing and two extra gateway hourly charges.",
+          "Interface endpoints can serve S3 privately, but introduce per-AZ and per-GB fees that are unnecessary for this same-VPC use case.",
+          "A transit VPC retains NAT processing and adds a routed leg that can generate further charges."
+        ],
+        "source": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html",
+        "lesson": 1
+      },
+      {
+        "id": "3.2-q3",
+        "title": "Replicate evidence without duplicating scratch data",
+        "prompt": "An S3 bucket gains 8 TB of reproducible temporary files and 2 TB of signed records each month. Signed records and 5 TB of existing signed records need a copy in a second Region. DynamoDB application state has no cross-Region requirement. Which TWO choices meet the objective at lower recurring cost?",
+        "options": [
+          "Enable CRR at bucket scope because destination lifecycle expiration avoids the initial transfer cost of temporary objects.",
+          "Filter CRR to the signed-record prefix and select destination storage that meets the recovery objective.",
+          "Run S3 Batch Replication for eligible historical signed records and budget its one-time copy costs.",
+          "Enable a two-Region DynamoDB global table to eliminate the need for S3 replication of signed objects.",
+          "Enable S3 Same-Region Replication for the signed prefix and keep the destination in another AZ."
+        ],
+        "correct": [1, 2],
+        "reasons": [
+          "Expiration may reduce storage duration. The temporary objects still incur replication requests and inter-Region transfer.",
+          "The scoped rule copies the new records that require protection, while the destination class controls ongoing storage and retrieval cost.",
+          "A newly enabled live replication rule does not automatically replicate older objects. Batch Replication addresses the legacy corpus.",
+          "A DynamoDB replica adds recurring write and storage costs and cannot copy S3 objects.",
+          "Same-Region Replication cannot produce the copy required in a separate Region."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html",
+        "lesson": 2
+      },
+      {
+        "id": "3.2-q4",
+        "title": "Expose a single API across overlapping networks",
+        "prompt": "Six same-Region tenant VPCs with overlapping CIDRs each need private access to one HTTPS endpoint. They have no need to exchange network traffic with each other or with other provider subnets. The endpoint runs behind a Network Load Balancer. Which design supplies the required connectivity with the smallest routing scope?",
+        "options": [
+          "Attach all tenant VPCs to a Transit Gateway and propagate their overlapping CIDRs into one shared route table.",
+          "Peer every tenant VPC to the provider VPC and add full mesh peering if clients need more endpoints.",
+          "Publish the NLB as a PrivateLink endpoint service and use interface endpoints in the necessary consumer AZs.",
+          "Create a gateway endpoint in each tenant VPC for the custom HTTPS endpoint."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Transit Gateway is designed for routed connectivity, and propagation cannot resolve overlapping destinations in this topology.",
+          "Peering cannot connect overlapping CIDRs and gives broader network reach than service-only access.",
+          "An interface endpoint gives tenants a private IP in their own network to reach the provider service. Compare endpoint-hours and GB processed when sizing deployment across AZs.",
+          "Gateway endpoints are for S3 and DynamoDB, not for a custom service hosted behind an NLB."
+        ],
+        "source": "https://aws.amazon.com/privatelink/pricing/",
+        "lesson": 4
+      },
+      {
+        "id": "3.2-q5",
+        "title": "Absorb inference bursts within approved geography",
+        "prompt": "An application and its document index are in one EU Region. Its Bedrock model throttles during short bursts. Prompts may be processed only in the approved EU Regions. The model offers a geographic profile whose full destination list is approved. Which approach addresses inference capacity while preserving the application's data locality and avoiding a separately billed transfer path for prompts?",
+        "options": [
+          "Invoke the approved geographic cross-Region inference profile from the existing Region and allow its required destination permissions.",
+          "Use a global profile and restrict only the invoking IAM role's home Region to the EU.",
+          "Replicate the document index to all supported Regions and invoke an in-Region model manually from each copy.",
+          "Enable S3 Transfer Acceleration for document retrieval and keep invoking the in-Region model."
+        ],
+        "correct": [0],
+        "reasons": [
+          "The approved profile routes inference within its destination set. Managed routing avoids a separate data transfer charge for this hop and leaves the index in place.",
+          "A global profile can process outside the allowed geography even when the invocation starts inside the EU.",
+          "Manual replication adds copies, transfer, and routing logic without a requirement to move the index.",
+          "Accelerating S3 object transfer has no effect on Bedrock regional inference capacity."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/geographic-cross-region-inference.html",
+        "lesson": 5
+      }
+    ]
+  },
+  {
+    "id": "3.3",
+    "title": "Design cost allocation and visibility solutions",
+    "lessons": [
+      {
+        "title": "Define the billing dimensions before resources are created",
+        "body": "Agree on stable keys such as BusinessUnit, Project, and Environment and define a controlled value dictionary. Use account and OU structure for broad ownership, and resource tags for teams sharing an account. Place tags in infrastructure templates and include tags in create operations where supported. Activate the keys as user-defined cost allocation tags in the management account, allow time for propagation, and measure unassigned spend. A key can be backfilled for eligible historical periods when the resource had the tag value in that period. Plan a fallback allocation for shared services or costs that lack a billable resource tag.",
+        "skills": ["3.3.1"],
+        "source": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/custom-tags.html",
+        "recall": "What cost dimensions must be agreed, applied, and activated before reliable chargeback?"
+      },
+      {
+        "title": "Use the billing view matched to the evidence you need",
+        "body": "Start with Cost Explorer for an interactive view by service, linked account, tag, or cost category and for investigating changes and forecasts. Use AWS Data Exports CUR 2.0 to write granular billing rows to S3 for scheduled analytics in Athena or downstream BI. Request resource IDs where supported and choose hourly granularity when the question requires it. Define the cost basis before writing a query. Unblended cost follows billed line items. Amortized effective cost spreads applicable reservation and Savings Plan commitments across time and allocates covered usage. Reconcile totals and handle credits, refunds, taxes, and shared fees explicitly.",
+        "skills": ["3.3.2"],
+        "source": "https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2.html",
+        "recall": "Which billing tool answers a trend question and which gives line-item effective cost?"
+      },
+      {
+        "title": "Normalize tag values, prevent omissions, find drift",
+        "body": "Use Organizations tag policies for controlled values and key capitalization on supported resource types. Basic compliance enforcement checks supplied tags. Use an SCP with a request-tag condition on supported create APIs when member-account principals must include the key. Maintain narrow exceptions for create paths without tag-on-create or service-managed workflows. The required-tag-keys reporting capability can also support enforcement through compatible infrastructure-as-code tools. Run AWS Config required-tags evaluations on supported resource types to flag pre-existing resources and tag drift, and connect remediation where appropriate.",
+        "skills": ["3.3.3"],
+        "source": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies-enforcement.html",
+        "recall": "Which tag controls standardize values, prevent untagged creation, and detect historical omissions?"
+      },
+      {
+        "title": "Make shared infrastructure allocation reconcile",
+        "body": "Use cost categories to group spending by finance owner from accounts, tags, and other billing dimensions. Showback reports what each team consumed. Chargeback posts an internal expense using an agreed allocation rule. Cost Categories split charge can divide a shared bucket in its detail view and download. Build equivalent rules in your CUR pipeline when the results must feed custom analyses or a ledger. For example, $12,000 of shared spend with a measured usage split of 70/30 attributes $8,400 and $3,600. Enable split cost allocation data for supported shared usage such as ECS tasks and EKS pods. When reconciling, use the split allocation to decompose the parent cost without adding both parent and child amounts.",
+        "skills": ["3.3.4"],
+        "source": "https://docs.aws.amazon.com/cur/latest/userguide/split-cost-allocation-data.html",
+        "recall": "How do you allocate shared fixed and variable costs while reconciling with the bill?"
+      },
+      {
+        "title": "Attribute shared inference to its consumers",
+        "body": "For a shared Bedrock model, route applications through separately tagged application inference profiles when supported and activate their cost allocation tags. Use billing exports to reconcile model and usage-type dollars, including cache writes and reads. Use invocation logs for prompt-level token counts and metadata, and limit access to sensitive model inputs and outputs. A CUR row aggregates usage for a billing interval, whereas invocation logging provides request IDs. Allocate unlabeled inference spend explicitly and reconcile it against the bill.",
+        "skills": ["3.3.4"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-understanding-cur-data.html",
+        "recall": "How would you attribute shared model calls to tenants when they use different models and cache patterns?"
+      },
+      {
+        "title": "Alert on planned limits and irregular spend",
+        "body": "Use AWS Budgets for actual or forecast spend against a known ceiling, filtered to the owner or workload. Send early warnings to the owner and route critical breaches to an escalation channel. Use AWS Cost Anomaly Detection for deviations from historical spend, choose monitor scope and alert thresholds, and investigate the linked service, account, and Region. Spend visibility follows billing-data delivery. For urgent containment pair alerts with operational quotas, IAM controls, and narrowly scoped automated actions when appropriate.",
+        "skills": ["3.3.5"],
+        "source": "https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html",
+        "recall": "How do budget alerts and anomaly monitors catch different forms of overspend?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "3.3-q1",
+        "title": "Make billing ownership visible in a shared account",
+        "prompt": "Three products deploy into the same production account. Every product team owns a unique project code. Finance wants to filter charges by project in Cost Explorer, while tagging also continues to support deployment metadata. Which change meets the reporting goal?",
+        "options": [
+          "Create one Organizations OU per product and associate each resource with an OU.",
+          "Set a canonical Project tag on billable resources, propagate it through deployment templates, and activate it as a cost allocation tag in the management account.",
+          "Add project codes to resource names and configure Cost Explorer to group spending by the name prefix.",
+          "Attach Project tags to the payer account and expect Cost Explorer to infer product ownership inside member accounts."
+        ],
+        "correct": [1],
+        "reasons": [
+          "OUs organize accounts. Several products inside one account need resource-level attribution.",
+          "The controlled Project value identifies a product inside the account, and activation makes the key available to billing views after processing.",
+          "Cost Explorer can group by activated tag or cost category. A resource naming convention alone does not define a billing dimension.",
+          "An account-level value cannot identify which of several projects owns each resource."
+        ],
+        "source": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/custom-tags.html",
+        "lesson": 0
+      },
+      {
+        "id": "3.3-q2",
+        "title": "Audit hourly effective cost without losing the commitment",
+        "prompt": "Finance needs a scheduled Athena query for hourly allocation by linked account and resource ID where supported. The report must distinguish unused Savings Plan commitment from covered compute usage and assign effective, time-spread commitment cost to consuming teams. Which data source and approach fit?",
+        "options": [
+          "Take daily Cost Explorer screenshots and allocate Savings Plans cost in proportion to total monthly resource count.",
+          "Enable AWS Config configuration history and multiply each resource-hour by the current On-Demand rate.",
+          "Create an hourly CUR 2.0 export with resource IDs in S3 and use Savings Plan effective-cost and commitment fields to separate covered usage from leftovers.",
+          "Subscribe to Budget threshold notifications and assign each notification amount to whichever tagged resource was created most recently."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Screenshots lack the hourly resource detail, and resource count does not measure each team's covered usage.",
+          "Configuration history can identify resources, but list-price estimates do not represent discounts, commitments, or actual coverage.",
+          "CUR 2.0 exposes granular usage and commitment fields, with resource identifiers on supported records. Athena can separate effective covered cost and unused commitment.",
+          "Budget alerts contain threshold state rather than a reconciled allocation for each billed workload."
+        ],
+        "source": "https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2.html",
+        "lesson": 1
+      },
+      {
+        "id": "3.3-q3",
+        "title": "Prevent missing tags and expose legacy drift",
+        "prompt": "Member-account teams use the console and APIs to create resource types with tag-on-create. Their CostCenter key must use approved values, and existing untagged resources must be surfaced. Which THREE controls provide prevention and detection?",
+        "options": [
+          "Use a tag policy with basic enforcement on supported types to standardize capitalization and allowed values.",
+          "Activate the CostCenter cost allocation tag and use activation to reject creations without it.",
+          "Deny supported create actions with a missing CostCenter request tag in an SCP scoped to the target OUs.",
+          "Evaluate supported existing resources for required tags with AWS Config.",
+          "Use only an AWS Config managed rule and assume the create API fails on a noncompliant resource."
+        ],
+        "correct": [0, 2, 3],
+        "reasons": [
+          "On supported resources, basic enforcement rejects supplied tags with the wrong value or key case.",
+          "Activation exposes a billing dimension. A separate policy is needed to govern creation.",
+          "A deny on absence covers supported create APIs called by principals subject to the SCP. Verify exceptions and dependent workflows.",
+          "Config detects existing omissions and later drift for the resource types the rule supports.",
+          "AWS Config records and evaluates resource state. Even if automated remediation follows, creation can already have succeeded."
+        ],
+        "source": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies-enforcement.html",
+        "lesson": 2
+      },
+      {
+        "id": "3.3-q4",
+        "title": "Decompose shared compute and inference on the ledger",
+        "prompt": "Two teams run pods on the same EKS nodes and share a Bedrock model. Each has its own Bedrock application identity. Finance needs a monthly chargeback with container-level resource consumption and separate dollars for each team's Bedrock usage. Which TWO changes supply measurements that can be reconciled to the bill?",
+        "options": [
+          "Assign the EKS node instance tag to the team with more pods, then bill it for all shared compute.",
+          "Enable EKS split cost allocation for CUR 2.0 and reconcile pod allocations to the underlying node costs.",
+          "Create a Cost Categories split-charge rule and assume its adjusted amounts appear automatically as CUR line items.",
+          "Give each team a tagged application inference profile, activate its allocation tag, and use token usage types from CUR for reconciliation.",
+          "Estimate inference solely by multiplying total request count by the monthly average token cost and ignore cache and output usage types."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "Charging one owner for a shared instance misattributes the other team's resource consumption.",
+          "Split allocation data gives pod-level compute and memory attribution. Reconcile to the parent instead of counting both amounts.",
+          "Cost Categories split results are available in the details view and its download. A CUR-based ledger needs its own allocation step.",
+          "Tagged profile billing rows support team and usage-type attribution, including separately priced token categories.",
+          "Per-request averages hide differences in input, output, and cache consumption, making team allocation unreliable."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html",
+        "lesson": 3
+      },
+      {
+        "id": "3.3-q5",
+        "title": "Spot a quiet overspend and a sudden outlier",
+        "prompt": "A business unit has a $60,000 monthly target and needs warning if forecasts approach it. Security also wants to catch an unusual three-day spend spike in a service that normally costs very little, even when the overall plan remains on budget. Which TWO configurations fit?",
+        "options": [
+          "Create a budget filtered to the business unit with a forecast threshold and an actual-spend threshold for escalation.",
+          "Use a Cost Anomaly Detection monitor that covers the target services and subscribe to alerts using suitable dollar impact settings.",
+          "Create only a budget at $60,000 actual spend and depend on it to detect unusual behavior within any service.",
+          "Use an account-wide Cost Anomaly Detection subscription as the fixed $60,000 monthly budget.",
+          "Replace billing alerts with one CloudWatch CPU alarm for the unit's largest EC2 fleet."
+        ],
+        "correct": [0, 1],
+        "reasons": [
+          "Actual and forecast thresholds directly compare the selected spend with the known plan.",
+          "Anomaly monitoring compares spend against historical patterns and can flag a local spike before a large aggregate target is breached.",
+          "A small service can have a severe relative jump while the business unit remains far below the aggregate threshold.",
+          "Anomaly Detection models expected spend patterns. A known absolute cap belongs in a budget.",
+          "CPU can diagnose a workload metric but cannot detect unrelated bill changes across services."
+        ],
+        "source": "https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html",
+        "lesson": 5
+      }
+    ]
+  },
+  {
+    "id": "3.4",
+    "title": "Optimize storage and database costs",
+    "lessons": [
+      {
+        "title": "Tier by access pattern and recovery deadline",
+        "body": "Use S3 Intelligent-Tiering for eligible objects with changing or uncertain access patterns. Include the per-object monitoring fee and size constraints. Objects under 128 KB remain in its Frequent Access tier. For predictable access, write S3 Lifecycle transitions and expiration around the object size, request costs, minimum storage durations, retrieval fees, and retrieval time. Glacier Instant Retrieval serves immediate reads, while Glacier Flexible Retrieval and Deep Archive require restoration. For a versioned bucket, define treatment of noncurrent versions and delete markers.",
+        "skills": ["3.4.1"],
+        "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html",
+        "recall": "How do object size, access frequency, retention, and retrieval deadlines affect S3 tier choice?"
+      },
+      {
+        "title": "Tier cold EFS files according to first-access behavior",
+        "body": "Use EFS lifecycle management to transition inactive files to IA or Archive when their access pricing and first-access latency fit. Archive suits files accessed a few times a year. Choose whether the first subsequent access promotes files back to Standard when rereads tend to cluster. Price the storage reduction against access charges and verify availability for the file system configuration.",
+        "skills": ["3.4.1"],
+        "source": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html",
+        "recall": "Which first-read behavior and access charges matter when moving cold files to EFS IA or Archive?"
+      },
+      {
+        "title": "Buy EBS capacity, IOPS, and throughput separately where possible",
+        "body": "Measure actual GiB needed, peak IOPS, read/write size, throughput, latency, and the instance's EBS limits. On gp2, baseline IOPS scales with volume size at 3 IOPS/GiB, with a floor and burst behavior. gp3 includes 3,000 IOPS and 125 MiB/s and lets you provision higher IOPS and throughput separately from capacity, within volume limits. For example, gp2 needs a 2,000 GiB volume to deliver a 6,000 IOPS baseline, even if the database needs 400 GiB. With gp3, price 400 GiB, 3,000 extra IOPS and any extra throughput the observed workload needs. Prefer io2 when high sustained performance, low latency, or higher durability justify the price of Provisioned IOPS.",
+        "skills": ["3.4.2"],
+        "source": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html",
+        "recall": "How would you provision EBS throughput and IOPS independently of required capacity?"
+      },
+      {
+        "title": "Commit to database demand after selecting the capacity mode",
+        "body": "RDS Reserved DB Instances discount matching steady instance compute. Compare a Database Savings Plan for stable eligible spend with flexibility across supported services, serverless and supported provisioned generations. Aurora serverless scales ACUs with load, and eligible versions can pause at zero ACUs if resume latency and connection restrictions are acceptable. Compare Aurora Standard to I/O-Optimized with actual compute, storage, and I/O rates. In a hypothetical month with $1,400 in Standard compute and storage and $600 in I/O, I/O is 30% and the total is $2,000. If I/O-Optimized prices the same compute and storage at $1,750, it saves $250.",
+        "skills": ["3.4.3"],
+        "source": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html",
+        "recall": "How would you compare database capacity modes and pricing using measured workload data?"
+      },
+      {
+        "title": "Choose a DynamoDB capacity mode before committing",
+        "body": "Use DynamoDB on-demand for irregular traffic and check warm throughput before abrupt increases in demand. Use provisioned capacity with Auto Scaling for sustained measurable traffic where paying for capacity costs less than paying per request. DynamoDB reserved capacity discounts matching steady provisioned read and write capacity for Standard tables in the purchase Region. Replicated global-table writes, Standard-IA tables, and on-demand request units are outside that reservation's scope.",
+        "skills": ["3.4.3"],
+        "source": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/reserved-capacity.html",
+        "recall": "When would a DynamoDB workload favor on-demand or provisioned capacity, and what usage can consume a commitment?"
+      },
+      {
+        "title": "Apply the recovery objective to the retention calendar",
+        "body": "Use AWS Backup plans for policy, retention, and supported cross-account or cross-Region copies across services. Use Amazon Data Lifecycle Manager for EBS snapshots and EBS-backed AMIs where volume-focused schedules suffice. Keep recent recovery points in a tier that meets the required restore time. EBS standard snapshots are incremental, and archiving an EBS snapshot stores a full copy with a 90-day minimum charge and restore time of up to 72 hours. Frequent archived points can cost more than an incremental chain. Choose copy frequency from recovery point objective and run restore tests against recovery time objective.",
+        "skills": ["3.4.4"],
+        "source": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive-considerations.html",
+        "recall": "How do RPO and restore time determine backup frequency, retention, and archive transitions?"
+      },
+      {
+        "title": "Control telemetry cost where volume originates",
+        "body": "Measure log ingestion, data retention, scanned bytes, custom metrics, and API requests separately. Drop or sample low-value events with the application, collector, or pipeline before charged log ingestion, and preserve required audit and incident events. Use CloudWatch metric filters to extract aggregate operational counts from retained logs, and limit dimensions to bounded fields such as service and environment. Keep request IDs in logs for investigations. Set log group retention based on need, and send selected compliance records to a cheaper supported archive tier when query delay is acceptable. For example, at a hypothetical $0.50/GB ingest rate, filtering 600 of 1,000 GB/month before the charge saves $300/month in ingestion. Retention changes control storage charged after ingestion.",
+        "skills": ["3.4.5"],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_billing.html",
+        "recall": "Which observability charges shrink when you filter at ingestion, shorten retention, or constrain metric cardinality?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "3.4-q1",
+        "title": "Choose separate paths for unpredictable and archived objects",
+        "prompt": "A document system holds 5 MB objects. Active account documents are reread on unpredictable schedules and must be immediately available. A separate signed-record prefix is never read routinely, must be held for seven years, and can take 48 hours to restore. Which TWO policies fit the distinct access patterns?",
+        "options": [
+          "Use S3 Intelligent-Tiering for active documents and leave its optional asynchronous archive tiers off.",
+          "Move active account documents to S3 Glacier Flexible Retrieval as soon as they are written.",
+          "Transition signed records to S3 Glacier Deep Archive and set expiration to comply with their required retention.",
+          "Use S3 Standard-IA for all signed records because retrieval requires an immediate response.",
+          "Enable optional Intelligent-Tiering Deep Archive Access for every active document, relying on automatic movement to give every first read millisecond latency."
+        ],
+        "correct": [0, 2],
+        "reasons": [
+          "The automatic access tiers adapt to changing use while the optional slower archive tiers stay disabled.",
+          "Flexible Retrieval requires restoring the object before reading it. This violates the immediate access requirement.",
+          "A long-lived low-access corpus with an ample restore window can use Deep Archive. Expiration and any version retention must respect the seven-year rule.",
+          "Standard-IA delivers fast reads that the signed prefix does not require and carries a higher storage rate than Deep Archive.",
+          "Optional Deep Archive Access changes the retrieval path for cold objects and cannot meet immediate first-read access."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html",
+        "lesson": 0
+      },
+      {
+        "id": "3.4-q2",
+        "title": "Stop paying for EBS capacity added only for performance",
+        "prompt": "A workload holds 400 GiB and uses a 2,000 GiB gp2 volume to sustain 6,000 IOPS and 200 MiB/s. The team is provisioning replacement storage for the same data. The EC2 instance supports the target I/O. Which choice preserves the measured requirements with the least unnecessary capacity?",
+        "options": [
+          "Create a 400 GiB gp3 volume with baseline IOPS and throughput.",
+          "Keep 2,000 GiB of gp2 because every general-purpose SSD ties IOPS to volume capacity.",
+          "Create a 400 GiB gp2 volume and depend on burst credits to supply 6,000 sustained IOPS.",
+          "Create a gp3 volume sized for 400 GiB of data and required headroom, provision 6,000 IOPS and 200 MiB/s, and validate the new volume against the workload."
+        ],
+        "correct": [3],
+        "reasons": [
+          "The gp3 baseline of 3,000 IOPS and 125 MiB/s misses both sustained targets.",
+          "gp3 can decouple IOPS and throughput from capacity. The current gp2 size reflects performance rather than actual capacity demand.",
+          "A small gp2 volume can burst only within its limit and credit balance, below the stated sustained requirement.",
+          "The smaller volume fits the data and explicitly provisions both performance dimensions. Validate the data migration and real I/O latency before cutover."
+        ],
+        "source": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html",
+        "lesson": 2
+      },
+      {
+        "id": "3.4-q3",
+        "title": "Compare Aurora storage configurations on measured spend",
+        "prompt": "An Aurora Standard cluster costs $900/month for compute and storage and $500/month for billed requests. Workload shape and performance are unchanged across options. At the expected regional rates, I/O-Optimized would cost $1,160/month for the same compute and storage. Which change addresses the cost directly?",
+        "options": [
+          "Keep Standard because a $260 increase in compute and storage necessarily increases the total bill.",
+          "Move to I/O-Optimized, where the total is $1,160 and the separate request charges go away.",
+          "Keep Standard and buy an RDS Reserved DB Instance specifically to offset the $500/month I/O requests.",
+          "Use Aurora serverless at a zero minimum ACU because automatic pausing removes I/O charges while the workload runs."
+        ],
+        "correct": [1],
+        "reasons": [
+          "The correct comparison includes the $500 request charge. Standard costs $1,400, which is $240 more than the quoted alternative.",
+          "The increase in compute and storage is smaller than the avoided I/O charge, so this configuration saves $240 per month.",
+          "RDS Reserved DB Instances discount eligible instance usage. The I/O line item remains separately metered on Aurora Standard.",
+          "Pausing can reduce idle compute on eligible clusters. I/O generated while serving this workload remains billed under Standard."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html",
+        "lesson": 3
+      },
+      {
+        "id": "3.4-q4",
+        "title": "Keep recent recovery fast and archive selectively",
+        "prompt": "A fleet uses EBS and RDS. Daily recovery points from the last 30 days must restore quickly and be available in a recovery account. Annual EBS recovery points must be kept for seven years and can take up to a week to restore. Which TWO actions meet the retention and recovery requirements at lower cost than keeping every point in the warm tier for seven years?",
+        "options": [
+          "Move every daily EBS snapshot to archive immediately and assume the restore speed equals the standard tier.",
+          "Configure AWS Backup plans and supported copies to the recovery account, keeping the last 30 days of required recovery points in the warm tier.",
+          "Copy only annual EBS snapshots to the recovery account because a weekly restore deadline allows the loss of intervening days.",
+          "Keep a separate annual EBS schedule and transition eligible annual points to archive after the warm period. Validate recovery time, archive minimum duration, and copy support.",
+          "Use a single Data Lifecycle Manager EBS policy to automate backups and retention for both EBS and RDS."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "The archive retrieval step can exhaust the fast-recovery window required for recent daily copies.",
+          "AWS Backup can orchestrate supported resource backups and copies, with warm retention for the required recent recovery points.",
+          "The acceptable time to restore an annual point does not remove the requirement for daily points in the recovery account.",
+          "Annual EBS points are sparse and long-lived. Archival can reduce storage if restore tests and supported policy configurations satisfy the stated conditions.",
+          "Data Lifecycle Manager covers EBS snapshots and EBS-backed AMIs. RDS requires its own supported backup workflow."
+        ],
+        "source": "https://docs.aws.amazon.com/aws-backup/latest/devguide/plan-options-and-configuration.html",
+        "lesson": 5
+      },
+      {
+        "id": "3.4-q5",
+        "title": "Reduce two distinct CloudWatch line items",
+        "prompt": "A web application emits 1 TB/month of debug and operational logs to CloudWatch. Debug is expendable in production. Its error metric filter creates a custom metric for each RequestId, but responders only need alarms by service and environment. Audit events must be retained. Which TWO changes reduce ingestion and custom metric costs while preserving requirements?",
+        "options": [
+          "Drop or sample expendable debug events before paid ingestion and preserve audit and operational messages.",
+          "Set log retention to one day and expect the amount ingested to fall.",
+          "Aggregate error counts by Service and Environment, keeping RequestId in log fields for investigation.",
+          "Change the metric filter to RequestId and customer ID for a more granular error measure.",
+          "Route all audit records to a metric filter and discard originals after creating the aggregate count."
+        ],
+        "correct": [0, 2],
+        "reasons": [
+          "Filtering before charged ingestion reduces the data CloudWatch bills while preserving the required record categories.",
+          "Retention controls how long ingested events are stored. It leaves ingestion unchanged and can jeopardize the audit requirement.",
+          "A small set of dimension values bounds custom metric count, while logs keep the request identifiers needed for investigations.",
+          "Combining two high-cardinality identifiers increases metric cardinality and its cost.",
+          "The audit requirement applies to records. Aggregate counters alone cannot support record-level retention or review."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_billing.html",
+        "lesson": 6
+      },
+      {
+        "id": "3.4-q6",
+        "title": "Match a commitment to the spend that can move",
+        "prompt": "A company has a steady minimum of eligible database spend and a new DynamoDB table with unpredictable demand. Existing Aurora and RDS usage will shift across Regions, supported database services, and compatible serverless configurations next year. Which TWO choices reduce commitment risk while avoiding hourly capacity planning for the new table?",
+        "options": [
+          "Choose DynamoDB on-demand for the new table and verify warm throughput before a planned step increase in traffic.",
+          "Buy DynamoDB reserved capacity at the peak expected demand and assume it covers on-demand request units in any Region.",
+          "Use a Database Savings Plan sized to the sustained eligible spend floor at its discounted rates.",
+          "Use an EC2 Instance Savings Plan because the plan also meters Aurora ACUs.",
+          "Buy current RDS reserved instances based on the projected maximum and assume they transfer to DynamoDB and Aurora serverless."
+        ],
+        "correct": [0, 2],
+        "reasons": [
+          "On-demand adapts to irregular request volume. Verify the table can absorb any planned jump above its warmed capacity.",
+          "DynamoDB reservations apply to eligible provisioned capacity. Committing at peak usage risks paying for idle capacity.",
+          "Database Savings Plans can follow eligible usage across supported databases, Regions, and serverless configurations. Committing the dependable floor reduces underutilization.",
+          "EC2 Instance Savings Plans cover eligible EC2 usage in a particular instance family and Region. Database usage requires eligible database terms.",
+          "RDS reserved instances target matching database-instance usage. They cannot follow this mix of database models."
+        ],
+        "source": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html",
+        "lesson": 3
+      }
+    ]
+  }
+]

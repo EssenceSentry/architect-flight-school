@@ -1,0 +1,788 @@
+[
+  {
+    "id": "2.1",
+    "title": "Design identity security architectures",
+    "lessons": [
+      {
+        "title": "Federate the workforce",
+        "body": "Use IAM Identity Center for workforce access to multiple AWS accounts. With an external identity provider, SAML 2.0 federates sign-in, SCIM synchronizes users and groups, and account assignments map those groups to permission sets. Each part serves a different purpose. SAML handles sign-in, SCIM manages the identity lifecycle, and assignments grant account access. For a workload presenting an OIDC token to AWS, trust the specific issuer and restrict the allowed audience and subject in the IAM role where supported.",
+        "skills": ["2.1.1"],
+        "source": "https://docs.aws.amazon.com/singlesignon/latest/userguide/other-idps.html",
+        "recall": "What distinct roles do SAML, SCIM, groups, and permission sets play in workforce federation?"
+      },
+      {
+        "title": "Give customers and pods their own identities",
+        "body": "A Cognito user pool authenticates application users and issues tokens. An API can authorize requests using a validated access token and OAuth 2.0 scopes. An identity pool exchanges supported identity tokens for temporary AWS credentials when clients must call AWS services directly. Inside Amazon EKS, associate a Pod Identity role with the workload service account and run the Pod Identity Agent where required. This keeps application AWS permissions distinct from customer claims and worker-node permissions.",
+        "skills": ["2.1.2"],
+        "source": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html",
+        "recall": "How do you issue scoped access separately to a customer and to a pod on a shared node?"
+      },
+      {
+        "title": "Constrain delegated access",
+        "body": "For ordinary cross-account role assumption, authorize the caller to assume the role and make the role trust the caller. Give the role the smallest permissions it needs and use a provider-assigned external ID to bind a shared SaaS deputy to the right customer. A permissions boundary limits what identity policies can grant to a delegated role. A session policy further narrows one temporary session. ABAC compares controlled principal or session tags with resource tags, so protect the permissions that can modify those tags or set session tags.",
+        "skills": ["2.1.3"],
+        "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html",
+        "recall": "How do external IDs and permissions boundaries address different delegation risks?"
+      },
+      {
+        "title": "Build and validate a data perimeter",
+        "body": "Specify which identities can act, which resources they can reach, and which network paths they can use. Use endpoint policies on supported services to restrict traffic through a VPC endpoint. Enforce restrictions across other access paths with applicable organization, identity, and resource policies. Use IAM Access Analyzer with an appropriate trust zone to identify unintended external grants on supported resources. For workforce access to private applications, Verified Access evaluates policy using identity and, when configured, device trust.",
+        "skills": ["2.1.4"],
+        "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_data-perimeters.html",
+        "recall": "How would you restrict access to trusted organizations or networks and validate the resulting S3 exposure?"
+      },
+      {
+        "title": "Issue AWS sessions to external workloads",
+        "body": "Use IAM Roles Anywhere when a workload outside AWS has an X.509 identity from a trusted certificate authority. Configure a trust anchor, a profile, and a least-privilege role that trusts Roles Anywhere. Constrain who can use the role with supported certificate and trust anchor conditions, plan certificate revocation, and let the workload refresh temporary sessions. A shared trust anchor can reduce integration work, while per-workload roles and certificate identities preserve separation and attribution.",
+        "skills": ["2.1.5"],
+        "source": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html",
+        "recall": "How does an on-premises workload obtain temporary AWS credentials without a long-lived access key?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "2.1-q1",
+        "title": "Workforce access during a reorganization",
+        "prompt": "A company has 60 AWS accounts. Its external identity provider manages sign-in and regularly renames, creates, and removes groups. The cloud team wants existing groups assigned to a small set of centrally managed AWS permissions with automatic provisioning. Which design best fits?",
+        "options": [
+          "Deploy per-account SAML providers and role mappings with StackSets. Manage AWS application assignments and group claims separately in the external directory.",
+          "Build a Cognito user pool federated to the provider, then map OAuth scopes to AWS account console roles.",
+          "Use IAM Identity Center with SAML sign-in, SCIM provisioning, and group assignments to permission sets.",
+          "Provision users with SCIM and depend on the provider's SAML assertions to install policies across the accounts."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Per-account SAML can provide federated sessions, but the team would own role rollout and per-account mappings. Identity Center manages group-based permission sets centrally.",
+          "User pools issue application tokens. OAuth scopes alone do not create Identity Center account assignments or console roles.",
+          "This combination centralizes workforce authentication, identity lifecycle management, and account authorization.",
+          "SCIM manages identities and SAML carries authentication assertions. AWS account assignments and permission sets establish the entitlements."
+        ],
+        "source": "https://docs.aws.amazon.com/singlesignon/latest/userguide/other-idps.html",
+        "lesson": 0
+      },
+      {
+        "id": "2.1-q2",
+        "title": "Customer uploads without shared credentials",
+        "prompt": "A mobile photo app opens with customer sign-in, calls a protected API, and later needs to upload directly to the customer's permitted S3 prefix through the AWS SDK. The team wants managed sign-in and browser or device credentials that expire. Which two components solve different parts of this requirement?",
+        "options": [
+          "Use a Cognito user pool for sign-in and validate the access token and intended scopes at the API.",
+          "Put one restricted IAM access key in the app and rotate it frequently.",
+          "Assign an Amazon EKS Pod Identity role to the API's Kubernetes service account.",
+          "Send the user pool access token directly to S3 as the request's authorization credential.",
+          "Configure a Cognito identity pool to exchange the identity token for temporary credentials under a role limited to the permitted S3 prefix."
+        ],
+        "correct": [0, 4],
+        "reasons": [
+          "The user pool issues tokens for authenticated customers and the API can authorize requests from token claims.",
+          "The key remains a shared credential distributed to clients and cannot enforce each customer's identity independently.",
+          "That can give the server AWS credentials. It does not provide temporary S3 credentials to the mobile client.",
+          "A user pool token does not replace the AWS credentials the SDK uses to sign an S3 request.",
+          "The identity pool supplies temporary AWS credentials and the role scopes the authorized direct calls."
+        ],
+        "source": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html",
+        "lesson": 1
+      },
+      {
+        "id": "2.1-q3",
+        "title": "Third-party reporting across customers",
+        "prompt": "A SaaS provider uses one AWS account to assume narrowly scoped reporting roles in customer accounts. Each customer can submit a role ARN to the provider. The platform must ensure that a request from one customer cannot cause the SaaS provider to assume another customer's role. Which design addresses that trust requirement?",
+        "options": [
+          "Create a bounded reporting role for each customer in the vendor account and leave each role authorized to assume all customer roles.",
+          "Require the provider principal and a provider-assigned, customer-specific external ID in each destination trust policy.",
+          "Require the same short session duration for all customer role assumptions.",
+          "Require the provider to attach a read-only session policy when assuming any reported role ARN."
+        ],
+        "correct": [1],
+        "reasons": [
+          "A per-customer role can help if it is permitted to assume only that customer's destination. Leaving all destinations authorized preserves the confused deputy risk.",
+          "The provider binds the AssumeRole request to the customer relationship and the customer's trust policy checks that binding.",
+          "Short sessions reduce credential lifetime but leave the customer binding problem unchanged.",
+          "The session policy limits the actions a session can take. It does not verify that the role belongs to the intended customer."
+        ],
+        "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
+        "lesson": 2
+      },
+      {
+        "id": "2.1-q4",
+        "title": "Validate and constrain S3 access",
+        "prompt": "A platform team wants to flag S3 buckets with policy grants to principals outside its AWS organization. It must also prevent build jobs using their S3 VPC endpoint from sending objects to external buckets through that endpoint. Which two controls meet these specific requirements?",
+        "options": [
+          "Publish S3 data events to CloudTrail and treat the absence of external requests as proof that no policy grants external access.",
+          "Enable an organization-scoped IAM Access Analyzer external access analyzer.",
+          "Use AWS Verified Access device checks for the build jobs' S3 API requests.",
+          "Restrict the S3 endpoint policy to allowed resources, using organization ownership conditions where applicable.",
+          "Block public access on the company's S3 buckets and leave the endpoint policy unrestricted."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "Observed requests cannot establish the absence of an unused external grant.",
+          "Supported bucket policies are evaluated for grants beyond the organization's trust zone.",
+          "Verified Access governs access to configured applications. It does not act as the S3 VPC endpoint authorization policy.",
+          "The endpoint policy evaluates requests through that endpoint and can restrict eligible destinations.",
+          "Public access settings on company buckets have no control over writes through the endpoint to another owner's bucket."
+        ],
+        "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_data-perimeters.html",
+        "lesson": 3
+      },
+      {
+        "id": "2.1-q5",
+        "title": "On-premises archive workers",
+        "prompt": "An on-premises fleet already has individual X.509 certificates from a corporate private CA. Each worker group must write to a different S3 prefix using temporary credentials, without depending on employee login or storing IAM access keys. What should an architect implement?",
+        "options": [
+          "Issue an IAM user per worker group and load each group's access keys from a corporate secret store with automated rotation.",
+          "Federate the corporate workforce into IAM Identity Center and have support staff export CLI sessions to each worker.",
+          "Configure the corporate CA as an IAM OIDC identity provider and pass X.509 certificates as web identity tokens.",
+          "Use IAM Roles Anywhere with the private CA as a trust anchor and scoped role profiles per worker group."
+        ],
+        "correct": [3],
+        "reasons": [
+          "This still creates long-lived IAM credentials on the fleet.",
+          "These are unattended workload identities and exporting human sessions weakens attribution and lifecycle management.",
+          "An X.509 certificate is not an OIDC token and a CA trust chain does not provide the OIDC federation interface.",
+          "Roles Anywhere uses certificate trust to issue temporary AWS credentials. Constrained role trust and prefix-scoped permissions preserve group isolation."
+        ],
+        "source": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html",
+        "lesson": 4
+      },
+      {
+        "id": "2.1-q6",
+        "title": "Pod-level authorization on shared nodes",
+        "prompt": "Two services on the same EKS EC2 nodes need different S3 permissions. The team uses current SDKs and can deploy the EKS Pod Identity Agent. They want to grant each service its own AWS permissions with minimal identity-provider configuration. What should they do?",
+        "options": [
+          "Put both S3 policies on the EC2 node role and enforce service separation with Kubernetes RBAC.",
+          "Create two IAM roles and grant them to Kubernetes users through EKS access entries.",
+          "Associate scoped Pod Identity roles with separate service accounts and restrict access to node credentials.",
+          "Issue separate projected service-account tokens and pass each token directly to the AWS SDK as the workload's S3 credential."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Kubernetes RBAC governs Kubernetes API access. It does not split AWS permissions granted to the shared node role.",
+          "Access entries grant access to the Kubernetes API. The workloads need AWS credentials for S3 instead.",
+          "The pods receive short-lived role credentials through their service account association, and node credential access is a distinct boundary.",
+          "Kubernetes JWTs are not AWS credentials. The S3 SDK requests require a valid AWS authorization mechanism."
+        ],
+        "source": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+        "lesson": 1
+      }
+    ]
+  },
+  {
+    "id": "2.2",
+    "title": "Design solutions to implement encryption and key management strategies",
+    "lessons": [
+      {
+        "title": "Rotate key material and control its use",
+        "body": "Choose a customer managed KMS key when you need ownership of key policies, rotation settings, and lifecycle. With envelope encryption, a data key encrypts the payload and the KMS key protects the data key. Automatic rotation is available for eligible symmetric encryption keys with KMS-generated key material. The key ARN stays stable and KMS retains older material for decryption. Rotating the KMS key material leaves existing ciphertext and data keys in place. Cross-account use generally needs authorization in the owning key policy plus permission for the calling identity.",
+        "skills": ["2.2.1"],
+        "source": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+        "recall": "How do rotation, key policies, IAM policies, and grants affect existing ciphertext and cross-account use?"
+      },
+      {
+        "title": "Protect every required TLS hop",
+        "body": "Map the client, ingress, backend, and partner links independently. Use an ACM public certificate on a supported public endpoint, and use AWS Private CA when a controlled trust store needs private certificates. Select a policy that enforces TLS 1.3 where clients support it and compatibility rules permit. An ALB can make HTTPS connections to targets, but it does not validate target certificates. Choose a connection design with explicit peer validation if cryptographic backend identity is required. Confirm how each certificate renews and how consumers receive updates.",
+        "skills": ["2.2.2"],
+        "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html",
+        "recall": "Where do certificates belong to encrypt both hops through CloudFront and a regional load balancer?"
+      },
+      {
+        "title": "Choose the hardware control boundary",
+        "body": "Use AWS CloudHSM directly when the application must manage users and keys in dedicated HSMs and use a native cryptographic interface such as PKCS #11. Use a CloudHSM key store in KMS when a compatible workload needs KMS APIs and key material backed by a dedicated CloudHSM cluster. Confirm integration support before choosing the custom key store. Plan cluster redundancy, ongoing administration, and the dependency on cluster connectivity for cryptographic operations.",
+        "skills": ["2.2.3"],
+        "source": "https://docs.aws.amazon.com/kms/latest/developerguide/keystore-cloudhsm.html",
+        "recall": "Which requirement justifies dedicated HSM hardware or a custom key store?"
+      },
+      {
+        "title": "Treat signing and key establishment separately",
+        "body": "Inventory cryptographic dependencies and prioritize long-lived confidentiality and signing requirements. Use ML-KEM to establish a shared secret and ML-DSA to sign or verify artifacts. KMS supports appropriate asymmetric key types for each purpose. Existing symmetric KMS encryption at rest remains a separate layer. Verify client and Region support for newer algorithms and design a migration path that can accept multiple versions while clients transition.",
+        "skills": ["2.2.4"],
+        "source": "https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html",
+        "recall": "How do post-quantum key establishment and digital signing solve different problems?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "2.2-q1",
+        "title": "Rotation with a stable KMS ARN",
+        "prompt": "A regulated application encrypts new objects with an eligible symmetric customer managed KMS key whose material is generated in KMS. Its policy requires rotation of KMS key material every year. Existing objects must stay readable and the application configuration must retain the same key ARN. The policy does not require rewriting old objects. Which change satisfies these constraints?",
+        "options": [
+          "Create a new key every year and repoint the old key's alias.",
+          "Switch to the AWS managed key so the application can configure rotation and retain customization of the key policy.",
+          "Enable automatic rotation on the current key at the required period.",
+          "Re-encrypt all payloads annually under the existing material and leave KMS rotation disabled."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Alias retargeting changes the underlying key ARN, so it does not satisfy an integration pinned to one ARN.",
+          "AWS manages that key lifecycle and policy, and switching keys changes the ARN.",
+          "KMS uses new material for new encryption under the same key ARN and can still decrypt ciphertext protected with previous material.",
+          "Rewriting payloads does not rotate the KMS key material."
+        ],
+        "source": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+        "lesson": 0
+      },
+      {
+        "id": "2.2-q2",
+        "title": "Managed certificate and encrypted targets",
+        "prompt": "A public service accepts only modern TLS 1.3 clients and terminates requests on its Application Load Balancer. It requires encryption between the ALB and targets but permits the ALB's standard target certificate handling. Which solution best meets these requirements?",
+        "options": [
+          "Use an ACM public certificate and TLS 1.3-only listener policy with an HTTPS target group.",
+          "Attach an eligible ACM public certificate to the HTTPS listener and configure an HTTP target group over private subnets.",
+          "Attach an ACM public certificate to a TLS policy supporting TLS 1.2 and TLS 1.3 and configure HTTPS targets.",
+          "Use an AWS Private CA certificate for the public listener with no private root distributed to client devices."
+        ],
+        "correct": [0],
+        "reasons": [
+          "The listener enforces the external protocol and the HTTPS target group encrypts the backend hop.",
+          "The private path still carries HTTP without the required transport encryption.",
+          "HTTPS protects both links, but the listener permits TLS 1.2 contrary to the external protocol requirement.",
+          "The clients must trust the signing CA. They cannot validate the AWS Private CA certificate without access to a trusted private root."
+        ],
+        "source": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html",
+        "lesson": 1
+      },
+      {
+        "id": "2.2-q3",
+        "title": "Keys in dedicated hardware",
+        "prompt": "A vendor payment library requires a PKCS #11 interface and direct administrative control over its users and keys. The security team mandates dedicated HSMs and will operate a redundant cluster. Which option meets the application interface and custody requirements?",
+        "options": [
+          "Use a standard customer managed symmetric KMS key and let the library call GenerateDataKey.",
+          "Use AWS Private CA to hold the payment keys and expose PKCS #11 to the library.",
+          "Put a KMS CloudHSM key store behind the same library without changing its interface.",
+          "Deploy AWS CloudHSM and integrate the library with the CloudHSM client and PKCS #11 interface."
+        ],
+        "correct": [3],
+        "reasons": [
+          "The KMS API does not supply the library's required direct PKCS #11 interface or dedicated hardware control.",
+          "Private CA manages certificate issuance and does not expose general HSM cryptographic operations to the library.",
+          "A KMS key in the custom key store uses KMS APIs. The library requires direct PKCS #11 operations.",
+          "Direct cluster use supports the required interface and HSM user and key administration."
+        ],
+        "source": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html",
+        "lesson": 2
+      },
+      {
+        "id": "2.2-q4",
+        "title": "Post-quantum exchange and software authenticity",
+        "prompt": "A software vendor needs a post-quantum mechanism for independent update signature verification and a separate way to establish a shared secret with partners. Which two AWS KMS choices match those needs?",
+        "options": [
+          "Use automatic rotation on a standard symmetric KMS key to produce publicly verifiable update signatures.",
+          "Use a KMS ML-DSA key to sign releases and distribute its public key for verification.",
+          "Use an ML-KEM public key as the update signature verification key.",
+          "Use an ML-DSA signing key to decapsulate shared secrets.",
+          "Establish a shared secret with a KMS ML-KEM key pair for use in a symmetric encryption scheme."
+        ],
+        "correct": [1, 4],
+        "reasons": [
+          "Symmetric KMS encryption and rotation do not provide a public signature verification key.",
+          "ML-DSA provides post-quantum digital signatures with independent verification.",
+          "ML-KEM performs key encapsulation. It does not produce or verify digital signatures.",
+          "A signing key does not have the KEM decapsulation operation.",
+          "ML-KEM establishes shared keying material. A symmetric encryption scheme protects the data."
+        ],
+        "source": "https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html",
+        "lesson": 3
+      },
+      {
+        "id": "2.2-q5",
+        "title": "Shared encryption for a reporting role",
+        "prompt": "An S3 bucket in a producer account already allows the reporting role in a consumer account to read an approved prefix. The objects were encrypted under a customer managed KMS key in the producer account. The calling role has permission to use the S3 prefix but no KMS permissions. Which change completes least-privilege access?",
+        "options": [
+          "Allow the role to use kms:Decrypt only in its own identity policy.",
+          "Permit the external role in the key policy and grant it scoped kms:Decrypt in its identity policy.",
+          "Use the bucket policy to grant both s3:GetObject and kms:Decrypt to the reporting role, leaving the KMS key policy unchanged.",
+          "Change the bucket's default encryption to SSE-S3 without rewriting objects."
+        ],
+        "correct": [1],
+        "reasons": [
+          "The external identity policy alone cannot authorize use of the producer account's key.",
+          "Cross-account key use needs authorization from the key-owning account and the calling identity's account.",
+          "A bucket policy cannot grant access to the separate KMS key resource.",
+          "Changing default encryption affects new writes. It does not replace the encryption on existing objects."
+        ],
+        "source": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html",
+        "lesson": 0
+      }
+    ]
+  },
+  {
+    "id": "2.3",
+    "title": "Design multi-account governance and compliance solutions",
+    "lessons": [
+      {
+        "title": "Provision accounts with the landing zone",
+        "body": "Use AWS Organizations for account hierarchy and policy scope. Build OUs around shared control requirements and isolate production, security, and sandboxes. AWS Control Tower orchestrates the landing zone and provides preventive, detective, and proactive controls. Account Factory gives teams a standardized account request path. Account Factory for Terraform fits a Git-driven provisioning and customization workflow. Test new controls in a representative OU before wider application.",
+        "skills": ["2.3.1"],
+        "source": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html",
+        "recall": "How do you enroll new accounts into an existing landing zone with consistent controls?"
+      },
+      {
+        "title": "Centralize events, state, and findings",
+        "body": "An organization CloudTrail trail centralizes API activity. AWS Config records configuration and compliance state where enabled, while an aggregator provides a multi-account and multi-Region view. GuardDuty detects threats, Security Hub CSPM aggregates relevant security posture findings and evaluates controls, and Security Lake centralizes supported security data for analysis. For Bedrock prompt and response evidence, enable model invocation logging in each relevant account and Region and protect the S3 or CloudWatch Logs destination in the same account and Region. CloudTrail API activity and model payloads answer different audit questions.",
+        "skills": ["2.3.2"],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/model-inference.html",
+        "recall": "Which services capture API activity, resource configuration history, posture findings, and model invocation evidence?"
+      },
+      {
+        "title": "Share the network without sharing ownership",
+        "body": "Place the Transit Gateway in a network account and share it with selected accounts or OUs via AWS RAM. Workload owners request VPC attachments. The gateway owner controls the gateway and its route tables, including associations and propagation. Use separate route tables for isolation and verify return paths. RAM establishes the sharing relationship. Connectivity still depends on attachments, routing, and packet controls.",
+        "skills": ["2.3.3"],
+        "source": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+        "recall": "How do you share a central transit hub while keeping environments and route tables isolated?"
+      },
+      {
+        "title": "Set organization-wide permissions ceilings",
+        "body": "An SCP sets the maximum permissions for principals in member accounts. An RCP limits access to supported resources in member accounts, including access attempted by an external principal. Neither grants a permission. Apply SCPs to constrain what your identities can do and RCPs to constrain access to your resources. Check supported services, service exceptions, and the management-account exclusion before treating a policy as a complete control.",
+        "skills": ["2.3.4"],
+        "source": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_authorization_policies.html",
+        "recall": "What is the difference between restricting a principal with an SCP and restricting a resource with an RCP?"
+      },
+      {
+        "title": "Find drift continuously",
+        "body": "Deploy AWS Config recorders and rules across the accounts and Regions where the resource types need evaluation. Use an aggregator for centralized view and Security Hub CSPM standards and controls for posture monitoring. Route findings to owners and use remediation actions for known safe changes. Give changes that can interrupt a workload their own approval and rollback path. Aggregating compliance data does not enable source recording or remediate a finding.",
+        "skills": ["2.3.5"],
+        "source": "https://docs.aws.amazon.com/config/latest/developerguide/aggregate-data.html",
+        "recall": "How do you verify that aggregated organizational posture results include all intended accounts and Regions?"
+      },
+      {
+        "title": "Find vulnerable software and patch it",
+        "body": "Use Amazon Inspector to surface supported vulnerabilities in EC2, ECR images, and Lambda functions. Use Systems Manager Patch Manager policies to control when approved OS and supported application patches are scanned or applied on managed nodes. Remediate container and function packages by rebuilding and redeploying them through their pipelines. The patch plan needs distinct workflows for hosts, artifacts, and services.",
+        "skills": ["2.3.6"],
+        "source": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+        "recall": "How would you separate vulnerability assessment, patch rollout, and verification?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "2.3-q1",
+        "title": "Repeatable account requests",
+        "prompt": "A company using Control Tower wants an account vending process where teams request accounts in Git, all accounts are provisioned and enrolled through the landing zone, and Terraform customizations set up the baseline. Which approach fits with the least custom orchestration?",
+        "options": [
+          "Use an AWS Config organization rule to create a new account when its baseline is missing.",
+          "Deploy Control Tower Account Factory for Terraform and submit account requests through its Git-based process.",
+          "Share a baseline account with application teams using AWS RAM and build separate Terraform workspaces for each team.",
+          "Create accounts with the Organizations CreateAccount API and rely on account creation to apply all Control Tower enrollment and customization."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Config evaluates resources. It is not an account provisioning service.",
+          "AFT provides a Terraform-based workflow for provisioning and customizing Control Tower accounts.",
+          "RAM shares supported resources. It does not provision separate governed accounts.",
+          "Organizations creates the account. Control Tower enrollment and post-provisioning customizations need additional orchestration."
+        ],
+        "source": "https://docs.aws.amazon.com/controltower/latest/userguide/taf-account-provisioning.html",
+        "lesson": 0
+      },
+      {
+        "id": "2.3-q2",
+        "title": "Operational events and model evidence",
+        "prompt": "A security team must centrally collect supported AWS management API events across member accounts. Investigators must also inspect supported Bedrock runtime request and response payloads for two accounts dedicated to approved AI workloads. Which two changes provide the required telemetry?",
+        "options": [
+          "Create a multi-Region CloudTrail organization trail with management events enabled and deliver it to a restricted archive.",
+          "Enable an AWS Config aggregator and use it to capture each prompt and completion.",
+          "Activate GuardDuty in all member accounts and treat findings as the full API and prompt log.",
+          "Enable Bedrock model invocation logging in the relevant accounts and Regions, using appropriate local destinations and a controlled collection path.",
+          "Activate Security Hub CSPM controls alone and depend on their findings for a full payload transcript."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "The trail covers configured management API activity across the organization and writes to a central destination.",
+          "The Config aggregator combines configuration and compliance data. Model input and output require an inference telemetry source.",
+          "GuardDuty emits security findings based on analyzed signals. Findings are not a complete log of those events or payloads.",
+          "Model invocation logging captures supported input and output payloads. Its destinations need payload-appropriate retention and access controls.",
+          "Posture controls produce findings and do not record model request and response content."
+        ],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture-generative-ai/model-inference.html",
+        "lesson": 1
+      },
+      {
+        "id": "2.3-q3",
+        "title": "One transit hub, separate environments",
+        "prompt": "A networking account owns a Transit Gateway. Workload VPCs in production and test accounts need attachments to it. Both environments can reach approved shared services, but no transit routes should connect production to test. Which design meets these needs?",
+        "options": [
+          "Share the Transit Gateway through RAM and use one route table with propagation from all attachments.",
+          "Create one private hosted zone for shared service names and use its VPC associations to connect both environments.",
+          "Share the Transit Gateway via RAM, segment the attachment route tables, and add only the required shared-services routes.",
+          "Share the Transit Gateway and enable automatic full propagation. Use an SCP to deny production principals access to the test VPC."
+        ],
+        "correct": [2],
+        "reasons": [
+          "This allows independent attachments but mixes their propagated reachability.",
+          "DNS associations provide name resolution. Transit connectivity and segmentation require VPC attachments and route tables.",
+          "RAM enables cross-account attachment and route tables enforce transit segmentation.",
+          "An SCP governs AWS API permissions, not packet routing between attached VPCs."
+        ],
+        "source": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-transit-gateways.html",
+        "lesson": 2
+      },
+      {
+        "id": "2.3-q4",
+        "title": "Outbound identity guardrail and inbound resource guardrail",
+        "prompt": "An organization needs to prevent principals in its sandbox member accounts from using a specific KMS action anywhere. It also needs a central guardrail that limits access by unapproved external principals to supported S3 resources in production member accounts. Which two changes match the direction of these restrictions?",
+        "options": [
+          "Apply an RCP to the sandbox OU to make the KMS action unavailable to sandbox identities on every resource.",
+          "Apply an SCP to production to prevent external account principals from reading the organization's S3 resources.",
+          "Apply an SCP to the sandbox OU to deny the KMS action for affected sandbox principals.",
+          "Attach an IAM permissions boundary to production account administrators so it automatically applies to all external callers.",
+          "Apply an RCP to the production OU that limits who can access the supported S3 resources, with necessary AWS service exceptions."
+        ],
+        "correct": [2, 4],
+        "reasons": [
+          "An RCP constrains affected resources. It does not follow sandbox principals to resources in another account.",
+          "A production SCP constrains covered production member principals. It does not govern external principals accessing their resources.",
+          "The SCP applies at the identity side, including when the covered identity tries to act on a resource outside its account.",
+          "An IAM permissions boundary limits an identity in your account. Use applicable resource-side policies for remote callers.",
+          "The RCP applies at the resource side and can constrain external principals. Any access still requires the necessary grants."
+        ],
+        "source": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_authorization_policies.html",
+        "lesson": 3
+      },
+      {
+        "id": "2.3-q5",
+        "title": "Posture view with working account coverage",
+        "prompt": "Central security has an organization AWS Config aggregator, but newly added Regions show no status for a required tagging rule. App teams must see drift and the organization wants a central security posture view. What should change?",
+        "options": [
+          "Add more aggregator source Regions and remove local recorders to avoid duplicate findings.",
+          "Use CloudTrail management events and treat any historical CreateTags call as current resource compliance.",
+          "Deploy Patch Manager scan policies to the new Regions and use patch compliance as a proxy for resource tags.",
+          "Enable source Config recorders, deploy the tagging rule in each source Region, and integrate posture findings with Security Hub CSPM."
+        ],
+        "correct": [3],
+        "reasons": [
+          "The aggregator needs source data. Adding Regions does not record their resources.",
+          "Change events alone do not provide a reliable present-state evaluation.",
+          "Patch compliance concerns managed node packages rather than required resource tags.",
+          "Recording and rule coverage produce evaluation data. Aggregation and posture tooling provide the centralized view."
+        ],
+        "source": "https://docs.aws.amazon.com/config/latest/developerguide/aggregate-data.html",
+        "lesson": 4
+      },
+      {
+        "id": "2.3-q6",
+        "title": "Vulnerability findings and change windows",
+        "prompt": "Security needs recurring findings for OS packages on supported EC2 instances and packages in supported ECR images. Operations needs to patch managed EC2 nodes only during approved windows. Containers must still be released as immutable images. What combination fits?",
+        "options": [
+          "Use Inspector for discovery, Patch Manager windows for managed nodes, and a rebuild pipeline for ECR image fixes.",
+          "Use Inspector across the fleet and registry, and configure the Inspector EC2 scan schedule to install patches during maintenance windows.",
+          "Use Patch Manager scan and install on the managed nodes and on each ECR repository.",
+          "Use AWS Config rules for package vulnerabilities, then rebuild images by applying host patches before registry deployment."
+        ],
+        "correct": [0],
+        "reasons": [
+          "These workflows act on the correct surfaces. Findings identify issues while managed patching and image replacement remediate them.",
+          "Inspector discovers and reports issues. Scheduling and applying host patches requires a patch workflow.",
+          "Patch Manager acts on managed nodes. It cannot replace packages inside stored container images.",
+          "Configuration rules do not supply this package scanning coverage, and patching a host does not change image contents."
+        ],
+        "source": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html",
+        "lesson": 5
+      }
+    ]
+  },
+  {
+    "id": "2.4",
+    "title": "Design architectures to meet compliance requirements",
+    "lessons": [
+      {
+        "title": "Translate data protection into distinct controls",
+        "body": "Classify the data and specify control objectives for storage, transport, access, and evidence. Apply encryption with controlled key permissions, use TLS on required hops, and scope identities to the data they need. Record object-level or equivalent service activity where access auditing is required. Alert on unauthorized access or control changes. An architecture can encrypt data at rest and still need independent controls against excessive grants or transfers.",
+        "skills": ["2.4.1"],
+        "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+        "recall": "Which distinct mechanisms support confidentiality, access monitoring, retention, and deletion obligations?"
+      },
+      {
+        "title": "Model jurisdiction, ownership, and operational access",
+        "body": "Start with the policy's actual scope. Map permitted locations for processing, backups, and logging, along with operator location or authorization constraints where specified. Make an explicit decision about recovery, vendor support, and administrators who can access decryption keys. If the approved footprint rules out cross-Region recovery, evaluate a multi-AZ design and test recovery inside the approved boundary. Confirm how each project's controls map to the applicable requirements.",
+        "skills": ["2.4.2"],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/data-residency-hybrid-cloud-services-lens/design-principles.html",
+        "recall": "How would you check residency, operator access, and key ownership against a sovereignty requirement?"
+      },
+      {
+        "title": "Make regulated activity reconstructable",
+        "body": "Record CloudTrail management events and select the specific data events needed to audit actions such as S3 object access or Bedrock guardrail evaluations. Centralize records with restricted access, retention, integrity validation, and immutability where required. For supported Bedrock runtime calls, use model invocation logging only where capturing model payloads is required and permitted. Link relevant records with request or correlation IDs. Preserve application decisions such as who approved an AI action in a dedicated audit record.",
+        "skills": ["2.4.3"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
+        "recall": "What evidence would reconstruct an object read and the safeguards active during a regulated AI request?"
+      },
+      {
+        "title": "Place data and constrain transfer paths",
+        "body": "Deploy data stores, processing, keys, and logs in approved Regions. A Region-deny guardrail can restrict the AWS endpoints principals can invoke, subject to required global-service exceptions. An allowed endpoint can still trigger a data transfer across Regions. Enforce service-specific controls on replication, snapshots, backups, and AI inference profiles, then verify where data actually lands across production and recovery paths.",
+        "skills": ["2.4.4"],
+        "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html",
+        "recall": "Which integration paths can move regulated data beyond its primary Region even when storage is regional?"
+      },
+      {
+        "title": "Collect evidence for the controls you own",
+        "body": "Get AWS audit reports and relevant agreements through Artifact for provider-side assurance. For workload controls, map the control objective to AWS Audit Manager evidence, CloudTrail records, Config evaluations, and manual evidence as needed. Review the covered accounts, resources, Regions, and dates before report generation. Assign owners for evidence gaps and exceptions so reviewers can trace each claim back to a control and an observation.",
+        "skills": ["2.4.5"],
+        "source": "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html",
+        "recall": "How do AWS compliance reports, customer-side evidence, and audit frameworks fit together?"
+      },
+      {
+        "title": "Connect threats to decisions and validation",
+        "body": "Model the system from its assets, actors, data flows, and trust boundaries. Rank threats using likelihood and impact, choose mitigations, identify owners, and record the residual risk and how it will be tested. Revisit the model after a new integration, role, or data flow changes a boundary. A useful mitigation is one the team can verify against the specific scenario it is meant to address.",
+        "skills": ["2.4.6"],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_securely_operate_threat_model.html",
+        "recall": "How do trust boundaries, mitigations, and validation criteria fit into an architectural threat model?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "2.4-q1",
+        "title": "Evidence of actual document reads",
+        "prompt": "An internal S3 document repository already uses approved customer managed keys and requires TLS. An audit finds that the application role can read every repository and the organization trail only captures management events. Which two changes give engineers enforceable repository isolation and an audit record of object reads?",
+        "options": [
+          "Make the current keys rotate monthly and enable KMS key-use logging as the record of which S3 objects were read.",
+          "Scope each application role to its approved bucket and prefix, with corresponding bucket and KMS access controls.",
+          "Enable S3 server access logging for the existing repository and preserve the shared application role with read access to all prefixes.",
+          "Turn on S3 Block Public Access and keep the documents accessible to all existing application roles.",
+          "Enable CloudTrail S3 data events for reads in the relevant buckets with delivery to a protected audit archive."
+        ],
+        "correct": [1, 4],
+        "reasons": [
+          "Key-use records describe cryptographic operations. They lack the reliable object-level identity and scope supplied by S3 data events.",
+          "Scope at the object and key authorization layers limits access to the repository each application needs.",
+          "Server access logging may help with evidence, but this design retains the broad grants that violate repository isolation.",
+          "That control limits public exposure, while the internal roles remain broader than necessary.",
+          "Relevant data events record object-level API activity that a management-only trail does not capture."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+        "lesson": 2
+      },
+      {
+        "id": "2.4-q2",
+        "title": "Recovery inside a restricted jurisdiction",
+        "prompt": "A fictional client contract permits database records, snapshots, and application logs only within one approved AWS Region. Access to sensitive records must also be limited to approved operational identities. An AZ failure must be survivable. Which design best matches those constraints?",
+        "options": [
+          "Use a second Region for encrypted snapshot copies and remove all application permissions for the destination copy.",
+          "Deploy across AZs in the approved Region, retain backups and logs there, and scope role and key access.",
+          "Keep the primary database in the approved Region, but send application logs to a global central archive.",
+          "Keep the application in one AZ and use a separate account for logs and snapshots in that Region."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Encryption and permissions protect data in the destination. The location rule still applies to the copies.",
+          "This handles AZ failure and controls the locations and identities explicitly named in the contract.",
+          "The stated location requirement explicitly includes the application logs.",
+          "Account separation supports security, but a single-AZ application does not satisfy the stated AZ failure requirement."
+        ],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/data-residency-hybrid-cloud-services-lens/design-principles.html",
+        "lesson": 1
+      },
+      {
+        "id": "2.4-q3",
+        "title": "Prove which safeguards acted",
+        "prompt": "A compliance team needs to reconstruct changes to a regulated AI workload and determine when an Amazon Bedrock guardrail evaluation intervened. Policy prohibits storing prompts or responses as audit evidence. Which approach meets both conditions?",
+        "options": [
+          "Enable Bedrock model invocation logging for all payload types and rely on KMS to satisfy the content retention rule.",
+          "Use only CloudTrail management events and infer guardrail intervention from the model ID.",
+          "Use CloudWatch aggregate invocation and intervention metrics as the sole audit record.",
+          "Log CloudTrail management and relevant guardrail data events, verify retained fields, and protect the archive."
+        ],
+        "correct": [3],
+        "reasons": [
+          "Encryption protects retained payloads, while the rule prohibits retaining those payloads as audit evidence.",
+          "Management events cover many control-plane actions, but a model ID cannot establish a particular guardrail assessment.",
+          "Aggregates show trends. They lack the per-event identity, time, and intervention evidence the audit needs.",
+          "The selected events record API activity and guardrail outcomes. Checking the retained fields addresses the payload-retention constraint."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
+        "lesson": 2
+      },
+      {
+        "id": "2.4-q4",
+        "title": "Close the regional transfer gaps",
+        "prompt": "A workload must process regulated documents exclusively in one approved Region. Its SCP denies requests to other regional endpoints. Review shows that developers in the allowed Region can still configure replication and might use an AI inference profile with destinations outside the permitted Region. Which two additions directly address those gaps?",
+        "options": [
+          "Constrain permission to configure replication and backup copy, using service-specific controls to restrict or deny unapproved destinations.",
+          "Switch to a multi-Region KMS key so protected ciphertext can move between related key replicas.",
+          "Inspect the Region reported by deployment pipelines once and allow any future endpoint or service configuration.",
+          "Restrict the workload to supported in-Region inference and disallow inference profiles that can route to unapproved destinations.",
+          "Disable all AWS Config monitoring outside the approved Region and use a single central dashboard."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "Controls on the transfer operation cover destinations that a generic endpoint Region condition can miss.",
+          "Key material availability changes how ciphertext can be decrypted. It cannot enforce where the workload stores or processes the data.",
+          "A point-in-time check leaves subsequent transfer configuration and service routing outside enforcement.",
+          "Restricting the eligible execution paths covers the inference geography separately from the source endpoint.",
+          "Config recording is a detection input. It cannot constrain replication or model routing."
+        ],
+        "source": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html",
+        "lesson": 3
+      },
+      {
+        "id": "2.4-q5",
+        "title": "Provider assurance and workload proof",
+        "prompt": "Auditors request the current AWS provider assurance report and proof that the application's own S3 and IAM controls operated over the last quarter. Which two evidence sources should the team use?",
+        "options": [
+          "Use the AWS provider report alone because the application runs on AWS managed services.",
+          "Export current Config evaluations and include screening results from IAM Access Analyzer as the full evidence package.",
+          "Obtain the applicable AWS provider assurance report and scope from AWS Artifact.",
+          "Provide the approved S3 and IAM policy definitions together with the original change ticket covering their rollout.",
+          "Collect evidence from AWS Audit Manager and the underlying AWS Config and CloudTrail records, with manual evidence for gaps."
+        ],
+        "correct": [2, 4],
+        "reasons": [
+          "The provider report covers AWS controls within its scope. Customer configuration and operating evidence need their own records.",
+          "These sources can support configuration and access evidence. The package still needs provider assurance and records that cover the audit period.",
+          "Artifact provides on-demand AWS compliance documents and agreements.",
+          "Those records describe design and deployment intent. The team still needs provider assurance and evidence of operation over the quarter.",
+          "Workload evidence can establish control operation for the required scope and period when reviewed for completeness."
+        ],
+        "source": "https://docs.aws.amazon.com/audit-manager/latest/userguide/what-is.html",
+        "lesson": 4
+      },
+      {
+        "id": "2.4-q6",
+        "title": "Threat model a new partner boundary",
+        "prompt": "A team is adding a vendor integration that receives a small subset of extracts and may assume an AWS role. The team wants to decide which controls are necessary before implementation. Which activity most directly supports that decision?",
+        "options": [
+          "Wait for Amazon Inspector to produce its first findings once the integration is deployed.",
+          "Copy the controls from the last vendor integration and accept identical residual risk.",
+          "Model the vendor's trust and data boundaries, prioritize the threats, and define a verification step for each selected mitigation.",
+          "Use the vendor's assurance report to assess third-party risk and carry forward the integration controls from a previously approved provider."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Package and exposure findings arrive after deployment and address a different surface than role trust and export design.",
+          "Similar integrations can expose different assets or trust relationships. The copied controls need a fit check.",
+          "The threat model connects the proposed boundaries and assets to controls that can be tested before and after release.",
+          "Vendor assurance contributes context, while the new integration's permissions and data flows require their own assessment."
+        ],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_securely_operate_threat_model.html",
+        "lesson": 5
+      }
+    ]
+  },
+  {
+    "id": "2.5",
+    "title": "Design security and responsible AI controls",
+    "lessons": [
+      {
+        "title": "Apply content controls across the model path",
+        "body": "Configure Amazon Bedrock Guardrails for appropriate content filters, denied topics, sensitive information handling, and supported grounding checks. Evaluate untrusted input and generated output at the correct points. Set thresholds using representative allowed and disallowed requests. Decide how streaming handles content before sending it to a user. Restrict production invocation to approved paths and use an applicable Bedrock guardrail enforcement policy for centralized coverage across accounts.",
+        "skills": ["2.5.1"],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+        "recall": "Where do you apply content filtering and grounding checks in a generative application?"
+      },
+      {
+        "title": "Authorize the caller, agent, and tool",
+        "body": "Separate inbound identity from outbound authority. Check who may invoke the agent and use AgentCore Identity to obtain scoped credentials for its workload. With a user-delegated OAuth flow, request the minimum scopes and let the destination authorize access on behalf of that user. Use machine identity for approved service actions. Apply authorization to each sensitive tool operation and keep tokens out of the model context.",
+        "skills": ["2.5.2"],
+        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
+        "recall": "How would a retrieval agent call a tool with the caller's own entitlements?"
+      },
+      {
+        "title": "Pause for review before high-impact actions",
+        "body": "Use a Step Functions Standard workflow with a callback task for decisions that require human approval. Send the proposed action to an authenticated approval application and keep the task token server-side. Require a decision for that exact proposal, record the approver and rationale, and route rejection or timeout without executing the action. Give only the post-approval executor permission to perform the operation and make execution idempotent for retries.",
+        "skills": ["2.5.3"],
+        "source": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html",
+        "recall": "Where does manual approval belong in a workflow that issues refunds through an agent?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "2.5-q1",
+        "title": "One policy on both sides of generation",
+        "prompt": "A benefits assistant accepts free text and generates summaries. The team needs to filter disallowed topics and sensitive information in supported requests before sending them to the model and in responses before showing them to users. Which approach directly implements these controls?",
+        "options": [
+          "Add the prohibited topics and data-handling rules to the model's system prompt.",
+          "Restrict model invocation permissions to a controlled application role and enforce user authentication before accepting any assistant request.",
+          "Apply a versioned Bedrock Guardrail with denied-topic and sensitive-information policies on both input and output.",
+          "Enable invocation logging and inspect a sample of conversations after the model responds."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Model instructions shape generation. The requirement is a separately configured evaluation of input and output.",
+          "This establishes a controlled entry point. The application still needs a way to classify input and generated output.",
+          "Guardrails evaluate relevant content on both sides of inference and support policy-specific block or mask behavior where applicable.",
+          "Review provides retrospective evidence. The contents would already have reached the model or the user."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+        "lesson": 0
+      },
+      {
+        "id": "2.5-q2",
+        "title": "Prevent accidental unguarded invocation",
+        "prompt": "Several member accounts call supported Bedrock inference APIs. Developers currently add guardrail IDs themselves and have occasionally omitted them. Security requires a centrally enforced baseline that applies even when developers omit an application-level guardrail. Which option best meets that requirement?",
+        "options": [
+          "Attach an AWS Organizations Bedrock policy enforcing the approved guardrail for covered requests in the target OU.",
+          "Use a shared inference wrapper that adds the guardrail ID, keeping each account's existing permission to call the model directly.",
+          "Enable CloudTrail guardrail data events and open a ticket whenever a developer omits the guardrail ID.",
+          "Make the approved guardrail readable through its resource policy and share its ARN with the developers."
+        ],
+        "correct": [0],
+        "reasons": [
+          "An enforced baseline can apply at the service level across member accounts, independent of guardrail configuration in a particular request.",
+          "A sample promotes reuse. Every application still has to adopt it and pass the ID.",
+          "That creates a detection workflow after a request. It cannot enforce the baseline at inference time.",
+          "A resource policy authorizes guardrail access. Its existence does not attach the guardrail to covered inference requests."
+        ],
+        "source": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_bedrock.html",
+        "lesson": 0
+      },
+      {
+        "id": "2.5-q3",
+        "title": "Read the caller's documents",
+        "prompt": "Employees use an internal agent to read documents from an external provider. Each employee must see only their own authorized documents, using the provider's user-level authorization. The endpoint also needs to reject unauthorized callers. Which two controls should the team use?",
+        "options": [
+          "Use an organization-wide provider admin token on every read, while asking the model to honor user separation.",
+          "Validate inbound employee credentials from the approved issuer and enforce which users or clients can invoke the agent.",
+          "Use one AWS execution role as the external document provider's user-delegated OAuth credential.",
+          "Put the inbound user token in the model input and let generated tool calls forward it to the document service.",
+          "Use AgentCore Identity outbound OAuth with a scoped user-delegated grant for the document provider."
+        ],
+        "correct": [1, 4],
+        "reasons": [
+          "The token carries broad authority. Access depends on the model or application restricting every request instead of relying on the provider's user-level checks.",
+          "This establishes trusted caller identity and controls entry to the agent.",
+          "The AWS execution role gives IAM authorization. The external provider requires OAuth authority for the specific user.",
+          "The model does not need credentials. The destination requires correctly scoped tokens intended for its audience.",
+          "The provider can enforce its permissions for the user represented by the delegated token."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html",
+        "lesson": 1
+      },
+      {
+        "id": "2.5-q4",
+        "title": "Require approval before issuing a refund",
+        "prompt": "An agent proposes refunds. A human reviewer may take up to a business day. A refund can execute only after the reviewer approves the specific amount and order, and duplicate workflow retries must not create a second refund. Which design meets the requirements?",
+        "options": [
+          "Use an Express workflow with a callback token and place the refund behind a branch that checks the returned approval.",
+          "Let the agent issue a provisional refund, then use a Standard workflow to offer reviewers a reversal action after it posts.",
+          "Route refund proposals to reviewers, record any rejections, and use a scheduled function to execute unresolved refunds at the deadline.",
+          "Use a Standard callback workflow and execute the proposed refund idempotently only after authenticating its approval."
+        ],
+        "correct": [3],
+        "reasons": [
+          "The callback integration pattern and a business-day wait require a Standard workflow.",
+          "The action can happen before review, which violates the approval gate.",
+          "Silence would allow an action that requires explicit approval.",
+          "A callback can pause execution for the required duration. Binding approval and the idempotency key to the proposal protects the authorized action and retry path."
+        ],
+        "source": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html",
+        "lesson": 2
+      },
+      {
+        "id": "2.5-q5",
+        "title": "Check answers against retrieved policy",
+        "prompt": "A policy assistant retrieves approved passages and produces a short answer. It already has broad content filtering. Some answers reference the correct topic but invent eligibility limits. The use case is supported by contextual grounding, and the application has the user query, retrieved source, and draft response. Which change targets this failure?",
+        "options": [
+          "Add word filters for numbers and percentage expressions that have appeared in hallucinations, then require the model to include citations.",
+          "Evaluate the draft's grounding and relevance against the source and query, and return a fallback on failure.",
+          "Increase the number of retrieved passages and reduce sampling variability. Return answers whenever retrieval finds a match.",
+          "Run a stricter denied-topic check on the draft and log the generated text and model ID for periodic quality review."
+        ],
+        "correct": [1],
+        "reasons": [
+          "A word list can catch recurring strings, and citations can help readers. Neither verifies the draft's use of the approved policy.",
+          "The grounding check compares the draft with its source while relevance checks it against the question.",
+          "Retrieval and stable generation can help, but the application still needs a check that the proposed claim is supported by the retrieved source.",
+          "A topic policy checks what the draft discusses. The missing control is whether its claims are supported by the supplied source."
+        ],
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html",
+        "lesson": 0
+      }
+    ]
+  }
+]

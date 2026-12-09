@@ -1,0 +1,37 @@
+// Package the production build for opening directly from disk, without a server.
+import { readFile, writeFile } from "node:fs/promises"
+import { basename, extname, resolve } from "node:path"
+
+const base = resolve("dist")
+const html = await readFile(resolve(base, "index.html"), "utf8")
+const script = html.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/)
+const style = html.match(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/)
+if (!script || !style) throw new Error("Expected one Vite entry and one stylesheet")
+const local = (path) => resolve(base, "assets", basename(path))
+const mime = { ".woff2": "font/woff2", ".webp": "image/webp", ".svg": "image/svg+xml" }
+const cache = new Map()
+async function embedAssets(content) {
+  const matches = [
+    ...new Set(content.match(/\/assets\/[a-zA-Z0-9_.-]+\.(?:woff2|webp|svg)/g) ?? []),
+  ]
+  for (const file of matches) {
+    if (!cache.has(file)) {
+      const bytes = await readFile(local(file))
+      cache.set(file, `data:${mime[extname(file)]};base64,${bytes.toString("base64")}`)
+    }
+    content = content.replaceAll(file, () => cache.get(file))
+  }
+  return content
+}
+const js = await embedAssets(await readFile(local(script[1]), "utf8"))
+const css = await embedAssets(await readFile(local(style[1]), "utf8"))
+const favicon = await readFile(resolve(base, "favicon.svg"))
+const output = html
+  .replace(
+    script[0],
+    () => `<script type="module">${js.replace(/<\/script/gi, "<\\/script")}</script>`
+  )
+  .replace(style[0], () => `<style>${css}</style>`)
+  .replace("/favicon.svg", `data:image/svg+xml;base64,${favicon.toString("base64")}`)
+await writeFile(resolve(base, "architect-flight-school.html"), output)
+console.log(`Portable application: ${(Buffer.byteLength(output) / 1024 / 1024).toFixed(2)} MiB`)

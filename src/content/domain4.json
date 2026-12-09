@@ -1,0 +1,582 @@
+[
+  {
+    "id": "4.1",
+    "title": "Migration strategy and modernization",
+    "lessons": [
+      {
+        "title": "Map the whole workload before scheduling waves",
+        "body": "The AWS large migration lifecycle moves through assess, mobilize, then migrate and modernize. Assess the portfolio and business case. In mobilize, establish the landing zone, operating model, readiness criteria, and pilot migrations. Use what the pilot teaches to refine subsequent waves. For each application, reconcile CMDB and owner data with observed connections, batch schedules, DNS and identity dependencies, licensing, and performance baselines. Capture an entire business cycle where month-end or quarter-end jobs can add edges.\n\nGroup tightly coupled components that cannot tolerate hybrid latency, or migrate foundational services first where compatibility is proven. Verify ownership, cutover windows, rollback, and target readiness for each wave. Classify workloads using the seven migration strategies: rehost, relocate, replatform, refactor, repurchase, retain, and retire.",
+        "skills": ["4.1.1"],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/application-portfolio-assessment-guide/wave-planning.html",
+        "recall": "What evidence sets migration wave boundaries, and when should a workload be retained or retired?"
+      },
+      {
+        "title": "Rehost servers with AWS Transform MGN",
+        "body": "Use AWS Transform MGN, formerly AWS Application Migration Service, to replicate source server disks into a staging area and launch EC2 instances on AWS. Configure launch settings and verify healthy replication. For eligible VMware workloads, agentless replication is an option when guest agents are prohibited. AWS Transform can orchestrate inventory, waves, test launches, and cutovers using MGN for replication.\n\nTest isolated instances for boot, dependencies, and application acceptance. At production cutover, quiesce source writes, verify replication is current, launch and validate target instances, then redirect traffic. Define how rollback handles writes already accepted by the target. Finalizing cutover stops replication, so keep the source available until acceptance criteria are met.",
+        "skills": ["4.1.2"],
+        "source": "https://docs.aws.amazon.com/mgn/latest/ug/best_practices_mgn.html",
+        "recall": "How do you move server disks to EC2, test in isolation, and cut over safely?"
+      },
+      {
+        "title": "Move databases with full load and change data capture",
+        "body": "Use AWS DMS to copy existing rows and, for a supported source and configuration, capture ongoing changes from database logs. For an engine change, assess and convert schema and code separately with DMS Schema Conversion where supported, then remediate incompatible objects. Validate rows and test application queries, stored routines, and transaction behavior against the target.\n\nKeep writes on the source while the initial load runs. At cutover, stop source writes, wait for the target to apply remaining changes, verify the data and application, then direct writes to the target. Plan failback before opening target writes. Source log retention and replication network capacity have to cover interruptions and lag.",
+        "skills": ["4.1.3"],
+        "source": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.HighLevelView.html",
+        "recall": "How do schema conversion, full load, change capture, and write quiescence fit into a database migration?"
+      },
+      {
+        "title": "Move file data with DataSync",
+        "body": "Use AWS DataSync for supported file or object storage transfers, such as an SMB share going to Amazon FSx for Windows File Server. Confirm that the destination protocol and metadata preserve what clients need, including permissions. Deploy the required agent for an on-premises file source, seed the destination while the source is live, run incremental transfers, then pause writes and run a final verified delta before redirecting clients.",
+        "skills": ["4.1.3"],
+        "source": "https://docs.aws.amazon.com/datasync/latest/userguide/create-smb-location.html",
+        "recall": "How do you copy a changing file share while preserving required metadata and proving completion?"
+      },
+      {
+        "title": "Replatform while keeping the application design",
+        "body": "Replatform when a managed runtime removes operational work with bounded application changes. RDS on the same engine commonly minimizes compatibility changes. Aurora offers MySQL- or PostgreSQL-compatible APIs, but you still need to test extensions, SQL behavior, availability, and performance. Match the database service to engine features, version support, and access requirements before picking a migration method.\n\nMove a containerizable long-running process to Amazon ECS on Fargate to avoid maintaining hosts. A short bounded event handler may fit Lambda if it can meet execution-time, dependency, and concurrency constraints. Check local storage assumptions and where sessions live. Changing the platform and decomposing the application into separate services are distinct design decisions.",
+        "skills": ["4.1.4"],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html#replatform",
+        "recall": "Which changes qualify as replatforming and which would force an application redesign?"
+      },
+      {
+        "title": "Replace one capability at a time",
+        "body": "Put a routing layer in front of the monolith and direct one capability to a new service while the legacy application handles the remaining routes. Repeat until the old route set is empty. Choose domain boundaries with clear data ownership and release independence. Migrate reads and writes deliberately, with idempotency and explicit consistency requirements across service boundaries. Rolling a route back is straightforward only while data and schema remain compatible. A serverless implementation can suit a bounded event-driven capability, provided duplicate delivery and retries are handled.",
+        "skills": ["4.1.5"],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
+        "recall": "How would you replace one legacy capability while maintaining rollback and clear data ownership?"
+      },
+      {
+        "title": "Modernize mainframes with behavioral parity checks",
+        "body": "Start with code inventory and dependencies across online transactions, COBOL or PL/I programs, JCL batch, data stores, and integrations. AWS Transform for mainframe modernization can assist code analysis, functional decomposition, migration planning, and automated refactoring. The right migration path depends on source support, release windows, and whether preserving the application or changing its architecture is the goal.\n\nValidate the reworked application and database against representative transactions and batch runs. Check data conversion, encoding, numeric precision, reconciliation, and restart behavior. Stage changes by domain with explicit coexistence and cutover boundaries when the dependency graph allows it.",
+        "skills": ["4.1.6"],
+        "source": "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe.html",
+        "recall": "Which tests establish behavioral parity before moving a mainframe workload into production?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "4.1-q1",
+        "title": "When a quiet dependency sets the wave",
+        "prompt": "A company wants to move its order API before the billing database. Normal traffic is asynchronous, but the month-end close calls a synchronous billing procedure from the API and has a strict latency budget. The hybrid link exceeds that budget. What should the migration lead do first?",
+        "options": [
+          "Move the API first and increase its billing request timeout.",
+          "Move billing first and mirror application traffic over the hybrid link.",
+          "Group the API and billing database in one cutover wave and test the close path together.",
+          "Use median network latency from ordinary traffic to select the wave order."
+        ],
+        "correct": [2],
+        "reasons": [
+          "A longer timeout can mask failures while still violating the close latency budget.",
+          "Mirroring does not remove the slow link from the synchronous production path.",
+          "The monthly synchronous path determines wave affinity until that coupling changes.",
+          "Ordinary traffic misses the dependency that constrains month-end processing."
+        ],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/application-portfolio-assessment-guide/wave-planning.html",
+        "lesson": 0
+      },
+      {
+        "id": "4.1-q2",
+        "title": "Rehost a fleet without changing the applications",
+        "prompt": "Twenty supported on-premises Linux servers must move to EC2 in a four-week window. The applications must keep serving while disks are seeded, and acceptance must happen before the production move. What is the best plan?",
+        "options": [
+          "Set up AWS Transform MGN replication, validate isolated EC2 test launches, then quiesce source writes, launch cutover instances, and finalize after production acceptance.",
+          "Capture AMIs at the start of the project and launch them after the source shuts down.",
+          "Run a scheduled DataSync job to every new EC2 root volume and reboot the target during cutover.",
+          "Launch the cutover instances immediately, finalize replication, and perform application validation closer to the move date."
+        ],
+        "correct": [0],
+        "reasons": [
+          "Continuous disk replication shortens the final outage and test launches expose boot and dependency issues early.",
+          "A static image omits changes between capture and shutdown, and launching at cutover delays acceptance testing.",
+          "File transfer is not a substitute for server disk replication and EC2 launch conversion.",
+          "Finalizing early stops replication and leaves subsequent production changes absent from the target."
+        ],
+        "source": "https://docs.aws.amazon.com/mgn/latest/ug/best_practices_mgn.html",
+        "lesson": 1
+      },
+      {
+        "id": "4.1-q3",
+        "title": "Take a busy database across engines",
+        "prompt": "A trade archiving service is migrating an Oracle database with stored procedures to Aurora PostgreSQL. Source writes must continue during the initial copy, and a short final outage is acceptable. Which TWO actions address the schema and data requirements? Select two.",
+        "options": [
+          "Copy the latest Oracle snapshot into Aurora PostgreSQL.",
+          "Use DMS full load and CDC, then quiesce source writes and let the target apply pending changes before cutover.",
+          "Use DataSync to incrementally transfer Oracle data files into Aurora.",
+          "Assess and convert the schema and routines, remediate unsupported code, and validate application behavior on Aurora.",
+          "Enable source backups more frequently and use the backup schedule as the only cutover control."
+        ],
+        "correct": [1, 3],
+        "reasons": [
+          "An Oracle snapshot cannot restore as a PostgreSQL database.",
+          "The full load seeds the tables, and CDC applies updates generated while the source remains online.",
+          "DataSync transfers storage data and cannot transform Oracle database files into PostgreSQL tables.",
+          "Engine-specific objects and application semantics need work beyond row replication.",
+          "Backup frequency gives no evidence that ongoing writes reached the live PostgreSQL target."
+        ],
+        "source": "https://docs.aws.amazon.com/dms/latest/userguide/schema-conversion.html",
+        "lesson": 2
+      },
+      {
+        "id": "4.1-q4",
+        "title": "Move a Windows share with its permissions",
+        "prompt": "A design firm must move 40 TB from on-premises SMB shares to AWS. Windows users will retain SMB access and compatible file ACLs. The firm can suspend file writes for only the final hour. What approach fits?",
+        "options": [
+          "Use an S3 bucket and expose it as if its object permissions were Windows ACLs.",
+          "Start an SMB copy to a Windows EC2 instance after users stop writing.",
+          "Move EBS snapshots from a new EC2 file server and replay SMB operations from access logs.",
+          "Seed Amazon FSx for Windows File Server with DataSync, verify ACL handling, and run a final incremental transfer while writes are paused."
+        ],
+        "correct": [3],
+        "reasons": [
+          "S3 object permissions do not provide the required SMB and Windows ACL semantics.",
+          "Starting the entire 40 TB transfer in the final hour makes downtime depend on the full data size.",
+          "Access logs do not reconstruct all file contents, changes, and permissions.",
+          "FSx provides the destination access semantics, while seeding and deltas keep the cutover window short."
+        ],
+        "source": "https://docs.aws.amazon.com/datasync/latest/userguide/create-smb-location.html",
+        "lesson": 3
+      },
+      {
+        "id": "4.1-q5",
+        "title": "Remove host patching without changing the workload model",
+        "prompt": "A service has a container image for a persistent HTTP process. Its PostgreSQL application uses an extension confirmed to work on the chosen RDS version. The team wants less host and database maintenance while keeping the existing process and SQL behavior. Which solution fits?",
+        "options": [
+          "Run the container on EC2 with EC2 Auto Scaling and retain self-managed PostgreSQL on EC2.",
+          "Run Amazon ECS services on Fargate and use Amazon RDS for PostgreSQL after compatibility testing.",
+          "Invoke the existing persistent HTTP process once through Lambda and keep it running between invocations.",
+          "Move the database to DynamoDB and keep the same PostgreSQL queries through an endpoint change."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Scaling automates instance replacement but leaves host and database maintenance with the team.",
+          "Fargate manages the container hosts and RDS manages database infrastructure while preserving the workload model.",
+          "Lambda has a bounded invocation lifecycle and cannot host a process indefinitely.",
+          "DynamoDB would require a different data model and application access patterns."
+        ],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html#replatform",
+        "lesson": 4
+      },
+      {
+        "id": "4.1-q6",
+        "title": "Extract a capability while legacy releases continue",
+        "prompt": "A monolith must stay in production for another year. A new team wants to own notification preferences independently and move one API route first. The legacy implementation must remain available during initial rollout. Which design supports this plan?",
+        "options": [
+          "Place a routing facade in front of the monolith, move the preferences route to the new service, and establish a compatible data cutover with a defined return path.",
+          "Replicate the whole legacy database to each service and permit either implementation to write its own replica.",
+          "Deploy all rewritten endpoints at once while preserving the original DNS name.",
+          "Rehost the monolith and change the scaling target for the entire application when preferences traffic spikes."
+        ],
+        "correct": [0],
+        "reasons": [
+          "Incremental routing and explicit data ownership allow one capability to move independently.",
+          "Uncoordinated writes across replicas create conflict and make route rollback unsafe.",
+          "Keeping DNS stable does not make the application migration incremental.",
+          "Rehosting can move the workload, but it does not isolate ownership or release of the preferences capability."
+        ],
+        "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html",
+        "lesson": 5
+      },
+      {
+        "id": "4.1-q7",
+        "title": "Validate a mainframe modernization",
+        "prompt": "A pension provider is using AWS Transform to refactor a mainframe application with online claims, COBOL calculations, and nightly JCL jobs. Audit requires proof that payments and restart behavior remain equivalent. Which plan supplies the required evidence?",
+        "options": [
+          "Verify transaction UI screenshots and database row counts after conversion.",
+          "Refactor the online claims first and schedule all dependent batch programs for a later wave without checking their integrations.",
+          "Analyze component dependencies and replay representative claims, batch reconciliation, and failed-job restart cases against both environments.",
+          "Run successful code translation and use compilation results as the acceptance gate."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Neither observation checks calculation precision, batch side effects, nor restart behavior.",
+          "An untested online-to-batch dependency can break payment workflows at the wave boundary.",
+          "The plan verifies the behavior and numerical outputs the audit requires, including across processing boundaries.",
+          "Compilation checks code validity, while the audit requires business behavior and restart evidence."
+        ],
+        "source": "https://docs.aws.amazon.com/transform/latest/userguide/transform-app-mainframe.html",
+        "lesson": 6
+      }
+    ]
+  },
+  {
+    "id": "4.2",
+    "title": "Disaster recovery architectures",
+    "lessons": [
+      {
+        "title": "Choose a recovery architecture from measured objectives",
+        "body": "RTO is the maximum acceptable time to restore service. RPO is the maximum acceptable data loss expressed as time before a disruption. Set both per business capability and define the failure scope. Backup and restore keeps protected data and rebuilds or restores on demand. Pilot light maintains core data services but needs more infrastructure before it can serve. Warm standby has a complete application running at a reduced scale and can serve as it scales. Active/active serves traffic in multiple locations and carries the largest steady cost and coordination burden.\n\nInclude detection, operator decision time, capacity, state promotion, traffic changes, and application verification in RTO. Evaluate lag and transaction behavior for RPO. Active/active can still lose recent writes with asynchronous replication, and continuous replication can copy corruption. Keep historical recovery points.",
+        "skills": ["4.2.1"],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html",
+        "recall": "How do measured RPO, RTO, and cost determine the least expensive viable DR design?"
+      },
+      {
+        "title": "Replicate servers continuously for rapid recovery",
+        "body": "AWS Elastic Disaster Recovery continuously replicates source disks into staging resources in AWS. Configure launch settings, network access, and application dependencies ahead of time, then run drills. During recovery, launch EC2 instances from a current or historical recovery point as appropriate. A historical point can avoid replicating a known logical corruption into service, but increases data loss relative to the latest point. Plan traffic cutover and failback explicitly, including how updates made on the recovery site get back to the primary.",
+        "skills": ["4.2.2"],
+        "source": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html",
+        "recall": "What must be in place before continuous server replication produces a usable recovery environment?"
+      },
+      {
+        "title": "Assess the workload and write an executable recovery plan",
+        "body": "Model the workload in AWS Resilience Hub, apply per-disruption RTO and RPO targets, and use an assessment to identify estimated gaps and recommendations. Turn recommendations into documented AWS Systems Manager Automation runbooks with ordered steps, least-privilege execution roles, escalation, prechecks, and safe retry and abort behavior. Exercise them with responders and validate access from the recovery site. Treat assessment estimates as inputs to planning. Establish actual recovery performance with drills.",
+        "skills": ["4.2.3"],
+        "source": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html",
+        "recall": "How would you translate an assessment finding into an executable and testable recovery step?"
+      },
+      {
+        "title": "Coordinate regional data promotion and traffic failover",
+        "body": "Prepare state and application endpoints before changing routing. With Route 53 failover records, monitor meaningful application health and allow for DNS caching and client reconnection. AWS Global Accelerator gives clients static entry IPs and uses endpoint health to route new connections, which helps when changing DNS can take too long or IP allowlists must stay stable. Amazon Application Recovery Controller (ARC) routing controls provide an operator- or automation-controlled DNS failover switch. Safety rules can protect against undesired routing combinations. Use a single-writer plan where needed, fencing the former writer before promoting the destination and sending it writes.",
+        "skills": ["4.2.4"],
+        "source": "https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.about.html",
+        "recall": "In what order should you isolate the writer, promote the replica, and move traffic?"
+      },
+      {
+        "title": "Measure recovery in drills and test the return path",
+        "body": "A drill should exercise dependency recovery, a real data restore or promotion, critical user journeys, and the planned return to normal. Record the outage start, detection, mitigation milestones, user-visible service restoration, and the newest correctly recovered transaction. Compare outage-to-restoration time with RTO and the gap between the incident and recovered data with RPO. Test using representative load, missing primary dependencies, and privileges available during an incident. Resilience Hub can recommend AWS Fault Injection Service experiments and other operational actions, but the drill observations validate the outcome.",
+        "skills": ["4.2.5"],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp03.html",
+        "recall": "What does a drill need to measure during failover and failback, including logical corruption?"
+      },
+      {
+        "title": "Replicate the inputs a second container cluster depends on",
+        "body": "An EKS or ECS workload spread across Availability Zones handles many zonal faults. Regional recovery calls for a cluster or equivalent service deployment in another Region. Version cluster and service configuration in infrastructure as code or GitOps. Make container images available locally, along with deployable manifests and task definitions, permissions, secrets, load balancers, observability, and sufficient capacity. Replicate or restore persistent data independently by matching data services to the RPO. Validate the recovery Region can pull images and serve traffic with the source Region unavailable.",
+        "skills": ["4.2.6"],
+        "source": "https://docs.aws.amazon.com/eks/latest/userguide/disaster-recovery-resiliency.html",
+        "recall": "What dependencies besides container images must survive a regional cluster loss?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "4.2-q1",
+        "title": "Buy just enough recovery capacity",
+        "prompt": "A payroll application must recover from a regional outage within eight minutes. A drill shows continuously replicated data is 40 seconds behind, a fully functional small standby can serve users in four minutes and reach full throughput in seven, and the fastest on-demand application deployment took 18 minutes. RPO is 90 seconds. Which is the least costly strategy demonstrated to meet both targets?",
+        "options": [
+          "Backup and restore into a fresh workload.",
+          "Pilot light with only the continuously replicated data layer running.",
+          "Multi-Region active/active with full production traffic served continuously in both Regions.",
+          "Warm standby with the scaled-down application and continuously replicated data."
+        ],
+        "correct": [3],
+        "reasons": [
+          "The measured application deployment alone exceeds RTO before any backup restore.",
+          "The observed deployment time for the missing application tier exceeds RTO.",
+          "It may meet the objectives with suitable replication, but the measured warm standby already meets them at lower steady-state cost.",
+          "The demonstrated four-to-seven-minute recovery and 40-second data lag are both inside the stated limits."
+        ],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html",
+        "lesson": 0
+      },
+      {
+        "id": "4.2-q2",
+        "title": "Recover after a bad write spreads",
+        "prompt": "A faulty deployment starts corrupting invoice records at 14:00. At 14:11 the service is stopped. Both live Regions have applied the corrupting writes. Which recovery should the incident commander initiate?",
+        "options": [
+          "Restore or perform point-in-time recovery to a verified instant before 14:00 and reconcile valid later writes before returning to service.",
+          "Promote the second Region because its replication lag is near zero.",
+          "Increase backup frequency and immediately restore the freshest completed copy.",
+          "Put both Regions in active/active and use DNS weighted routing to limit user impact."
+        ],
+        "correct": [0],
+        "reasons": [
+          "A pre-corruption point avoids serving damaged data. Verified later writes can be recovered through a controlled reconciliation process.",
+          "Low lag helped the bad writes propagate quickly, so the current replica is already corrupt.",
+          "A more recent copy can contain the same corruption. Recovery must use a verified point before it began.",
+          "Traffic splitting cannot repair replicated data."
+        ],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html",
+        "lesson": 4
+      },
+      {
+        "id": "4.2-q3",
+        "title": "Recover an aging virtual server fleet",
+        "prompt": "A manufacturer protects on-premises virtual machines. It needs continuous disk replication to AWS, isolated drills with the source still serving, and a defined way to return after the on-premises environment recovers. Which design meets those needs?",
+        "options": [
+          "Schedule weekly EBS snapshots of volumes created by manually importing the on-premises VMs.",
+          "Use AWS Transform MGN and finalize cutover after each drill.",
+          "Use AWS Elastic Disaster Recovery and keep the EC2 launch settings, drill network, and failback procedure tested.",
+          "Protect application tables with DMS CDC and rebuild every VM image during a disaster."
+        ],
+        "correct": [2],
+        "reasons": [
+          "A weekly static copy gives neither low-lag source replication nor an integrated recovery and failback workflow.",
+          "MGN finalization ends migration replication. It does not fit an ongoing protection and failback workflow.",
+          "DRS supports continuous block replication, drill launches, recovery launches, and failback workflows.",
+          "DMS covers supported database data, while server boot volumes and installed applications would still need separate recovery."
+        ],
+        "source": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html",
+        "lesson": 1
+      },
+      {
+        "id": "4.2-q4",
+        "title": "Turn an assessment finding into a recovery procedure",
+        "prompt": "AWS Resilience Hub estimates that a regional recovery breaches the 20-minute RTO because operators must manually restore dependencies and promote the database. Which TWO steps best close and verify the gap? Select two.",
+        "options": [
+          "Raise the configured RTO to the assessment estimate while leaving the business requirement unchanged.",
+          "Create a Systems Manager Automation runbook that checks prerequisites, recovers dependencies in order, and verifies promotion.",
+          "Use the successful result of one isolated database snapshot restore as the end-to-end RTO.",
+          "Replace the disaster recovery policy with a single EC2 instance CPU alarm.",
+          "Exercise the runbook under a realistic regional disruption and time restoration of the critical customer journey."
+        ],
+        "correct": [1, 4],
+        "reasons": [
+          "Changing a policy threshold hides the gap and leaves recovery work unchanged.",
+          "An executable, ordered runbook reduces operator variation and covers dependency readiness.",
+          "The workload RTO also includes detection, dependent tiers, routing, and restoration of critical user journeys.",
+          "That alarm does not evaluate recovery objectives or sequence dependencies.",
+          "A timed drill measures the difference between estimated recovery and the workload users actually get back."
+        ],
+        "source": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html",
+        "lesson": 2
+      },
+      {
+        "id": "4.2-q5",
+        "title": "Switch Regions only after an explicit decision",
+        "prompt": "A payment application has a single database writer and only accepts regional failover after an operator confirms the former writer is fenced and the destination has been promoted. Route 53 is already in use. The team wants a routing switch with a rule that prevents both sites from being switched off. Which design fits?",
+        "options": [
+          "Use automatic Route 53 endpoint health checks as the only failover trigger.",
+          "Use ARC routing controls with a safety rule and attach the routing controls to Route 53 health checks.",
+          "Use equal Route 53 weighted records and let both Regions receive traffic during promotion.",
+          "Use Global Accelerator endpoint health alone to detect whether the database can safely become writable."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Reachability by itself says nothing about fencing or whether the destination can safely accept payments.",
+          "The operator can gate the DNS routing change on database readiness and a configured safety rule can prevent the disallowed routing state.",
+          "The design can send write requests to endpoints that are not ready or permit conflicting writers.",
+          "Endpoint health does not establish that the old writer was fenced or implement the required manual approval invariant."
+        ],
+        "source": "https://docs.aws.amazon.com/r53recovery/latest/dg/routing-control.about.html",
+        "lesson": 3
+      },
+      {
+        "id": "4.2-q6",
+        "title": "Fail over without waiting for clients to refresh DNS",
+        "prompt": "A TCP service has healthy endpoints in two AWS Regions. Shipping partners allowlist fixed IP addresses and cannot reliably refresh DNS during incidents. After one Region fails, new client connections must use the healthy regional endpoint behind a stable address. Which service fits?",
+        "options": [
+          "Route 53 weighted routing with a low TTL.",
+          "ARC routing controls attached to Route 53 health checks.",
+          "AWS Global Accelerator with regional endpoint groups and health-aware endpoint routing.",
+          "An Elastic IP moved to the other Region after failure."
+        ],
+        "correct": [2],
+        "reasons": [
+          "DNS answers still rely on resolver and client behavior, and weighted DNS does not give one fixed global entry address.",
+          "ARC routing controls manage DNS routing. Clients still need fresh DNS answers for the new destination.",
+          "Partners can allowlist accelerator IPs, and new connections can be routed to healthy endpoints without waiting for a DNS destination change.",
+          "An Elastic IP is scoped to its Region. It cannot be moved across Regions for this purpose."
+        ],
+        "source": "https://docs.aws.amazon.com/global-accelerator/latest/dg/introduction-how-it-works.html",
+        "lesson": 3
+      },
+      {
+        "id": "4.2-q7",
+        "title": "Prepare a container recovery Region",
+        "prompt": "An EKS application has a ready secondary cluster. A drill finds that its deployments pull image digests only from the primary Region and that its critical database volume has no replicated data or tested restore. Which TWO changes directly resolve the observed blockers? Select two.",
+        "options": [
+          "Publish or replicate required images to an ECR repository in the recovery Region and configure workloads to pull from it.",
+          "Increase the desired replica count on the primary EKS cluster.",
+          "Turn on EKS control plane logging in the recovery Region.",
+          "Configure regional replication or recoverable backups for persistent data and test recovery against the database RPO.",
+          "Copy manifests to the secondary cluster again while keeping the primary-only image URLs."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "The secondary needs local access to the exact deployed artifacts during primary Region loss.",
+          "More primary replicas do not create image or data availability in the secondary Region.",
+          "Logging improves diagnosis. It does not create recoverable application state or executable images.",
+          "Application state needs its own recovery mechanism and verification.",
+          "Manifests describe which image to load but do not supply it when its registry is unavailable."
+        ],
+        "source": "https://docs.aws.amazon.com/eks/latest/userguide/disaster-recovery-resiliency.html",
+        "lesson": 5
+      }
+    ]
+  },
+  {
+    "id": "4.3",
+    "title": "Business continuity and resiliency",
+    "lessons": [
+      {
+        "title": "Centralize backup policy and separate recovery permissions",
+        "body": "Apply AWS Organizations backup policies to eligible accounts or OUs to manage schedules, retention, vault destinations, and tag-based selections consistently through AWS Backup. Enable cross-account backup where supported and configure the destination vault policy for copies, source permissions, and usable encryption keys. Check the resource type and encryption model because copy behavior varies. Keep backup administration separate from workload administration. Verify copy jobs, test restores in the recovery account, and test whether its role and keys are available while the source account is inaccessible.",
+        "skills": ["4.3.1"],
+        "source": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup.html",
+        "recall": "How do organization backup policy, cross-account copies, and KMS permissions work together?"
+      },
+      {
+        "title": "Time failover at the customer boundary",
+        "body": "Use synthetic transactions from representative locations to measure when a fault makes the application unusable and when a healthy transaction succeeds again. Check the data used by the restored transaction and confirm sustained performance after recovery. Route 53 health checks can drive DNS failover, but customer-visible recovery also depends on failed check thresholds, DNS caches, reconnect behavior, and dependencies behind the standby endpoint. Compare observed service restoration and recovered data against the objectives.",
+        "skills": ["4.3.2"],
+        "source": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html",
+        "recall": "How would you measure a DNS failover as a user experiences it?"
+      },
+      {
+        "title": "Design for availability during a fault",
+        "body": "Distribute traffic and capacity across Availability Zones, using health checks to remove failed targets and auto scaling or orchestration to replace them. When scale-out depends on a control plane that could be unavailable during the incident, keep enough pre-existing capacity to absorb the loss of one zone. Treat databases, caches, and external dependencies as part of the fault boundary. Queues can absorb short changes in capacity, while timeouts and bounded retries with backoff and jitter reduce synchronized retry storms. Make retried operations idempotent where they have side effects.",
+        "skills": ["4.3.3"],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel11-bp05.html",
+        "recall": "What capacity must already be running to maintain availability through an AZ outage?"
+      },
+      {
+        "title": "Match immutable retention to the recovery object",
+        "body": "S3 Object Lock protects object versions in a versioned bucket. Governance retention allows authorized bypass. Compliance retention protects the locked version until expiry, even from the account root user. Amazon EBS snapshot lock protects individual EBS snapshots. AWS Backup Vault Lock enforces retention and deletion protections for recovery points in a backup vault. Compliance mode becomes immutable after its grace period. Test retention settings before that point.\n\nUse independent recovery permissions and maintain decrypt access to protected data. An immutable copy is only useful if you can restore and read it. Verify that protected recovery points predate a known bad change.",
+        "skills": ["4.3.4"],
+        "source": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html",
+        "recall": "Which protections fit immutable backup recovery points and original object versions?"
+      },
+      {
+        "title": "State the steady-state hypothesis before injecting failure",
+        "body": "Define an observable hypothesis for normal service during a specific disruption, such as product page errors staying below 1% during the loss of one Availability Zone. Use an AWS Fault Injection Service experiment template with deliberately scoped targets, explicit actions, and an execution role. Set CloudWatch alarm stop conditions to contain impact, start with a small blast radius, and confirm abort and cleanup behavior. Evaluate the hypothesis with service-level outcomes and promote the experiment scope only after seeing that recovery meets the target.",
+        "skills": ["4.3.5"],
+        "source": "https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html",
+        "recall": "What steady-state hypothesis, stop condition, and scope belong in a resilience experiment?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "4.3-q1",
+        "title": "Standardize copies across a workload organization",
+        "prompt": "An AWS organization adds application accounts monthly. A central team must back up tagged supported resources on one schedule and keep recoverable copies in a backup account controlled separately from workload operators. Which design scales with account creation?",
+        "options": [
+          "Create a backup selection in the central account that assumes it can directly tag resources in every workload account.",
+          "Attach an AWS Organizations backup policy to workload OUs. Configure AWS Backup cross-account copies to an authorized central vault, verify key permissions, and test restores there.",
+          "Require workload teams to create local IAM roles and keep recovery points only in local AWS Backup vaults.",
+          "Create AWS Config rules that report missing backups, allowing workload teams to choose local retention."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Central tagging is not the backup policy mechanism and does not itself create independently recoverable copies.",
+          "OU policies apply consistently to member accounts. Authorized cross-account copies create the separate recovery boundary.",
+          "Local vaults leave copies in the accounts whose administrators are meant to be isolated from backup custody.",
+          "Reporting cannot enforce a common backup schedule, destination, or recovery policy."
+        ],
+        "source": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html",
+        "lesson": 0
+      },
+      {
+        "id": "4.3-q2",
+        "title": "Protect a copy that responders can actually decrypt",
+        "prompt": "A vault in a dedicated backup account holds encrypted recovery points. A drill isolates the workload account and the responders cannot decrypt restored volumes because the restoration path still requires a key controlled there. What design change best addresses the exercise finding for supported resource types?",
+        "options": [
+          "Enable Vault Lock on the recovery vault and assume locked recovery points remain decryptable.",
+          "Set object retention on the documentation describing the restore.",
+          "Keep the workload-owned key in use and shorten the schedule between copy jobs.",
+          "Use a supported copy and encryption configuration that leaves restoration dependent on keys controlled in the recovery account. Prove the recovery role can restore and read data with workload access removed."
+        ],
+        "correct": [3],
+        "reasons": [
+          "Vault Lock protects retention and deletion. It cannot grant access to an unavailable key.",
+          "Protecting the runbook does not address key ownership or availability.",
+          "More frequent copies still rely on the unavailable cryptographic dependency.",
+          "The copy is recoverable when both its encryption and permissions can be exercised from the independent account."
+        ],
+        "source": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html",
+        "lesson": 0
+      },
+      {
+        "id": "4.3-q3",
+        "title": "Measure the customer-visible DNS failover",
+        "prompt": "At 09:00 a controlled application failure begins. Route 53 changes its health status at 09:01 and starts answering with the failover target at 09:02. Representative clients finish reconnecting and the synthetic checkout returns to its normal success rate at 09:06. The RTO is five minutes. What did the drill establish?",
+        "options": [
+          "Observed restoration took six minutes and missed RTO by one minute.",
+          "Observed restoration took one minute because the health status changed.",
+          "Observed restoration took two minutes because Route 53 answered with the failover target.",
+          "Observed restoration took four minutes because timing begins when new DNS answers become available."
+        ],
+        "correct": [0],
+        "reasons": [
+          "The service is restored at the relevant user boundary when representative checkout transactions return to normal.",
+          "Health monitoring detected the trigger after one minute. Customers still could not complete checkout normally.",
+          "Updating routing decisions does not refresh cached client answers or complete customer transactions.",
+          "That excludes two minutes of the outage and understates the measured time to restore service."
+        ],
+        "source": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html",
+        "lesson": 1
+      },
+      {
+        "id": "4.3-q4",
+        "title": "Survive a zone loss before scaling can respond",
+        "prompt": "An application must sustain 900 requests per second during a single-AZ failure. It runs across three zones and each zone can serve 300 requests per second. Launching additional instances took several minutes during the last incident. Which design meets the requirement through the first minutes after losing any zone?",
+        "options": [
+          "Keep 300 requests per second in each zone and lower the target tracking threshold.",
+          "Increase each zone to 450 requests per second, retain target health checks, and verify the shared dependencies can absorb the same failover load.",
+          "Move 600 requests per second of capacity into one zone and keep 150 in each of the other two zones.",
+          "Keep the same capacity, but double timeouts to let overload clear naturally."
+        ],
+        "correct": [1],
+        "reasons": [
+          "Scaling triggers earlier but still requires launching capacity, and two surviving zones can only serve 600 requests per second immediately.",
+          "Any two zones have the required capacity immediately. Health-aware routing and dependency capacity let it reach users.",
+          "Losing the highest-capacity zone leaves only 300 requests per second.",
+          "Longer waits cannot provide the missing throughput and can make overload propagate."
+        ],
+        "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel11-bp05.html",
+        "lesson": 2
+      },
+      {
+        "id": "4.3-q5",
+        "title": "Keep original records recoverable through a privileged mistake",
+        "prompt": "An audit team stores signed files as S3 objects. Protected versions must remain recoverable for seven years, even if a root user tries to delete a version or shorten retention. New versions of an object may be created under the same key. What should the team configure?",
+        "options": [
+          "S3 Versioning with lifecycle expiration at seven years and no object retention.",
+          "S3 Object Lock governance mode with a seven-year retention rule.",
+          "S3 Object Lock compliance mode with seven-year retention applied to protected versions.",
+          "Object replication into another bucket with identical access permissions and no retention lock."
+        ],
+        "correct": [2],
+        "reasons": [
+          "Versioning allows retrieval of old versions only while they exist. Privileged users can permanently delete versions without retention.",
+          "An identity with governance bypass permission can remove or shorten a protected version’s retention.",
+          "Compliance mode enforces retention for each protected version even against root-level deletion or retention shortening.",
+          "An independently unlocked copy can still be deleted by a sufficiently privileged actor."
+        ],
+        "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+        "lesson": 3
+      },
+      {
+        "id": "4.3-q6",
+        "title": "Match the protection to two backup assets",
+        "prompt": "A company creates standalone Amazon EBS snapshots for legacy hosts and uses AWS Backup for its managed-workload recovery points. It must enforce immutable retention on both forms of backup in their current locations. Which TWO controls address the requirement? Select two.",
+        "options": [
+          "Use EBS snapshot lock in compliance mode on the standalone snapshots, with retention and any cool-off period configured to match the policy.",
+          "Use S3 Object Lock on a bucket whose objects describe the snapshot IDs.",
+          "Lock only the source EBS volumes with an IAM policy that denies volume detachment.",
+          "Enable AWS Backup Vault Lock in compliance mode on the vault holding the AWS Backup recovery points, accounting for its grace period.",
+          "Apply a standard CloudWatch alarm to report completed backup jobs."
+        ],
+        "correct": [0, 3],
+        "reasons": [
+          "EBS snapshot lock applies to the standalone snapshots themselves.",
+          "Locking the inventory objects does not apply a lock to the underlying EBS snapshots.",
+          "Preventing detachment of the live volumes does not protect previously created snapshots.",
+          "Vault Lock governs the recovery points belonging to the AWS Backup vault and becomes immutable after the grace period.",
+          "A successful job alarm cannot enforce backup retention or block deletion."
+        ],
+        "source": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshot-lock.html",
+        "lesson": 3
+      },
+      {
+        "id": "4.3-q7",
+        "title": "Make a fault injection experiment safe and falsifiable",
+        "prompt": "A team wants to test whether users can still read product pages when 20% of an explicitly tagged staging worker pool is halted. The hypothesis is that the user-visible error rate stays below 1%. Which TWO AWS FIS experiment settings directly support a controlled trial? Select two.",
+        "options": [
+          "Scope the target selector to the tagged staging workers and configure the action to affect only the intended subset.",
+          "Set a CloudWatch stop condition that aborts the experiment when the synthetic product-page error alarm breaches the guardrail.",
+          "Use all compute instances in the account as targets to maximize the amount learned from one run.",
+          "Mark the test a pass whenever AWS FIS injects the requested fault without an API error.",
+          "Use a CPU utilization alarm alone to determine whether customer errors stayed below 1%."
+        ],
+        "correct": [0, 1],
+        "reasons": [
+          "The selector and action scope restrict the blast radius to the intended population.",
+          "The guardrail ties automatic experiment termination to measurable service impact.",
+          "This exceeds the planned fault scope and exposes unrelated services to failure.",
+          "Action completion only verifies injection. The hypothesis concerns customer-visible error rate.",
+          "CPU utilization is not a direct measure of successful product page requests."
+        ],
+        "source": "https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html",
+        "lesson": 4
+      }
+    ]
+  }
+]

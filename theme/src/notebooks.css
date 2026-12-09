@@ -1,0 +1,238 @@
+/* The component workbench and portable notebooks share the all-directions
+   bundle. Their adapters own interaction and geometry; theme their surfaces here. */
+.at-notebook .at-top,
+.notebook-workbench .workbench-topbar {
+  color-scheme: var(--masthead-mode, inherit);
+  /* The direction's accent lights the bar's lower edge, where it sets one. */
+  background:
+    var(--masthead-glow, none) bottom / 100% 1px no-repeat,
+    var(--masthead-fill);
+  color: var(--masthead-ink);
+  border-bottom: 1px solid var(--masthead-edge);
+  box-shadow: var(--masthead-shadow, none);
+}
+.at-notebook .at-top .at-menu {
+  color: var(--masthead-ink);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--masthead-ink) 45%, transparent);
+}
+.at-notebook .at-top h1 {
+  font-size: clamp(1.25rem, 1.1rem + 0.65vw, 1.75rem);
+  line-height: 1.15;
+}
+.at-notebook .at-nav,
+.workbench.notebook-workbench .workbench-nav {
+  background: var(--sunken);
+}
+.at-notebook .at-nav a[aria-current],
+.notebook-workbench .workbench-nav nav button[aria-current="page"] {
+  font-weight: 600;
+}
+.at-notebook .at-nav a[aria-current] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 20%, transparent);
+}
+.at-notebook .at-cell,
+.notebook-workbench .notebook-page .demo-panel {
+  border-color: var(--border-strong);
+  border-radius: var(--panel-radius, var(--radius));
+  box-shadow: var(--panel-shadow);
+}
+.at-notebook .at-cell-head,
+.at-notebook .at-workspace-panel-head,
+.notebook-workbench .notebook-page .demo-panel-head {
+  background: var(--section-fill);
+  border-bottom-color: var(--border-strong);
+}
+.at-notebook .at-cell-head h2,
+.workbench.notebook-workbench .notebook-page .demo-panel-head h2 {
+  font-family: var(--ff-heading);
+  font-size: var(--section-size);
+  line-height: 1.2;
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+}
+.notebook-workbench .experiment-heading h1 {
+  font-size: clamp(2rem, 1.55rem + 1.65vw, 3.5rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.at-notebook .at-metrics {
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius, var(--radius));
+  background: var(--border);
+}
+.at-notebook .at-metric {
+  border: 0;
+  border-radius: 0;
+  background: var(--section-fill);
+}
+.at-notebook .at-metric-value {
+  font-size: clamp(1.75rem, 1.45rem + 0.85vw, 2.25rem);
+  line-height: 1.1;
+}
+.at-notebook .at-table thead th,
+.notebook-workbench .demo-table thead th {
+  background: var(--table-head-fill);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.at-notebook .at-table td,
+.notebook-workbench .demo-table .numeric {
+  font-variant-numeric: tabular-nums;
+}
+.at-notebook .at-tab[aria-selected="true"] {
+  font-weight: 650;
+  background: var(--primary-soft);
+}
+.at-notebook .at-message > strong {
+  font-family: var(--label-font);
+  font-size: 0.8125rem;
+  color: var(--primary-ink);
+}
+.at-notebook .at-composer {
+  border-top: 1px solid var(--border-strong);
+}
+.at-notebook .at-field :is(input, textarea, select),
+.notebook-workbench .demo-input {
+  background-color: var(--raised);
+  border-color: var(--input);
+}
+
+/* Captions under a panel title are words, so they follow the direction's
+   choice for status words: its sans unless mono labels are its voice. */
+.notebook-workbench :is(.demo-panel-head p, .demo-meta) {
+  font-family: var(--status-font, var(--ff-sans));
+  font-size: var(--status-size, 0.75rem);
+  /* A sans sets " · " tighter than the mono these captions were written in. */
+  word-spacing: 0.12em;
+}
+
+/* Controls take the direction's elevation steps and the shared state tints,
+   as the kit's buttons and fields do: quiet buttons and text fields sit one
+   step up, the primary button carries the action shadow, and hover is a tint
+   of the text colour, so it shows on dark surfaces too. */
+.at-notebook
+  .at-field
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select),
+.at-notebook .at-input,
+.notebook-workbench .demo-input {
+  border-radius: var(--radius);
+  box-shadow: var(--elevation-control);
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.at-notebook
+  .at-field
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):hover,
+.at-notebook .at-input:hover,
+.notebook-workbench .demo-input:hover {
+  border-color: color-mix(in oklab, var(--input), var(--foreground) 20%);
+}
+.at-notebook .at-button,
+.notebook-workbench .demo-button {
+  border-color: var(--input);
+  border-radius: var(--radius);
+  background-color: var(--raised);
+  color: var(--foreground);
+  box-shadow: var(--elevation-control);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.at-notebook .at-button:hover:not(:disabled),
+.notebook-workbench .demo-button:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--input), var(--foreground) 20%);
+  background-color: var(--raised);
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+.at-notebook .at-button[data-variant="primary"],
+.notebook-workbench .demo-button.primary {
+  border-color: transparent;
+  background-color: var(--primary);
+  background-image: var(--action-fill, none);
+  color: var(--primary-foreground);
+  box-shadow: var(--elevation-action);
+}
+.at-notebook .at-button[data-variant="primary"]:hover:not(:disabled),
+.notebook-workbench .demo-button.primary:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: color-mix(in oklab, var(--primary), var(--foreground) 10%);
+  background-image: var(--action-fill, none);
+}
+.at-notebook .at-button[data-variant="ghost"] {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+.at-notebook .at-button[data-variant="ghost"]:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: transparent;
+}
+.at-notebook .at-button[data-variant="danger"] {
+  border-color: color-mix(in oklab, var(--status-critical) 45%, transparent);
+  color: var(--status-critical-ink);
+}
+.at-notebook .at-tab:hover {
+  background: var(--hover);
+}
+.at-notebook .at-field :is(input, textarea, select):focus-visible,
+.notebook-workbench .demo-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Some one-off notebooks have just one section. Keep its anchor linkable,
+   and let its content use the space a table of contents would occupy. */
+.at-notebook:has(.at-nav > a:only-child) :is(.at-nav, .at-menu) {
+  display: none;
+}
+.at-notebook:has(.at-nav > a:only-child) .at-main {
+  max-inline-size: 86rem;
+  margin-inline: auto;
+}
+.at-notebook .at-cell:has(.channel-row) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.at-notebook .at-cell:has(.channel-row) .at-cell-head {
+  background: transparent;
+  border: 0;
+  padding: 0 0 1rem;
+}
+.at-notebook .at-cell:has(.channel-row) .at-cell-body {
+  padding: 0;
+}
+
+.at-notebook .at-prose {
+  line-height: 1.65;
+}
+.at-notebook .at-prose :is(p, li) {
+  max-inline-size: 70ch;
+}
+.at-notebook .at-field :is(label, .at-field-value) {
+  font-weight: 600;
+}
+.at-notebook .at-field-value,
+.at-notebook .at-table,
+.at-notebook .at-metric-value {
+  font-variant-numeric: tabular-nums;
+}
+.at-notebook .at-composer:focus-within {
+  border-color: var(--ring);
+}
+.at-notebook .at-message p {
+  max-inline-size: 68ch;
+  line-height: 1.65;
+}
+.at-notebook .at-table tr:focus-within td {
+  border-bottom-color: var(--primary);
+}
+.at-notebook .react-flow__node.selected .at-node {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

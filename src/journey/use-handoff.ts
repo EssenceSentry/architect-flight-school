@@ -5,7 +5,8 @@ import { hasStudy, mergeMinutes } from "./handoff"
 
 export function useHandoff(p: Profile, write: Dispatch<SetStateAction<Profile>>) {
   const current = useRef(p),
-    kick = useRef<() => void>(() => {}),
+    kick = useRef<(immediate: boolean) => void>(() => {}),
+    lastPhase = useRef(""),
     [status, setStatus] = useState("Progress saved on this device.")
   current.current = p
   useEffect(() => {
@@ -19,11 +20,13 @@ export function useHandoff(p: Profile, write: Dispatch<SetStateAction<Profile>>)
       timer: ReturnType<typeof setTimeout> | undefined
     const controller = new AbortController()
     const post = async (payload: unknown) => {
+      const body = JSON.stringify(payload)
       const r = await fetch("./api/handoff", {
         method: "POST",
         cache: "no-store",
         headers: { "Content-Type": "application/json", "X-Flight-Session": token },
-        body: JSON.stringify(payload),
+        body,
+        keepalive: new Blob([body]).size <= 60000,
         signal: controller.signal,
       })
       if (r.status === 403) token = ""
@@ -105,13 +108,21 @@ export function useHandoff(p: Profile, write: Dispatch<SetStateAction<Profile>>)
       if (document.visibilityState !== "hidden") void sync()
     }
     const offline = () => setStatus("Saved offline · changes will sync when the Mac is reachable.")
-    kick.current = schedule
+    const flush = () => {
+      clearTimeout(timer)
+      void sync()
+    }
+    kick.current = (immediate) => {
+      if (immediate) flush()
+      else schedule()
+    }
     void sync()
     const poll = setInterval(focus, 4500)
     window.addEventListener("focus", focus)
     window.addEventListener("online", focus)
     window.addEventListener("offline", offline)
-    document.addEventListener("visibilitychange", focus)
+    document.addEventListener("visibilitychange", flush)
+    window.addEventListener("pagehide", flush)
     return () => {
       closed = true
       controller.abort()
@@ -121,11 +132,24 @@ export function useHandoff(p: Profile, write: Dispatch<SetStateAction<Profile>>)
       window.removeEventListener("focus", focus)
       window.removeEventListener("online", focus)
       window.removeEventListener("offline", offline)
-      document.removeEventListener("visibilitychange", focus)
+      document.removeEventListener("visibilitychange", flush)
+      window.removeEventListener("pagehide", flush)
     }
   }, [write])
   useEffect(() => {
-    if (p.minutes) kick.current()
+    if (!p.minutes) return
+    const r = p.minutes.run
+    const phase = [
+      r?.key,
+      r?.answers.length,
+      r?.second,
+      r?.lines?.at(-1)?.id,
+      p.minutes.forgotten,
+      p.minutes.goalAt,
+    ].join("|")
+    const immediate = phase !== lastPhase.current
+    lastPhase.current = phase
+    kick.current(immediate)
   }, [p.minutes])
   return status
 }

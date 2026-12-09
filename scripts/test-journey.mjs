@@ -214,7 +214,9 @@ try {
       )
   )
   assert.equal((await post({ revision: 0, minutes: blankMinutes() })).status, 409)
+  await m.getByRole("button", { name: "5 lessons", exact: true }).click()
   await m.close()
+  await until(async () => (await shared())?.dailyGoal === 5)
   await p.close()
   const offline = await browser.newContext({ ...devices["Pixel 7"], reducedMotion: "reduce" }),
     o = await offline.newPage()

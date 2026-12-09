@@ -11,6 +11,16 @@ const assets = [
   "icons/flight-192.png",
   "icons/flight-512.png",
 ].map((p) => new URL(p, scope).href)
+self.addEventListener("message", (event) => {
+  const message = event.data
+  if (message?.type !== "check-offline-edition" || !Array.isArray(message.files)) return
+  if (
+    message.files.every(
+      (file) => typeof file === "string" && assets.includes(new URL(file, scope).href)
+    )
+  )
+    event.source?.postMessage({ type: "offline-edition-ready" })
+})
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {

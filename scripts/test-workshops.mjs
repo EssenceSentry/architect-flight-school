@@ -116,7 +116,8 @@ try {
         // WebKit surfaces a failed fetch on an intentionally closed socket as a
         // page diagnostic even when the app handles the rejection.
         const offlineProbe = "/" + new URL(base).host + "/api/session due to access control checks."
-        if (!(serverStopped && e.message === offlineProbe)) errors.push(e.stack)
+        if (!(serverStopped && e.message === offlineProbe))
+          errors.push({ message: e.message, name: e.name, stack: e.stack, offline: serverStopped })
       })
       page.setDefaultTimeout(8000)
       await page.addInitScript(

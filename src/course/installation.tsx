@@ -40,30 +40,37 @@ export function Installation() {
     function offlineUnavailable() {
       if (alive) setStatus("Offline installation is unavailable in this browser.")
     }
-    async function reportOffline() {
+    // An activated worker has finished caching its entire release. Ask it to
+    // match the chapter names so an older installation cannot announce readiness.
+    function checkEdition() {
       const manifest = document.getElementById("plate-index")
       const files: string[] = manifest ? JSON.parse(manifest.textContent ?? "{}").files : []
-      const saved = await Promise.all(
-        files.map((file) => caches.match(new URL(file, location.href)))
+      navigator.serviceWorker.controller?.postMessage({ type: "check-offline-edition", files })
+    }
+    function receiveEdition(event: MessageEvent) {
+      if (
+        alive &&
+        event.source === navigator.serviceWorker.controller &&
+        event.data?.type === "offline-edition-ready"
       )
-      if (alive && saved.every(Boolean))
         setStatus("Lessons, illustrations and simulators are available offline.")
     }
-    if (web && isSecureContext && "serviceWorker" in navigator && import.meta.env.PROD) {
+    const serviceWorkers =
+      web && isSecureContext && import.meta.env.PROD ? navigator.serviceWorker : undefined
+    if (serviceWorkers) {
       setStatus("Saving the course for offline study…")
-      navigator.serviceWorker.addEventListener("controllerchange", controllerChanged)
-      navigator.serviceWorker
+      serviceWorkers.addEventListener("controllerchange", checkEdition)
+      serviceWorkers.addEventListener("message", receiveEdition)
+      serviceWorkers
         .register("./sw.js", { updateViaCache: "none" })
-        .then(() => navigator.serviceWorker.ready)
-        .then(reportOffline)
+        .then(() => serviceWorkers.ready)
+        .then(checkEdition)
         .catch(offlineUnavailable)
-    }
-    function controllerChanged() {
-      reportOffline().catch(offlineUnavailable)
     }
     return () => {
       alive = false
-      navigator.serviceWorker?.removeEventListener("controllerchange", controllerChanged)
+      serviceWorkers?.removeEventListener("controllerchange", checkEdition)
+      serviceWorkers?.removeEventListener("message", receiveEdition)
       window.removeEventListener("flight-install", update)
       window.removeEventListener("appinstalled", done)
     }

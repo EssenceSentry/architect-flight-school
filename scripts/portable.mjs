@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto"
 import { readFile, writeFile } from "node:fs/promises"
 import { basename, extname, resolve } from "node:path"
+import { build } from "vite"
 
 const base = resolve("dist")
 const html = await readFile(resolve(base, "index.html"), "utf8")
@@ -50,3 +51,21 @@ await writeFile(
   resolve(base, "sw.js"),
   worker.replace("__BUILD_DIGEST__", hash.digest("hex").slice(0, 24))
 )
+
+// Ship a dependency-free validator with the Mac classroom.
+await build({
+  configFile: false,
+  publicDir: false,
+  logLevel: "error",
+  resolve: { alias: { "@": resolve("src") } },
+  build: {
+    outDir: resolve(base, "server"),
+    emptyOutDir: true,
+    target: "node24",
+    lib: {
+      entry: resolve("src/minute/validate.ts"),
+      formats: ["es"],
+      fileName: () => "study-schema.mjs",
+    },
+  },
+})

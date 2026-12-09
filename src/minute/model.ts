@@ -1,4 +1,4 @@
-import { course, flightById, flightIndex } from "../course/catalog"
+import { course, examples, flightById, flightIndex, variantById } from "../course/catalog"
 import { addDays, dayCode } from "../tower/dates"
 import { type Activity, activities } from "./activities"
 import one from "./content/domain1.json" with { type: "json" }
@@ -14,7 +14,38 @@ const legacyDeadlineMs = 60_000
 const day = 86_400_000
 type Pick = { kind: "pick"; prompt: string; tiles: string[]; why: string }
 export type Exercise = Pick | Activity
+export type RadioLine = { at?: number; id: string; role: "user" | "assistant"; content: string }
+export type Memo = {
+  asked?: string
+  at: number
+  lesson: string
+  step: number
+  choice: string
+  thought: string
+  question: string
+  why: string
+}
+export type Receipt = {
+  key: string
+  lesson: string
+  variant?: string
+  seed: number
+  alternative: boolean
+  began: number
+  at: number
+  answers: number[][]
+  helped: boolean[]
+  fresh: boolean
+}
 export type Run = {
+  modified?: number
+  variant?: string
+  lines?: RadioLine[]
+  helped?: boolean[]
+  fresh?: boolean
+  forecast?: { choice: number; guess: number }
+  thought?: string
+
   key: string
   lesson: string
   seed: number
@@ -28,21 +59,34 @@ export type Run = {
 }
 export type Card = { attempts: number; best: number; level: number; last: number; due: number }
 export type Minutes = {
+  exposures?: Record<string, { key: string; at: number }>
+  goalAt?: number
+  receipts?: Record<string, Receipt>
+  memory?: Record<string, Memo>
+  forgotten?: number
   dailyGoal: 1 | 3 | 5
   cards: Record<string, Card>
   days: Record<string, Record<string, number>>
   run?: Run
 }
 export const blankMinutes = (): Minutes => ({ dailyGoal: 3, cards: {}, days: {} })
-export function exercise(r: Run, step: number): Exercise {
-  const b = biteById.get(r.lesson)!
+type PickRun = { lesson: string; variant?: string; alternative: boolean; answers: number[][] }
+export const flightFor = (r: { lesson: string; variant?: string }) =>
+  (r.variant && variantById(r.variant)) || biteById.get(r.lesson)!
+export function exercise(r: PickRun, step: number): Exercise {
+  const b = flightFor(r)
   if (step === 1 && r.alternative && activities[b.id]) return activities[b.id]
   if (step === 1 && b.lab) {
     const o = b.lab.observe(r.answers[0]?.[0] ?? 0)
     return { kind: "pick", prompt: o.question, tiles: [o.answer, o.foil], why: o.why }
   }
   const c = b.checks[step]
-  return { kind: "pick", prompt: c.prompt, tiles: [c.answer, c.foil], why: c.why }
+  return {
+    kind: "pick",
+    prompt: c.prompt,
+    tiles: [c.answer, c.foil, ...(c.other ? [c.other] : [])],
+    why: c.why,
+  }
 }
 export function tileOrder(r: Run, step: number, salt = 0) {
   const options = exercise(r, step).tiles.map((_, i) => i)
@@ -67,6 +111,42 @@ function validPick(e: Exercise, a: unknown): a is number[] {
     (e.kind !== "sequence" || new Set(a).size === a.length)
   )
 }
+function chooseExample(s: Minutes, id: string, now: number) {
+  const index = flightIndex.get(id)!
+  const previous = course.slice(0, index)
+  const visited = new Set(Object.values(s.receipts ?? {}).map((r) => r.variant ?? r.lesson))
+  const notes = Object.entries(s.memory ?? {})
+    .filter(([, m]) => m.at > (s.forgotten ?? 0))
+    .sort((a, b) => b[1].at - a[1].at)
+  const reviews = Object.values(s.receipts ?? {}).filter((r) => r.variant)
+  for (const [anchor, note] of notes) {
+    if (reviews.some((r) => r.at >= note.at && flightFor(r).anchor === anchor)) continue
+    const example = examples.get("example/" + anchor)
+    if (example && !visited.has(example.id)) return example.id
+    const related = previous.filter(
+      (f) =>
+        f.anchor === anchor &&
+        f.id !== note.lesson &&
+        ["Case", "Field lesson", "Concept", "Tradeoff"].includes(f.category)
+    )
+    const candidate =
+      related.find((f) => !visited.has(f.id)) ??
+      related.find((f) => f.category === "Case") ??
+      related[0]
+    if (candidate) return candidate.id
+  }
+  const eligible = [...examples.values()].filter((f) => previous.some((p) => p.anchor === f.anchor))
+  const reviewLast = (key: string) =>
+    Math.max(0, ...reviews.filter((r) => r.variant === key).map((r) => r.at))
+  return eligible.sort(
+    (a, b) =>
+      Number(visited.has(a.id)) - Number(visited.has(b.id)) ||
+      Number((s.cards[b.anchor]?.due ?? Infinity) <= now) -
+        Number((s.cards[a.anchor]?.due ?? Infinity) <= now) ||
+      reviewLast(a.id) - reviewLast(b.id) ||
+      (flightIndex.get(b.anchor) ?? 0) - (flightIndex.get(a.anchor) ?? 0)
+  )[0]?.id
+}
 export function startMinute(
   s: Minutes,
   id: string,
@@ -75,12 +155,28 @@ export function startMinute(
   seed = crypto.getRandomValues(new Uint32Array(1))[0]
 ): Minutes {
   if (!biteById.has(id)) return s
+  const retry =
+    s.run?.lesson === id &&
+    s.run.end === "complete" &&
+    s.run.answers.some((a, i) => !correctPick(exercise(s.run!, i), a))
+  const variant = id.startsWith("review/")
+    ? ((retry ? s.run?.variant : undefined) ?? chooseExample(s, id, now))
+    : undefined
+  const actual = variant ?? id
+  const fresh =
+    !s.exposures?.[actual] &&
+    !s.cards[actual] &&
+    !Object.values(s.receipts ?? {}).some((r) => (r.variant ?? r.lesson) === actual) &&
+    (!s.run || (s.run.variant ?? s.run.lesson) !== actual)
   return {
     ...s,
+    exposures: { ...s.exposures, [actual]: s.exposures?.[actual] ?? { key, at: now } },
     run: {
       key,
       seed,
       lesson: id,
+      variant,
+      fresh,
       alternative: (s.cards[id]?.attempts ?? 0) % 2 === 0,
       began: now,
       second: false,
@@ -113,7 +209,36 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
   )
     return s
   const answers = [...r.answers, [...a]]
-  if (!step) return { ...s, run: { ...r, answers } }
+  const at = Math.max(r.began, now),
+    f = flightFor(r),
+    e = exercise(r, step)
+  const receipt: Receipt = {
+    key: r.key,
+    lesson: r.lesson,
+    variant: r.variant,
+    seed: r.seed,
+    alternative: r.alternative,
+    began: r.began,
+    at,
+    answers,
+    helped: r.helped ?? [],
+    fresh: r.fresh === true,
+  }
+  const memory = { ...s.memory }
+  if ((!correctPick(e, a) || r.thought?.trim()) && at > (s.forgotten ?? 0)) {
+    memory[f.anchor] = {
+      at,
+      lesson: f.id,
+      step,
+      choice: a.map((i) => e.tiles[i]).join(" → "),
+      thought: r.thought?.trim() ?? "",
+      asked: memory[f.anchor]?.asked,
+      question: e.prompt,
+      why: e.why,
+    }
+  }
+  const logged = { ...s, memory, receipts: { ...s.receipts, [r.key]: receipt } }
+  if (!step) return { ...logged, run: { ...r, answers, thought: "" } }
   const score = answers.reduce((v, pick, i) => v + Number(correctPick(exercise(r, i), pick)), 0)
   const date = dayCode(new Date(now)),
     prior = s.cards[r.lesson],
@@ -131,8 +256,15 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
         : now + [1, 3, 7, 14, 30][level - 1] * day
       : now + 600000
   return {
-    ...s,
-    run: { ...r, answers, end: "complete", ended: Math.max(now, r.began), earned: xp - prevXP },
+    ...logged,
+    run: {
+      ...r,
+      answers,
+      thought: "",
+      end: "complete",
+      ended: Math.max(now, r.began),
+      earned: xp - prevXP,
+    },
     cards: {
       ...s.cards,
       [r.lesson]: {
@@ -224,10 +356,89 @@ export function validMinutes(v: unknown): v is Minutes {
     )
   )
     return false
+  const text = (x: unknown, n: number) => typeof x === "string" && x.length <= n
+  const optionalVariant = (id: unknown) =>
+    id === undefined || (typeof id === "string" && !!variantById(id))
+  const assisted = (a: unknown) =>
+    a === undefined || (Array.isArray(a) && a.length <= 2 && a.every((h) => typeof h === "boolean"))
+  if (
+    v.exposures !== undefined &&
+    (!obj(v.exposures) ||
+      !Object.entries(v.exposures).every(
+        ([id, x]) => !!variantById(id) && obj(x) && nat(x.at) && text(x.key, 80)
+      ))
+  )
+    return false
+  if (v.goalAt !== undefined && !nat(v.goalAt)) return false
+  if (v.forgotten !== undefined && !nat(v.forgotten)) return false
+  if (
+    v.memory !== undefined &&
+    (!obj(v.memory) ||
+      !Object.entries(v.memory).every(
+        ([a, m]) =>
+          biteById.has(a) &&
+          obj(m) &&
+          nat(m.at) &&
+          typeof m.lesson === "string" &&
+          !!variantById(m.lesson) &&
+          (m.step === 0 || m.step === 1) &&
+          (m.asked === undefined || text(m.asked, 1500)) &&
+          [m.question, m.choice, m.why, m.thought].every((x) => text(x, 1600))
+      ))
+  )
+    return false
+  if (
+    v.receipts !== undefined &&
+    (!obj(v.receipts) ||
+      !Object.entries(v.receipts).every(([k, x]) => {
+        if (
+          !obj(x) ||
+          x.key !== k ||
+          !text(k, 80) ||
+          typeof x.lesson !== "string" ||
+          !biteById.has(x.lesson) ||
+          !optionalVariant(x.variant) ||
+          !nat(x.seed) ||
+          !nat(x.at) ||
+          !nat(x.began) ||
+          typeof x.alternative !== "boolean" ||
+          typeof x.fresh !== "boolean" ||
+          !Array.isArray(x.helped) ||
+          !assisted(x.helped) ||
+          !Array.isArray(x.answers) ||
+          x.answers.length < 1 ||
+          x.answers.length > 2
+        )
+          return false
+        const receipt = x as Receipt
+        return receipt.answers.every((a, i) => validPick(exercise(receipt, i), a))
+      }))
+  )
+    return false
   if (v.run === undefined) return true
   const r = v.run as Run
   if (
     !obj(r) ||
+    (r.modified !== undefined && !nat(r.modified)) ||
+    !optionalVariant(r.variant) ||
+    !assisted(r.helped) ||
+    (r.fresh !== undefined && typeof r.fresh !== "boolean") ||
+    (r.thought !== undefined && !text(r.thought, 600)) ||
+    (r.forecast !== undefined &&
+      (!obj(r.forecast) ||
+        ![0, 1].includes(r.forecast.choice) ||
+        ![0, 1].includes(r.forecast.guess))) ||
+    (r.lines !== undefined &&
+      (!Array.isArray(r.lines) ||
+        r.lines.length > 16 ||
+        !r.lines.every(
+          (l) =>
+            obj(l) &&
+            text(l.id, 90) &&
+            (l.at === undefined || nat(l.at)) &&
+            ["user", "assistant"].includes(l.role) &&
+            text(l.content, 3000)
+        ))) ||
     typeof r.key !== "string" ||
     !r.key.length ||
     r.key.length > 80 ||

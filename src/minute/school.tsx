@@ -19,16 +19,20 @@ import planeArt from "@/flight-deck.webp"
 import { dayCode } from "@/tower/dates"
 import { chapterOf, chapters, course, flightIndex } from "../course/catalog"
 import { Instrument, Radio, Readout } from "../course/instruments"
+import { campaignById } from "../journey/campaign"
+import { ExperimentTrace, MemoryPanel, Readiness, SequenceLabel, StoryMap } from "../journey/panels"
 import {
   advance,
   biteById,
   correctPick,
   exercise,
+  flightFor,
   frontier,
   isUnlocked,
   launchFlight,
   type Minutes,
   nextBite,
+  type RadioLine,
   type Run,
   respond,
   streak,
@@ -226,7 +230,89 @@ export function MinutePath({ s, update }: Props) {
           )}
         </aside>
       </div>
+      <Readiness s={s} />
+      <MemoryPanel s={s} update={update} />
+      <StoryMap s={s} />
     </>
+  )
+}
+function tutorProps(s: Minutes, r: Run, update: Props["update"]) {
+  const f = flightFor(r),
+    all = Object.entries(s.memory ?? {}).filter(([, m]) => m.at > (s.forgotten ?? 0))
+  const relevant = all
+    .sort((a, b) => Number(b[0] === f.anchor) - Number(a[0] === f.anchor) || b[1].at - a[1].at)
+    .slice(0, 2)
+  const memory = relevant.length
+    ? "Earlier learning observations. Distinguish the learner’s stated reasoning from their selected answer. Ask a specific follow-up about a relevant failure boundary or tradeoff. " +
+      relevant
+        .map(([, m]) =>
+          [
+            m.question,
+            "Selected " + m.choice,
+            m.thought ? "Learner explained: " + m.thought : "",
+            m.asked ? "Learner asked: " + m.asked : "",
+            m.why,
+          ]
+            .filter(Boolean)
+            .join(" ")
+        )
+        .join("\n")
+    : ""
+  return {
+    lines: r.lines,
+    memory,
+    remember: (lines: RadioLine[]) =>
+      update((v) => {
+        if (v.run?.key !== r.key) return v
+        const asked = lines.filter((l) => l.role === "user").at(-1)?.content
+        if (!asked || (v.forgotten ?? 0) > (s.forgotten ?? 0))
+          return { ...v, run: { ...v.run, lines } }
+        const step = Number(r.second),
+          e = exercise(r, step),
+          existing = v.memory?.[f.anchor]
+        const note = existing ?? {
+          lesson: f.id,
+          step,
+          question: e.prompt,
+          choice: r.answers[step]?.map((i) => e.tiles[i]).join(" → ") ?? "Pending",
+          thought: r.thought ?? "",
+          why: e.why,
+        }
+        return {
+          ...v,
+          run: { ...v.run, lines },
+          memory: { ...v.memory, [f.anchor]: { ...note, at: Date.now(), asked } },
+        }
+      }),
+    markHelp: () =>
+      update((v) => {
+        const run = v.run
+        if (!run || run.key !== r.key || run.end || run.answers.length >= 2) return v
+        const helped = [...(run.helped ?? [false, false])]
+        if (helped[run.answers.length]) return v
+        helped[run.answers.length] = true
+        return { ...v, run: { ...run, helped } }
+      }),
+  }
+}
+function Prediction({ r }: { r: Run }) {
+  const f = flightFor(r),
+    p = r.forecast
+  if (!p || !f.lab) return null
+  const expected = f.lab.observe(p.guess),
+    actual = f.lab.observe(p.choice)
+  const divergence = actual.trace?.findIndex((v, i) => v !== expected.trace?.[i]) ?? -1
+  return (
+    <div className="journey-strip">
+      <strong>{p.guess === p.choice ? "Prediction matched" : "Prediction differed"}</strong>
+      <span>You predicted · {expected.reading}</span>
+      {p.guess !== p.choice && (
+        <small>
+          {divergence >= 0 ? "First different sample: " + (divergence + 1) + ". " : ""}
+          {actual.why}
+        </small>
+      )}
+    </div>
   )
 }
 function Answers({ r, step, submit }: { r: Run; step: number; submit: (a: number[]) => void }) {
@@ -337,7 +423,7 @@ const solution = (r: Run, i: number) => {
       : e.clues.map((c, j) => c + " → " + e.tiles[j]).join(" · ")
 }
 function Landing({ r, s, update }: { r: Run } & Props) {
-  const b = biteById.get(r.lesson)!,
+  const b = flightFor(r),
     score = r.answers.filter((a, i) => correctPick(exercise(r, i), a)).length,
     next = nextBite(s, Date.now()),
     today = Object.keys(s.days[dayCode(new Date())] ?? {}).length
@@ -371,6 +457,15 @@ function Landing({ r, s, update }: { r: Run } & Props) {
           : today + " of " + s.dailyGoal + " daily lessons complete."}{" "}
         {score === 2 ? "Both decisions mastered." : "Get both decisions right to advance."}
       </p>
+      <SequenceLabel r={r} s={s} />
+      <Prediction r={r} />
+      {campaignById.get(r.lesson)?.experiment && (
+        <ExperimentTrace
+          kind={campaignById.get(r.lesson)!.experiment!}
+          revised={r.answers[1]?.[0] === 0}
+          compare
+        />
+      )}
       <div className="recap">
         {b.checks.map((_, i) => {
           const a = r.answers[i],
@@ -405,14 +500,14 @@ function Landing({ r, s, update }: { r: Run } & Props) {
           className="primary"
           onClick={() => {
             if (score === 2 && frontier(s) === course.length) location.hash = "path"
-            else begin(s, update, score === 2 || !isUnlocked(s, b.id) ? next.id : b.id)
+            else begin(s, update, score === 2 || !isUnlocked(s, r.lesson) ? next.id : r.lesson)
           }}
         >
           {score === 2
             ? frontier(s) === course.length
               ? "View earned wings"
               : "Next minute lesson"
-            : isUnlocked(s, b.id)
+            : isUnlocked(s, r.lesson)
               ? "Retry this lesson"
               : "Continue on the path"}{" "}
           <ArrowRight size={16} />
@@ -422,6 +517,7 @@ function Landing({ r, s, update }: { r: Run } & Props) {
         </a>
       </div>
       <Radio
+        {...tutorProps(s, r, update)}
         session={r.key}
         flight={b}
         reading={b.lab && r.answers[0] ? b.lab.observe(r.answers[0][0]).reading : ""}
@@ -458,7 +554,7 @@ export function MinutePlayer({ s, update }: Props) {
   }, [phase])
   if (!r) return <MinutePath s={s} update={update} />
   if (r.end) return <Landing key={r.key} r={r} s={s} update={update} />
-  const b = biteById.get(r.lesson)!,
+  const b = flightFor(r),
     step = Number(r.second),
     e = exercise(r, step),
     feedback = r.answers.length > step
@@ -473,12 +569,24 @@ export function MinutePlayer({ s, update }: Props) {
       <p className="kicker">
         <Plane size={15} /> {b.title} · {step + 1} of 2
       </p>
+      <SequenceLabel r={r} s={s} />
       {!step && (
         <div className="bite-rule">
           <Layers3 size={20} />
           <p>{b.rule}</p>
         </div>
       )}
+      {r.answers[0] && campaignById.get(r.lesson)?.experiment && (
+        <div className="journey-strip">
+          <strong>{r.answers[0][0] === 0 ? "Prediction matched" : "Prediction differed"}</strong>
+          <span>You predicted · {exercise(r, 0).tiles[r.answers[0][0]]}</span>
+          <small>{b.checks[0].why}</small>
+        </div>
+      )}
+      {r.answers[0] && campaignById.get(r.lesson)?.experiment && (
+        <ExperimentTrace kind={campaignById.get(r.lesson)!.experiment!} revised={false} />
+      )}
+      {r.answers[0] && <Prediction r={r} />}
       {b.lab && r.answers[0] && <Readout result={b.lab.observe(r.answers[0][0])} />}
       <small className="exercise-label">
         {b.lab && !step
@@ -492,6 +600,22 @@ export function MinutePlayer({ s, update }: Props) {
       <h1 tabIndex={-1} ref={heading}>
         {e.prompt}
       </h1>
+      {!feedback && (
+        <details className="journey-fold">
+          <summary>Explain your reasoning</summary>
+          <label>
+            Which constraint decided it?
+            <textarea
+              value={r.thought ?? ""}
+              maxLength={600}
+              onChange={(ev) => {
+                const thought = ev.target.value
+                update((v) => (v.run?.key === r.key ? { ...v, run: { ...v.run, thought } } : v))
+              }}
+            />
+          </label>
+        </details>
+      )}
       {feedback ? (
         <div className="bite-feedback" role="status">
           <div>
@@ -512,7 +636,19 @@ export function MinutePlayer({ s, update }: Props) {
         <Instrument
           lab={b.lab}
           order={tileOrder(r, 0)}
-          submit={(i) => update((v) => respond(v, r.key, 0, [i], Date.now()))}
+          submit={(i, guess) =>
+            update((v) =>
+              v.run?.key === r.key
+                ? respond(
+                    { ...v, run: { ...v.run, forecast: { choice: i, guess } } },
+                    r.key,
+                    0,
+                    [i],
+                    Date.now()
+                  )
+                : v
+            )
+          }
         />
       ) : (
         <Answers
@@ -523,6 +659,7 @@ export function MinutePlayer({ s, update }: Props) {
         />
       )}
       <Radio
+        {...tutorProps(s, r, update)}
         key={r.key}
         session={r.key}
         flight={b}

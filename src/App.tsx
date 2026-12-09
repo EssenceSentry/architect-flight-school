@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AppIcon } from "./app-icon"
 import { Installation } from "./course/installation"
+import { previousLines } from "./course/instruments"
+import { useHandoff } from "./journey/use-handoff"
 import { empty, type Profile, storeKey, validProfile } from "./lib/school"
 import { blankMinutes, type Minutes, resumeLegacy } from "./minute/model"
 import { MinutePath, MinutePlayer } from "./minute/school"
@@ -15,7 +17,14 @@ function loadProfile() {
     const raw = localStorage.getItem(storeKey)
     if (raw) {
       const v = JSON.parse(raw)
-      if (validProfile(v)) return { p: resumeProfile(v), error: "" }
+      if (validProfile(v)) {
+        const r = v.minutes?.run
+        if (r && !r.lines) {
+          const old = previousLines(r.key)
+          if (old.length) r.lines = old.map((l, i) => ({ ...l, at: r.began + i }))
+        }
+        return { p: resumeProfile(v), error: "" }
+      }
       return {
         p: empty(),
         error:
@@ -36,6 +45,7 @@ export default function App() {
     [warning, setWarning] = useState(saved.error),
     [hash, setHash] = useState(location.hash),
     [note, setNote] = useState("")
+  const handoff = useHandoff(p, writeProfile)
   const file = useRef<HTMLInputElement>(null)
   const setP = useCallback((change: (p: Profile) => Profile) => {
     const date = dayCode(new Date())
@@ -95,7 +105,19 @@ export default function App() {
       setP((prev) => {
         const prior = prev.minutes ?? blankMinutes(),
           after = fn(prior)
-        return after === prior ? prev : { ...prev, minutes: after }
+        if (after === prior) return prev
+        const now = Date.now()
+        return {
+          ...prev,
+          minutes: {
+            ...after,
+            goalAt: after.dailyGoal !== prior.dailyGoal ? now : after.goalAt,
+            run:
+              after.run && after.run !== prior.run
+                ? { ...after.run, modified: Math.max(now, (prior.run?.modified ?? 0) + 1) }
+                : after.run,
+          },
+        }
       }),
     [setP]
   )
@@ -150,6 +172,9 @@ export default function App() {
           <>
             <MinutePath s={s} update={update} />
             <Installation />
+            <p className="handoff-status" role="status">
+              {handoff}
+            </p>
             <details className="paper course-backup">
               <summary>Back up or restore progress</summary>
               <p>Move your flight log between browsers or the offline edition.</p>

@@ -4,6 +4,7 @@ import { once } from "node:events"
 import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { DatabaseSync } from "node:sqlite"
 import { chromium, devices, webkit } from "playwright"
 
 const temp = await mkdtemp(join(tmpdir(), "flight-pwa-"))
@@ -96,6 +97,10 @@ try {
     await page.locator(".flight-radio summary").click()
     await page.getByText("Ask the OpenAI instructor", { exact: true }).waitFor()
     await context.close()
+    // Each device starts the offline-install exercise as a different first-time learner.
+    const fixtureDb = new DatabaseSync(join(temp, "classroom.sqlite"))
+    fixtureDb.exec("DELETE FROM handoff")
+    fixtureDb.close()
     console.log(device + " offline relaunch, lesson completion and online tutor recovery passed.")
   }
   await start("server/mobile.mjs")

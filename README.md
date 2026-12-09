@@ -1,10 +1,10 @@
 # Architect Flight School
 
-Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **627 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Two correct decisions unlock the next lesson.
+Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **671 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Two correct decisions unlock the next lesson.
 
 ## Open the classroom
 
-On the configured Mac, open [Architect Flight School](http://127.0.0.1:8743/#path). To restart it, double-click **Start Flight School.command** in this repository or in the extracted classroom bundle. The Mac launcher needs Node.js 24 or newer. Keep the classroom process running while using the OpenAI tutor. Get both editions from the [private release](https://github.com/EssenceSentry/architect-flight-school/releases/latest).
+On the configured Mac, open [Architect Flight School](http://127.0.0.1:8743/#path). To restart it, double-click **Start Flight School.command** in this repository or in the extracted classroom bundle. The Mac launcher needs Node.js 24 or newer. Keep the classroom process running while using the OpenAI tutor. Get the editions from the [private release](https://github.com/EssenceSentry/architect-flight-school/releases/latest).
 
 For offline study, open **architect-flight-school.html** directly. All lessons, diagrams, scoring and simulations are embedded. The offline hint works without a connection. Open **Back up or restore progress** to move your log between the offline file, classroom or browsers. Earlier Flight School log exports also import.
 
@@ -14,7 +14,7 @@ On your Mac, double-click **Start Mobile Classroom.command** in the classroom bu
 
 Once paired, use **Share → Add to Home Screen** in iPhone Safari or **Install app** in the Android Chrome menu. Wait for the offline-ready message under **Install on a phone or computer**. After installation, lessons, scoring and simulators work disconnected. The live tutor requires a connection to the Mac. Mobile OS certificate setup differs by device. [Apple certificate trust](https://support.apple.com/en-us/102390) · [Android certificate settings](https://support.google.com/pixelphone/answer/2844832)
 
-For a web host with existing HTTPS, extract the static PWA ZIP into one directory and serve its index. It installs under the same path and works offline. The desktop standalone HTML opens directly from disk. Progress is stored per browser and origin. Use the built-in log export/import to move it between devices.
+For a web host with existing HTTPS, extract the static PWA ZIP into one directory and serve its index. It installs under the same path and works offline. The desktop standalone HTML opens directly from disk. The connected Mac classroom and its paired devices share lesson progress, instructor memory, receipts and the current conversation. Offline edits reconcile on reconnect. Static and single-file editions keep a browser-local log and support manual export/import.
 
 ## The path
 
@@ -22,6 +22,9 @@ The first lesson distinguishes a shared work queue from publish/subscribe fanout
 
 | Lessons | Activity |
 | ---: | --- |
+| 8 | Build Marquee Tickets through launch, sellout, acquisition and regional recovery. Compare both designs in three animated drills. |
+| 15 | Work five exam dossiers across the path in three encounters each: identify a constraint, reject a plausible distractor and solve a fresh case. |
+| 21 | Revisit a past decision in an adaptive review slot. Instructor memory selects the example inside the fixed path. |
 | 174 | Study every technical briefing in short field lessons, followed by application questions. |
 | 53 | Compare service choices across all 105 entries on AWS’s published in-scope list. |
 | 123 | Learn concepts mapped to all 115 numbered exam skills. |
@@ -37,6 +40,12 @@ The first lesson distinguishes a shared work queue from publish/subscribe fanout
 The path covers 21 exam tasks across five domains. The source briefing for each concept maps to numbered skills and AWS documentation. Every landing links to an AWS reference. The case cards were drafted from the original keyed scenarios with OpenAI model `gpt-5.4-mini-2026-03-17` and edited for the shorter format. The certification guide defines the scope. Flight School mastery and XP are practice measures. [AWS SAP-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03.html)
 
 The [exam coverage map](docs/exam-coverage.md) links all 115 numbered skills to required lessons and all 105 named services or features to assessed decisions. The build checks the teaching text against the source briefings. The field-lesson questions were drafted with the same OpenAI model and edited. Use lesson time as a study estimate. XP, progression and daily goals depend on your answers, and older timed-out attempts can resume with their answers intact.
+
+## Readiness, memory and handoff
+
+Open **Readiness and answer history** on the path to inspect dated decisions, selected answers, explanations and sources. Fresh independent cases are the first completed attempts on new transfer scenarios or original adaptive examples without help requested. Retries and helped attempts are kept separately. Imported older mastery has no retrospective receipts.
+
+Use **Explain your reasoning** before submitting a decision. The instructor remembers the latest missed answer or explanation per topic and uses it when relevant. **Instructor memory** shows exactly what is saved and offers a clear control. Historical answers remain available for the readiness report. The connected classroom stores handoff data privately on the Mac in its classroom SQLite database. The same one-use phone pairing controls access. Send a radio question to share the applicable learning context with OpenAI.
 
 ## What the simulators do
 

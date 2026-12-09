@@ -1,7 +1,7 @@
 {
   "name": "architect-flight-school",
   "private": true,
-  "version": "5.0.0",
+  "version": "6.0.0",
   "description": "A personal flight school for AWS professional architecture decisions.",
   "type": "module",
   "workspaces": [
@@ -17,7 +17,7 @@
     "check": "node scripts/check.mjs",
     "prepare": "lefthook install",
     "portable": "npm run build",
-    "test": "npm run portable && node scripts/test-engines.mjs && node scripts/test-school.mjs && node scripts/test-studio.mjs && node scripts/test-tower.mjs && node scripts/test-minutes.mjs && node scripts/test-pwa.mjs && node scripts/audit-curriculum.mjs",
+    "test": "npm run portable && node scripts/test-engines.mjs && node scripts/test-school.mjs && node scripts/test-studio.mjs && node scripts/test-tower.mjs && node scripts/test-minutes.mjs && node scripts/test-pwa.mjs && node scripts/test-journey.mjs && node scripts/audit-curriculum.mjs",
     "classroom": "node server/classroom.mjs"
   },
   "dependencies": {

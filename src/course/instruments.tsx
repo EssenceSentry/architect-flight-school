@@ -1,5 +1,6 @@
 import { Activity, Headphones, Play } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import type { RadioLine } from "../minute/model"
 import { units } from "./catalog"
 import type { Circuit, Flight, Lab, Observation } from "./types"
 
@@ -79,15 +80,16 @@ export function Instrument({
 }: {
   lab: Lab
   order: number[]
-  submit: (choice: number) => void
+  submit: (choice: number, guess: number) => void
 }) {
-  const [choice, setChoice] = useState("")
+  const [choice, setChoice] = useState(""),
+    [guess, setGuess] = useState("")
   return (
     <form
       className="flight-controls"
       onSubmit={(e) => {
         e.preventDefault()
-        if (choice !== "") submit(Number(choice))
+        if (choice !== "" && guess !== "") submit(Number(choice), Number(guess))
       }}
     >
       {lab.circuit && <WiringDiagram circuit={lab.circuit} choice={choice} />}
@@ -96,7 +98,10 @@ export function Instrument({
         id="experiment-setting"
         required
         value={choice}
-        onChange={(e) => setChoice(e.target.value)}
+        onChange={(e) => {
+          setChoice(e.target.value)
+          setGuess("")
+        }}
       >
         <option value="" disabled>
           Choose a setting
@@ -107,7 +112,22 @@ export function Instrument({
           </option>
         ))}
       </select>
-      <button type="submit" className="primary" disabled={choice === ""}>
+      {choice !== "" && (
+        <label>
+          Predict the observation
+          <select required value={guess} onChange={(e) => setGuess(e.target.value)}>
+            <option disabled value="">
+              Choose the expected result
+            </option>
+            {order.map((i) => (
+              <option key={i} value={i}>
+                {lab.observe(i).reading}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button type="submit" className="primary" disabled={choice === "" || guess === ""}>
         <Play size={16} />
         {lab.verb}
       </button>
@@ -160,8 +180,8 @@ export function Readout({ result }: { result: Observation }) {
     </figure>
   )
 }
-type Line = { id: string; role: "assistant" | "user"; content: string }
-function previousLines(session: string): Line[] {
+type Line = RadioLine
+export function previousLines(session: string): Line[] {
   try {
     const log = JSON.parse(localStorage.getItem("flight-radio") ?? "null")
     return log?.session === session && Array.isArray(log.lines)
@@ -181,11 +201,19 @@ export function Radio({
   flight,
   reading,
   decision,
+  lines,
+  remember,
+  markHelp,
+  memory,
 }: {
   session: string
   flight: Flight
   reading: string
   decision: string
+  lines?: Line[]
+  remember: (lines: Line[]) => void
+  markHelp: () => void
+  memory: string
 }) {
   const [token, setToken] = useState(() =>
     navigator.onLine
@@ -226,7 +254,7 @@ export function Radio({
   const [ask, setAsk] = useState(""),
     [reply, setReply] = useState(""),
     [busy, setBusy] = useState(false)
-  const [conversation, writeLines] = useState<Line[]>(() => previousLines(session))
+  const conversation = lines ?? previousLines(session)
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const role = flight.role ?? "instructor"
@@ -234,6 +262,7 @@ export function Radio({
     if (busy || !token) return
     const ctrl = new AbortController()
     controller.current = ctrl
+    markHelp()
     setBusy(true)
     setReply("")
     const question = ask.trim() || "Give me a short hint about the deciding constraint."
@@ -255,6 +284,7 @@ export function Radio({
                   Number(flight.anchor.split("/")[1])
                 ]?.body,
             flight.source,
+            memory,
             "The learner has unlimited time. For a hint, be concise and preserve the decision. Explain in depth and work through examples when asked.",
           ]
             .filter(Boolean)
@@ -269,15 +299,15 @@ export function Radio({
       if (!r.ok) throw Error(data.error || "Radio is unavailable.")
       const lines: Line[] = [
         ...conversation.slice(-14),
-        { id: crypto.randomUUID(), role: "user", content: question },
-        { id: crypto.randomUUID(), role: "assistant", content: data.message.slice(0, 3000) },
+        { id: crypto.randomUUID(), at: Date.now(), role: "user", content: question },
+        {
+          id: crypto.randomUUID(),
+          at: Date.now() + 1,
+          role: "assistant",
+          content: data.message.slice(0, 3000),
+        },
       ]
-      writeLines(lines)
-      try {
-        localStorage.setItem("flight-radio", JSON.stringify({ session, lines }))
-      } catch {
-        /* This tab still retains the conversation. */
-      }
+      remember(lines)
       setAsk("")
     } catch (e) {
       if (!ctrl.signal.aborted) setReply(e instanceof Error ? e.message : "Radio is unavailable.")
@@ -289,8 +319,10 @@ export function Radio({
     <details
       className="flight-radio"
       onToggle={(e) => {
-        if (e.currentTarget.open && !token)
+        if (e.currentTarget.open && !token) {
+          markHelp()
           window.dispatchEvent(new Event("flight-tutor-reconnect"))
+        }
       }}
     >
       <summary>

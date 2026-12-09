@@ -790,6 +790,10 @@ legend,
   background: var(--card);
   padding: 12px;
 }
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 .skip:focus {
   transform: none;
 }

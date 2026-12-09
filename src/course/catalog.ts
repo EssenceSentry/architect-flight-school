@@ -3,6 +3,9 @@ import d2 from "../content/domain2.json" with { type: "json" }
 import d3 from "../content/domain3.json" with { type: "json" }
 import d4 from "../content/domain4.json" with { type: "json" }
 import d5 from "../content/domain5.json" with { type: "json" }
+import { storyFlights } from "../journey/campaign"
+import { examFlights } from "../journey/exam"
+import { reviewExamples } from "../journey/reviews"
 import b1 from "../minute/content/domain1.json" with { type: "json" }
 import b2 from "../minute/content/domain2.json" with { type: "json" }
 import b3 from "../minute/content/domain3.json" with { type: "json" }
@@ -26,7 +29,7 @@ const practiced = new Set<string>()
 const orientation: Record<Lab["kind"], [string, string, string, string, string, string, string]> = {
   wiring: [
     "Read a wiring panel",
-    "A link carries traffic from its first node to its second. Change the named link, then select Test route.",
+    "A link carries traffic from its first node to its second. Set the link, predict the observation, then test the route.",
     "Which control changes the route?",
     "The named link",
     "The result label",
@@ -35,7 +38,7 @@ const orientation: Record<Lab["kind"], [string, string, string, string, string, 
   ],
   simulation: [
     "Run a controlled experiment",
-    "You get a baseline, a target and one adjustable setting. Pick a value and run the same workload.",
+    "You get a baseline, a target and one adjustable setting. Pick a value, predict the result, then run the workload.",
     "What changes between runs?",
     "One design setting",
     "Every input at once",
@@ -44,7 +47,7 @@ const orientation: Record<Lab["kind"], [string, string, string, string, string, 
   ],
   incident: [
     "Read the incident instruments",
-    "A symptom can have several causes. Choose a targeted probe and open its observation before diagnosing.",
+    "A symptom can have several causes. Choose a probe, predict its observation, then run it before diagnosing.",
     "What should a probe distinguish?",
     "Competing causes",
     "Service names alone",
@@ -53,7 +56,7 @@ const orientation: Record<Lab["kind"], [string, string, string, string, string, 
   ],
   calculator: [
     "Use the rehearsal calculator",
-    "The panel fixes the workload and prices. Choose the setting and run the calculation before judging the target.",
+    "The panel fixes the workload and prices. Choose the setting, predict the output and run the calculation.",
     "Which input should you change?",
     "The named setting",
     "The supplied workload",
@@ -77,6 +80,9 @@ function tutorial(f: Flight): Flight {
     ],
   }
 }
+const sourceAt = (anchor: string) =>
+  units.find((u) => u.id === anchor.split("/")[0])!.lessons[Number(anchor.split("/")[1])].source
+const additions = [...storyFlights(sourceAt), ...examFlights(sourceAt)]
 export const course: Flight[] = []
 function add(f: Flight) {
   if (f.lab && !practiced.has(f.lab.kind)) {
@@ -114,6 +120,17 @@ for (const [unitIndex, t] of units.entries()) {
     for (const f of [...net, ...math, ...desks].filter((l) => l.anchor === anchor)) add(f)
     for (const f of technicalFlights(anchor, t.lessons[i].body, source)) add(f)
     for (const f of serviceFlights.filter((f) => f.anchor === anchor)) add(f)
+    for (const f of additions.filter((f) => (f.position ?? f.anchor) === anchor)) add(f)
+    if (i === 2)
+      add({
+        id: "review/" + t.id,
+        anchor,
+        title: "Apply an earlier decision",
+        category: "Adaptive review",
+        source,
+        rule: "Use the evidence in a different application.",
+        checks: base.checks,
+      })
   }
   const earlier = units[Math.max(0, unitIndex - 2)]
   const prior = originals.find((l) => l.id === earlier.id + "/0")!
@@ -146,8 +163,16 @@ for (const [i, row] of capstoneRows.entries()) {
 export const flightById = new Map(course.map((f) => [f.id, f]))
 export const flightIndex = new Map(course.map((f, i) => [f.id, i]))
 export const chapterOf = (f: Flight) =>
-  f.category === "Rehearsal" ? "Final approach" : f.anchor.split("/")[0]
+  f.category === "Rehearsal" ? "Final approach" : (f.position ?? f.anchor).split("/")[0]
 export const chapters = [
   ...units.map((t) => ({ id: t.id, title: t.title })),
   { id: "Final approach", title: "Final approach · Restore airport operations" },
 ].map((t) => ({ ...t, flights: course.filter((f) => chapterOf(f) === t.id) }))
+
+export const examples = new Map(
+  reviewExamples.map((f) => [f.id, { ...f, source: sourceAt(f.anchor) }])
+)
+export const variantById = (id: string) => examples.get(id) ?? flightById.get(id)
+export const anchorTitle = (anchor: string) =>
+  units.find((t) => t.id === anchor.split("/")[0])?.lessons[Number(anchor.split("/")[1])]?.title ??
+  anchor

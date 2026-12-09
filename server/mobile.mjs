@@ -180,6 +180,7 @@ const allowed = new Set([
   "/api/session",
   "/api/status",
   "/api/tutor",
+  "/api/handoff",
   "/app.webmanifest",
   "/sw.js",
   "/architect-flight-school.html",
@@ -237,7 +238,7 @@ const server = createServer(
         return req.method === "GET" && req.url === "/"
           ? send(200, form, "text/html; charset=utf-8")
           : send(401, "Pair this device first.")
-      if (req.method !== (req.url === "/api/tutor" ? "POST" : "GET"))
+      if (req.method !== (["/api/tutor", "/api/handoff"].includes(req.url) ? "POST" : "GET"))
         return send(405, "Method not allowed.")
       const headers = {},
         options = {
@@ -253,7 +254,8 @@ const server = createServer(
         const body = []
         for await (const part of req) {
           size += part.length
-          if (size > 36000) return send(413, "Question too long.")
+          if (size > (req.url === "/api/handoff" ? 12 * 1024 * 1024 : 36000))
+            return send(413, "Question too long.")
           body.push(part)
         }
         Object.assign(headers, {

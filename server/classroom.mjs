@@ -5,9 +5,12 @@ import { createServer } from "node:http"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const { validMinutes } = await import(
+  pathToFileURL(join(root, "dist", "server", "study-schema.mjs")).href
+)
 const port = Number(process.env.FLIGHT_PORT || 8743)
 const origin = `http://127.0.0.1:${port}`
 const service = "Architect Flight School OpenAI"
@@ -19,6 +22,49 @@ const ledger = new DatabaseSync(join(data, "classroom.sqlite"))
 ledger.exec(
   "CREATE TABLE IF NOT EXISTS usage (id TEXT PRIMARY KEY, month TEXT NOT NULL, micros INTEGER NOT NULL)"
 )
+ledger.exec(
+  "CREATE TABLE IF NOT EXISTS handoff (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, minutes TEXT NOT NULL)"
+)
+async function handoff(req, res) {
+  const v = JSON.parse(await body(req, 12 * 1024 * 1024))
+  const read = () => ledger.prepare("SELECT revision, minutes FROM handoff WHERE id=1").get()
+  const snapshot = (row) => ({
+    revision: row?.revision ?? 0,
+    minutes: row ? JSON.parse(row.minutes) : null,
+  })
+  if (Number.isSafeInteger(v.since)) {
+    const row = read(),
+      revision = row?.revision ?? 0
+    return reply(
+      res,
+      200,
+      v.since === revision ? { revision, minutes: null, unchanged: true } : snapshot(row)
+    )
+  }
+  const m = v.minutes
+  if (!Number.isSafeInteger(v.revision) || v.revision < 0 || !validMinutes(m))
+    return reply(res, 400, { error: "Invalid study log." })
+  const stored = JSON.stringify(m)
+  ledger.exec("BEGIN IMMEDIATE")
+  try {
+    const previous = read(),
+      rev = previous?.revision ?? 0
+    if (v.revision !== rev) {
+      ledger.exec("ROLLBACK")
+      return reply(res, 409, snapshot(previous))
+    }
+    ledger
+      .prepare(
+        "INSERT INTO handoff VALUES (1,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,minutes=excluded.minutes"
+      )
+      .run(rev + 1, stored)
+    ledger.exec("COMMIT")
+    return reply(res, 200, { revision: rev + 1, minutes: m })
+  } catch (err) {
+    if (ledger.isTransaction) ledger.exec("ROLLBACK")
+    throw err
+  }
+}
 const allowance = 90_000_000,
   model = "gpt-5.4-mini",
   outputLimit = 1050
@@ -230,6 +276,12 @@ const server = createServer(async (req, res) => {
           "text/html; charset=utf-8"
         )
       }
+      if (
+        req.url === "/api/handoff" &&
+        req.headers["x-flight-session"] === nonce &&
+        req.headers["content-type"]?.startsWith("application/json")
+      )
+        return await handoff(req, res)
       if (
         req.url === "/api/tutor" &&
         req.headers["x-flight-session"] === nonce &&

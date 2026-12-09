@@ -1,4 +1,10 @@
-export type MicroCheck = { prompt: string; answer: string; foil: string; why: string }
+export type MicroCheck = {
+  prompt: string
+  answer: string
+  foil: string
+  other?: string
+  why: string
+}
 export type MicroContent = { id: string; title: string; rule: string; checks: MicroCheck[] }
 export type Observation = {
   reading: string
@@ -26,8 +32,12 @@ export type Lab = {
   observe: (choice: number) => Observation
 }
 export type Flight = MicroContent & {
+  position?: string
   anchor: string
   category:
+    | "Campaign"
+    | "Exam case"
+    | "Adaptive review"
     | "Field lesson"
     | "Service decision"
     | "Concept"
@@ -39,6 +49,7 @@ export type Flight = MicroContent & {
     | "Checkpoint"
     | "Rehearsal"
     | "Walkthrough"
+  dossier?: { id: string; title: string; stage: number }
   source: string
   secondSource?: string
   lab?: Lab

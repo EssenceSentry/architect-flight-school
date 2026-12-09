@@ -22,6 +22,7 @@ for edition in ("pwa", "classroom"):
         if edition == "pwa":
             archive.write(built / shell, "index.html")
         else:
+            archive.write(built / "server/study-schema.mjs", prefix + "dist/server/study-schema.mjs")
             for name in ("README.md", "docs/exam-coverage.md", "Start Flight School.command",
                          "Start Mobile Classroom.command", "server/classroom.mjs", "server/mobile.mjs"):
                 archive.write(root / name, prefix + name)

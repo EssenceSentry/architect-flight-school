@@ -238,6 +238,7 @@ try {
       e = exercise(r, i)
     if (i === 0 && f.lab) {
       await page.getByLabel(f.lab.control, { exact: true }).selectOption(String(wrong ? 1 : 0))
+      await page.getByLabel("Predict the observation").selectOption(String(wrong ? 1 : 0))
       await btn(f.lab.verb).click()
       await page
         .getByText(f.lab.observe(wrong ? 1 : 0).reading, { exact: true })

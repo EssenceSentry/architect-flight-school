@@ -13,11 +13,10 @@ const {
   startMinute,
   advance,
   respond,
-  expire,
+  resumeLegacy,
   exercise,
   correctPick,
   tileOrder,
-  limit,
   nextBite,
   frontier,
   isUnlocked,
@@ -83,11 +82,7 @@ for (const b of bites) {
     const first = respond(r, "a", 0, [0], start + 20)
     assert.equal(respond(first, "a", 0, [0], start + 30), first)
     const last = advance(first, "a", start + 40)
-    assert.equal(
-      respond(last, "a", 1, solution(exercise(last.run, 1)), start + limit).run.end,
-      "elapsed"
-    )
-    const ok = respond(last, "a", 1, solution(exercise(last.run, 1)), start + limit - 1)
+    const ok = respond(last, "a", 1, solution(exercise(last.run, 1)), start + 2 * day)
     assert.equal(ok.run.end, "complete")
     assert(validMinutes(ok))
     s = complete(s, b.id, start)
@@ -119,16 +114,19 @@ assert.equal(
   2
 )
 assert.equal(streak({ ...s, days: { "2026-12-01": { x: 2 } } }, "2026-12-03"), 0)
-assert(!validMinutes({ ...s, run: { ...s.run, ended: s.run.began + limit + 1 } }))
+assert(!validMinutes({ ...s, run: { ...s.run, ended: s.run.began - 1 } }))
 assert(!validMinutes({ ...s, days: { "2026-02-30": {} } }))
-const expired = expire(startMinute(blankMinutes(), keys[0], boot, "a", 0), boot + 100000)
-assert.equal(expired.run.ended, boot + limit)
-assert.deepEqual(expired.cards, {})
-assert(validMinutes(expired))
+const legacy = startMinute(blankMinutes(), keys[0], boot, "legacy", 0)
+legacy.run.end = "elapsed"
+legacy.run.ended = boot + 60000
+legacy.run.answers = [[0]]
+assert(validMinutes(legacy))
+assert.deepEqual(resumeLegacy(legacy).run.answers, [[0]])
+assert.equal(resumeLegacy(legacy).run.end, null)
 const { course, chapters, units, flightById } = await import("../src/course/catalog.ts")
 assert.equal(course.length, flightById.size)
 assert.equal(chapters.length, 22)
-assert.equal(course.length, 400)
+assert(course.length >= 400)
 assert.equal(course.filter((f) => f.category === "Tradeoff").length, 21)
 const cases = units.flatMap((t) => t.questions.map((q) => "case/" + q.id))
 assert.equal(cases.length, 126)
@@ -178,7 +176,10 @@ for (const [i, f] of course.entries()) {
       .filter(Boolean)
       .join(" ")
       .split(/\s+/).length
-    assert(words <= 80, f.id + " has " + words + " timed words")
+    assert(
+      words <= (f.category === "Field lesson" ? 145 : 90),
+      f.id + " has " + words + " lesson words"
+    )
     maxWords = Math.max(words, maxWords)
     trial = respond(trial, trial.run.key, 1, solution(e), time + 8000)
     assert(validMinutes(trial), f.id)
@@ -194,7 +195,7 @@ assert(!isUnlocked(orphan, course.at(-1).id))
 console.log(
   "Traversed " +
     course.length +
-    " consecutive lessons and both outcome branches. Maximum assessed copy: " +
+    " consecutive lessons and both outcome branches. Longest lesson: " +
     maxWords +
     " words."
 )
@@ -217,7 +218,7 @@ try {
   }
   const start = async () => {
     await btn("Start minute lesson").click()
-    await page.locator(".minute-clock").waitFor()
+    await page.locator(".player-top").waitFor()
   }
   async function setProgress(minutes) {
     await page.evaluate(
@@ -335,19 +336,18 @@ try {
   await step(course[0], 0)
   const run = (await state()).minutes.run
   await page.clock.install({ time: new Date(run.began + 30000) })
-  await page.clock.fastForward(30000)
-  await heading("Time to land")
-  assert.equal((await state()).minutes.run.ended, run.began + limit)
+  await page.clock.fastForward(3 * day)
   await page.reload()
-  await heading("Time to land")
-  await btn("Retry this lesson").click()
+  assert.equal((await state()).minutes.run.key, run.key)
   await nav("path")
-  await page.clock.fastForward(70000)
-  await nav("minute/play")
-  await heading("Time to land")
+  await btn("Resume minute lesson").click()
+  await btn("Next decision").click()
+  await step(course[0], 1)
+  await heading("Perfect flight")
+  assert.equal(await page.locator(".minute-clock").count(), 0)
   assert.deepEqual(errors, [])
   console.log(
-    "Verified linear browser progression, guided instruments, both scoring outcomes, graduation, backup, phone sizing and 60-second cutoff."
+    "Verified linear browser progression, guided instruments, both scoring outcomes, graduation, backup, phone sizing and multi-day resume."
   )
 } finally {
   await browser.close()

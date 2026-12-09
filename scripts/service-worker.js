@@ -1,0 +1,54 @@
+// The build substitutes a release digest. Only the public, token-free shell is cached.
+const scope = self.registration.scope
+const prefix = "architect-flight-school:" + scope + ":"
+const version = prefix + "__BUILD_DIGEST__"
+const offline = new URL("architect-flight-school.html", scope).href
+const assets = [
+  "architect-flight-school.html",
+  "app.webmanifest",
+  "icons/flight-180.png",
+  "icons/flight-192.png",
+  "icons/flight-512.png",
+].map((p) => new URL(p, scope).href)
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(version)
+      await cache.addAll(assets.map((url) => new Request(url, { cache: "reload" })))
+      await self.skipWaiting()
+    })()
+  )
+)
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      for (const key of await caches.keys())
+        if (key.startsWith(prefix) && key !== version) await caches.delete(key)
+      await self.clients.claim()
+    })()
+  )
+)
+self.addEventListener("fetch", (event) => {
+  const req = event.request,
+    url = new URL(req.url)
+  if (req.method !== "GET" || url.origin !== self.location.origin) return
+  const home = new URL(scope).pathname
+  if (
+    req.mode === "navigate" &&
+    [home, home + "index.html", new URL(offline).pathname].includes(url.pathname)
+  ) {
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(req, { signal: AbortSignal.timeout(4500) })
+          if (response.status < 500) return response
+          return (await (await caches.open(version)).match(offline)) ?? response
+        } catch {
+          return (await (await caches.open(version)).match(offline)) ?? Response.error()
+        }
+      })()
+    )
+  } else if (assets.includes(url.href)) {
+    event.respondWith((async () => (await (await caches.open(version)).match(req)) ?? fetch(req))())
+  }
+})

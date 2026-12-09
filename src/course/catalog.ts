@@ -9,6 +9,7 @@ import b3 from "../minute/content/domain3.json" with { type: "json" }
 import b4 from "../minute/content/domain4.json" with { type: "json" }
 import b5 from "../minute/content/domain5.json" with { type: "json" }
 import caseRows from "./case-flights.json" with { type: "json" }
+import { serviceFlights, technicalFlights } from "./field"
 import { investigationFlights, simulationFlights, wiringFlights } from "./labs"
 import { calculatorFlights, capstoneRows, checkrides } from "./rehearsals"
 import { tradeoff } from "./tradeoffs"
@@ -111,6 +112,8 @@ for (const [unitIndex, t] of units.entries()) {
       sims.filter((x) => x.id.startsWith("sim/" + prefix)).forEach(add)
     }
     for (const f of [...net, ...math, ...desks].filter((l) => l.anchor === anchor)) add(f)
+    for (const f of technicalFlights(anchor, t.lessons[i].body, source)) add(f)
+    for (const f of serviceFlights.filter((f) => f.anchor === anchor)) add(f)
   }
   const earlier = units[Math.max(0, unitIndex - 2)]
   const prior = originals.find((l) => l.id === earlier.id + "/0")!

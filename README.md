@@ -1,6 +1,6 @@
 # Architect Flight School
 
-Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **400 sequential, one-minute lessons**. Start the next flight, make two decisions, and review the result. Two correct decisions unlock the next flight. If an attempt expires or you miss a decision, retry that same lesson. A mastered lesson can be replayed from the course outline’s neighboring replay menu.
+Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **627 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Two correct decisions unlock the next lesson.
 
 ## Open the classroom
 
@@ -8,12 +8,22 @@ On the configured Mac, open [Architect Flight School](http://127.0.0.1:8743/#pat
 
 For offline study, open **architect-flight-school.html** directly. All lessons, diagrams, scoring and simulations are embedded. The offline hint works without a connection. Open **Back up or restore progress** to move your log between the offline file, classroom or browsers. Earlier Flight School log exports also import.
 
+## Install on a phone
+
+On your Mac, double-click **Start Mobile Classroom.command** in the classroom bundle. Keep the launcher open for live tutoring. It opens the [phone setup page on this Mac](http://127.0.0.1:8743/mobile-setup) with the private Wi-Fi HTTPS address, a public certificate for your phone and a one-use pairing code. Follow that page while both devices are on the same private network. Only the Mac can display the pairing code. Each paired device receives its own secure cookie. The OpenAI credential stays on the Mac.
+
+Once paired, use **Share → Add to Home Screen** in iPhone Safari or **Install app** in the Android Chrome menu. Wait for the offline-ready message under **Install on a phone or computer**. After installation, lessons, scoring and simulators work disconnected. The live tutor requires a connection to the Mac. Mobile OS certificate setup differs by device. [Apple certificate trust](https://support.apple.com/en-us/102390) · [Android certificate settings](https://support.google.com/pixelphone/answer/2844832)
+
+For a web host with existing HTTPS, extract the static PWA ZIP into one directory and serve its index. It installs under the same path and works offline. The desktop standalone HTML opens directly from disk. Progress is stored per browser and origin. Use the built-in log export/import to move it between devices.
+
 ## The path
 
 The first lesson distinguishes a shared work queue from publish/subscribe fanout. Apply per-entity ordering to a refund, learn to read a directed wiring panel, then switch a link and test whether delivery still meets policy. Subsequent chapters follow the same pattern of learning a distinction, testing it and revisiting it later.
 
 | Lessons | Activity |
 | ---: | --- |
+| 174 | Study every technical briefing in short field lessons, followed by application questions. |
+| 53 | Compare service choices across all 105 entries on AWS’s published in-scope list. |
 | 123 | Learn concepts mapped to all 115 numbered exam skills. |
 | 126 | Solve original exam-style scenarios distilled into two small decisions each. |
 | 21 | Distinguish close alternatives or calculate a design threshold. |
@@ -26,7 +36,7 @@ The first lesson distinguishes a shared work queue from publish/subscribe fanout
 
 The path covers 21 exam tasks across five domains. The source briefing for each concept maps to numbered skills and AWS documentation. Every landing links to an AWS reference. The case cards were drafted from the original keyed scenarios with OpenAI model `gpt-5.4-mini-2026-03-17` and edited for the shorter format. The certification guide defines the scope. Flight School mastery and XP are practice measures. [AWS SAP-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03.html)
 
-The timer starts when you launch a lesson and ends on the second answer or at 60 seconds, including time spent away or reloading. Untimed feedback shows the correct decisions and why they matter. A daily goal counts distinct completed lessons. A perfect flight earns up to 15 XP per lesson per day. An expired attempt earns no credit. At one minute per successful attempt, 400 flights total 6 hours 40 minutes before breaks, retries and optional debrief reading.
+The [exam coverage map](docs/exam-coverage.md) links all 115 numbered skills to required lessons and all 105 named services or features to assessed decisions. The build checks the teaching text against the source briefings. The field-lesson questions were drafted with the same OpenAI model and edited. Use lesson time as a study estimate. XP, progression and daily goals depend on your answers, and older timed-out attempts can resume with their answers intact.
 
 ## What the simulators do
 
@@ -36,7 +46,7 @@ The approach draws on AWS’s customer-conversation and build format. Flight Sch
 
 ## Ask the in-page OpenAI tutor
 
-During a connected lesson, expand **Ask the OpenAI instructor**, **customer**, or **examiner**. The role follows the lesson. Ask about a design constraint, a tradeoff, or a measurement from your run. The classroom sends the question, recent follow-up context, lesson evidence and applicable observed result to the OpenAI Responses API. The answer key and simulator determine progression.
+During a connected lesson or its debrief, expand **Ask the OpenAI instructor**, **customer**, or **examiner**. The role follows the lesson. Your recent conversation stays with the current attempt when you reload. Ask about a design constraint, a tradeoff, or a measurement from your run. The classroom sends the question, recent follow-up context, lesson evidence and applicable observed result to the OpenAI Responses API. The answer key and simulator determine progression.
 
 The server binds to loopback and requests `store: false`. On this Mac, the dedicated credential is stored in Keychain. The classroom reserves a conservative token-cost estimate before sending each request and stops at **$90 per UTC calendar month**. It stops making API calls at **00:00 UTC on March 9, 2027**. The offline course continues after that date. Its ledger covers calls through this classroom. [OpenAI model pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 
@@ -52,6 +62,6 @@ npm run portable
 npm run classroom
 ```
 
-The standalone build is `dist/architect-flight-school.html`. For frontend development run `npm run dev`. Install Chromium with `npx playwright install chromium` and run `npm test` and `npm run check`. The suites traverse the entire curriculum, compare both simulation outcomes, check all blueprint skill IDs, exercise mastery and timeout boundaries, and cover the browser’s import/export, OpenAI transport, budget and expiry behavior.
+The standalone build is `dist/architect-flight-school.html`. For frontend development run `npm run dev`. Install Chromium with `npx playwright install chromium webkit` and run `npm test` and `npm run check`. The suites traverse the entire curriculum, compare both simulation outcomes, check all blueprint skill IDs, exercise mastery and multi-day resumption, and cover the browser’s import/export, OpenAI transport, budget and expiry behavior.
 
-Built with React, TypeScript, Vite and [Atelier](https://github.com/EssenceSentry/atelier). The path assembly and instruments live in `src/course/`, timed progress in `src/minute/`, source bank in `src/content/`, and simulation engines in `src/studio/` and `src/tower/`.
+Built with React, TypeScript, Vite and [Atelier](https://github.com/EssenceSentry/atelier). The path assembly and instruments live in `src/course/`, self-paced progress in `src/minute/`, source bank in `src/content/`, and simulation engines in `src/studio/` and `src/tower/`.

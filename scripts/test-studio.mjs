@@ -55,6 +55,15 @@ try {
   await page.getByLabel("Ask about this decision").fill("Test one short hint")
   await page.getByRole("button", { name: "Send radio question" }).click()
   await page.getByText("Test reply for Test one short hint", { exact: true }).waitFor()
+  await page.clock.install()
+  await page.clock.fastForward(7200000)
+  await page.reload()
+  await page.getByText("Ask the OpenAI instructor", { exact: true }).click()
+  await page.getByText("Test reply for Test one short hint", { exact: true }).waitFor()
+  await page.getByLabel("Ask about this decision").fill("A follow-up after two hours")
+  await page.getByRole("button", { name: "Send radio question" }).click()
+  await page.getByText("Test reply for A follow-up after two hours", { exact: true }).waitFor()
+  await page.getByRole("button", { name: "SQS queue", exact: true }).click()
   for (const role of ["customer", "examiner"]) {
     const res = await fetch(base + "/api/tutor", {
       method: "POST",

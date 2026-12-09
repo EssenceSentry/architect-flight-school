@@ -11,7 +11,6 @@ import {
   MapPin,
   Plane,
   RotateCcw,
-  Timer,
   Trophy,
   Zap,
 } from "lucide-react"
@@ -25,11 +24,9 @@ import {
   biteById,
   correctPick,
   exercise,
-  expire,
   frontier,
   isUnlocked,
   launchFlight,
-  limit,
   type Minutes,
   nextBite,
   type Run,
@@ -44,8 +41,7 @@ function navigate() {
   location.hash = "minute/play"
 }
 function begin(s: Minutes, update: Props["update"], id: string) {
-  if (!isUnlocked(s, id)) return
-  if (s.run && !s.run.end && Date.now() < s.run.began + limit) {
+  if (s.run && !s.run.end) {
     if (s.run.lesson === id) {
       navigate()
       return
@@ -53,6 +49,7 @@ function begin(s: Minutes, update: Props["update"], id: string) {
     if (!window.confirm("Start a different lesson? Your current unfinished attempt will end."))
       return
   }
+  if (!isUnlocked(s, id)) return
   const began = Date.now(),
     key = crypto.randomUUID(),
     seed = crypto.getRandomValues(new Uint32Array(1))[0]
@@ -87,7 +84,7 @@ export function MinutePath({ s, update }: Props) {
     done = at === course.length,
     next = course[Math.min(at, course.length - 1)],
     chapter = chapters.find((c) => c.id === chapterOf(next))!
-  const active = s.run?.lesson === next.id && !s.run.end && Date.now() < s.run.began + limit
+  const active = s.run?.lesson === next.id && !s.run.end
   const position = chapter.flights.findIndex((f) => f.id === next.id)
   return (
     <>
@@ -97,10 +94,18 @@ export function MinutePath({ s, update }: Props) {
             <Plane size={16} /> AWS Certified Solutions Architect – Professional
           </p>
           <h1>Your lesson path</h1>
-          <p>One minute, two decisions. Get both right to unlock the next flight.</p>
+          <p>
+            About a minute per lesson. Take your time, ask questions, and master both decisions to
+            advance.
+          </p>
         </div>
         <MinuteStats s={s} />
       </header>
+      {s.run && !s.run.end && s.run.lesson !== next.id && (
+        <button type="button" className="quiet" onClick={navigate}>
+          Resume {biteById.get(s.run.lesson)?.title}
+        </button>
+      )}
       <section className="minute-next">
         <img src={planeArt} alt="" />
         <div>
@@ -334,7 +339,6 @@ const solution = (r: Run, i: number) => {
 function Landing({ r, s, update }: { r: Run } & Props) {
   const b = biteById.get(r.lesson)!,
     score = r.answers.filter((a, i) => correctPick(exercise(r, i), a)).length,
-    completed = r.end === "complete",
     next = nextBite(s, Date.now()),
     today = Object.keys(s.days[dayCode(new Date())] ?? {}).length
   const landingTitle = useRef<HTMLHeadingElement>(null)
@@ -344,17 +348,11 @@ function Landing({ r, s, update }: { r: Run } & Props) {
   return (
     <section className="paper minute-player landing">
       <span className="flight-emblem">
-        {completed && score === 2 ? (
-          <Trophy size={34} />
-        ) : completed ? (
-          <Flag size={34} />
-        ) : (
-          <Timer size={34} />
-        )}
+        {score === 2 ? <Trophy size={34} /> : <Flag size={34} />}
       </span>
-      <p className="kicker">{completed ? "Flight complete" : "Minute elapsed"}</p>
+      <p className="kicker">Flight complete</p>
       <h1 ref={landingTitle} tabIndex={-1}>
-        {completed ? (score === 2 ? "Perfect flight" : "Try this flight again") : "Time to land"}
+        {score === 2 ? "Perfect flight" : "Try this flight again"}
       </h1>
       <p>{b.title}</p>
       <div className="landing-numbers">
@@ -366,25 +364,13 @@ function Landing({ r, s, update }: { r: Run } & Props) {
           <strong>+{r.earned}</strong>
           <small>XP earned</small>
         </div>
-        <div>
-          <strong>{Math.ceil((r.ended - r.began) / 1000)}s</strong>
-          <small>Lesson time</small>
-        </div>
       </div>
-      {!completed && (
-        <p>
-          You answered {r.answers.length} of 2 decisions. Start a fresh minute whenever you’re
-          ready.
-        </p>
-      )}
-      {completed && (
-        <p>
-          {today >= s.dailyGoal
-            ? "Daily goal reached."
-            : today + " of " + s.dailyGoal + " daily lessons complete."}{" "}
-          {score === 2 ? "Both decisions mastered." : "Get both decisions right to advance."}
-        </p>
-      )}
+      <p>
+        {today >= s.dailyGoal
+          ? "Daily goal reached."
+          : today + " of " + s.dailyGoal + " daily lessons complete."}{" "}
+        {score === 2 ? "Both decisions mastered." : "Get both decisions right to advance."}
+      </p>
       <div className="recap">
         {b.checks.map((_, i) => {
           const a = r.answers[i],
@@ -418,21 +404,38 @@ function Landing({ r, s, update }: { r: Run } & Props) {
           type="button"
           className="primary"
           onClick={() => {
-            if (completed && score === 2 && frontier(s) === course.length) location.hash = "path"
-            else begin(s, update, completed && score === 2 ? next.id : b.id)
+            if (score === 2 && frontier(s) === course.length) location.hash = "path"
+            else begin(s, update, score === 2 || !isUnlocked(s, b.id) ? next.id : b.id)
           }}
         >
-          {completed && score === 2
+          {score === 2
             ? frontier(s) === course.length
               ? "View earned wings"
               : "Next minute lesson"
-            : "Retry this lesson"}{" "}
+            : isUnlocked(s, b.id)
+              ? "Retry this lesson"
+              : "Continue on the path"}{" "}
           <ArrowRight size={16} />
         </button>
         <a className="quiet" href="#path">
           Back to path
         </a>
       </div>
+      <Radio
+        session={r.key}
+        flight={b}
+        reading={b.lab && r.answers[0] ? b.lab.observe(r.answers[0][0]).reading : ""}
+        decision={r.answers
+          .map(
+            (a, i) =>
+              exercise(r, i).prompt +
+              " Selected: " +
+              a.map((k) => exercise(r, i).tiles[k]).join(", ") +
+              ". " +
+              exercise(r, i).why
+          )
+          .join("\n")}
+      />
       <div className="minute-resources">
         <a href={b.source} target="_blank" rel="noreferrer">
           {b.secondSource ? "First decision · AWS ↗" : "AWS reference ↗"}
@@ -448,30 +451,8 @@ function Landing({ r, s, update }: { r: Run } & Props) {
 }
 export function MinutePlayer({ s, update }: Props) {
   const r = s.run,
-    [now, setNow] = useState(Date.now),
     heading = useRef<HTMLHeadingElement>(null),
     phase = r ? (r.end ?? (r.second ? "second" : r.answers.length ? "feedback" : "first")) : "none"
-  const began = r?.began,
-    end = r?.end
-  useEffect(() => {
-    if (began === undefined || end) return
-    const tick = () => {
-      const n = Date.now()
-      setNow(n)
-      if (n >= began + limit) update((v) => expire(v, n))
-    }
-    tick()
-    const h = setInterval(tick, 250)
-    const deadline = setTimeout(tick, Math.max(0, began + limit - Date.now()))
-    document.addEventListener("visibilitychange", tick)
-    window.addEventListener("focus", tick)
-    return () => {
-      clearInterval(h)
-      clearTimeout(deadline)
-      document.removeEventListener("visibilitychange", tick)
-      window.removeEventListener("focus", tick)
-    }
-  }, [began, end, update])
   useEffect(() => {
     if (phase) heading.current?.focus({ preventScroll: true })
   }, [phase])
@@ -480,8 +461,7 @@ export function MinutePlayer({ s, update }: Props) {
   const b = biteById.get(r.lesson)!,
     step = Number(r.second),
     e = exercise(r, step),
-    feedback = r.answers.length > step,
-    left = Math.min(60, Math.max(0, Math.ceil((r.began + limit - now) / 1000)))
+    feedback = r.answers.length > step
   return (
     <section className="minute-player paper">
       <div className="player-top">
@@ -489,10 +469,6 @@ export function MinutePlayer({ s, update }: Props) {
           <ArrowLeft size={19} />
         </a>
         <progress aria-label="Decisions answered" max={2} value={r.answers.length} />
-        <span className="minute-clock">
-          <Timer size={16} />
-          {left}s
-        </span>
       </div>
       <p className="kicker">
         <Plane size={15} /> {b.title} · {step + 1} of 2
@@ -548,6 +524,7 @@ export function MinutePlayer({ s, update }: Props) {
       )}
       <Radio
         key={r.key}
+        session={r.key}
         flight={b}
         decision={[
           e.prompt,

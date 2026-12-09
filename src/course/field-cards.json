@@ -1,0 +1,2705 @@
+{
+  "1.1/0": {
+    "digest": "7f615b7b8e8a6879915c03d4785a43def2cf4c9b169db56c87ebd0e50a6b583c",
+    "parts": [
+      [
+        71,
+        "Choose the delivery contract first",
+        "Workers accept duplicates and best-effort ordering. Which queue avoids FIFO grouping requirements?",
+        "SQS standard",
+        "SQS FIFO",
+        "Competing workers with best-effort ordering use standard.",
+        "A workflow needs strict order within one business entity. Which queue fits?",
+        "SQS FIFO",
+        "SNS fan-out to many consumers",
+        "FIFO preserves sequence within one entity."
+      ],
+      [
+        51,
+        "Replayable stream with idempotent consumers",
+        "A consumer must replay records later. Which service fits?",
+        "Kinesis Data Streams",
+        "SNS with separate queues",
+        "Kinesis supports independently replayable streams.",
+        "Two records need relative order. Which key should group them?",
+        "Same partition key",
+        "Different partition keys",
+        "Same key preserves relative order."
+      ]
+    ]
+  },
+  "1.1/1": {
+    "digest": "4f451b490b88947e7538e8fa013549f8fbd93b58f4d7a3c7d1d786bb299ae387",
+    "parts": [
+      [
+        68,
+        "Externalize state from request handlers",
+        "A 3-node web tier retries requests after deploys. Where should sessions live?",
+        "DynamoDB",
+        "EC2 instance memory",
+        "Sessions must survive replica changes.",
+        "A cart stores 500 KB immutable files. Which service fits?",
+        "S3",
+        "DynamoDB",
+        "S3 fits larger keyed objects."
+      ]
+    ]
+  },
+  "1.1/2": {
+    "digest": "4262750b6367e01629045bf5ff94ce9de45a0e30b41269baaedf68f0c7fbec5c",
+    "parts": [
+      [
+        69,
+        "Replayable streaming pipeline",
+        "A replayable, high-rate feed arrives at 50,000 records per minute. Which service captures it?",
+        "Kinesis Data Streams",
+        "Amazon SQS",
+        "It supports replayable high-rate inputs.",
+        "A consumer must process 10,000-record batches with failure isolation. Which Lambda setting helps?",
+        "Partial-batch handling with retries and lag monitoring",
+        "Firehose delivery to a database",
+        "It bounds record processing and tracks lag."
+      ]
+    ]
+  },
+  "1.1/3": {
+    "digest": "e76376d31b03ffcf8d73ca72eaeeb16cd5917c5c6df553b35c115cfc01568a86",
+    "parts": [
+      [
+        68,
+        "Durable workflow owner",
+        "A workflow needs 7-day waits and audit history. Which owner fits?",
+        "Step Functions Standard",
+        "Express",
+        "Long waits and auditable history need Standard.",
+        "A payment may succeed before checkpointing. What design keeps retries safe?",
+        "Make external effects idempotent",
+        "Assume replayed code is enough",
+        "Payment can happen before completion checkpoint."
+      ]
+    ]
+  },
+  "1.1/4": {
+    "digest": "d53d45b8e69fbaa8f53e96362ea3f389d3a531fd6bcbff1b0cc0409ddfb72c2e",
+    "parts": [
+      [
+        67,
+        "Classic cross-account send",
+        "Two accounts share EventBridge Classic; which bus receives the sender rule target?",
+        "Destination bus ARN",
+        "Sender's own bus",
+        "Sender rule targets the destination bus ARN.",
+        "A destination bus policy allows one sender role; what grants PutEvents?",
+        "Sender role permission to put events",
+        "Source bus policy alone",
+        "The sender role needs PutEvents permission."
+      ],
+      [
+        21,
+        "Classic filtering and fan-out",
+        "A third Region is needed; what must the producer do with EventBridge Classic?",
+        "Create direct fan-out from the producer",
+        "Let the first bus relay onward",
+        "Classic rules do not relay events through a third bus.",
+        "Transient target failures exhaust retries. Where can undelivered events go?",
+        "The target dead-letter queue",
+        "The event pattern",
+        "A configured DLQ retains failed deliveries for inspection."
+      ]
+    ]
+  },
+  "1.1/5": {
+    "digest": "8da6bdc2b4364d8cc9ecd3d2ed690bdb558bbfa24a9add706d291ddc0bec0361",
+    "parts": [
+      [
+        56,
+        "Orchestrator vs capacity",
+        "A team needs Kubernetes controllers for 50 containers. Which orchestrator fits?",
+        "EKS",
+        "ECS",
+        "It exposes Kubernetes APIs and tooling.",
+        "A workload needs privileged host access on 200 containers. Which capacity fits?",
+        "EC2-backed capacity",
+        "Fargate",
+        "It suits privileged host access and node agents."
+      ]
+    ]
+  },
+  "1.1/6": {
+    "digest": "b55ab16dc813cc522d513a7316e61e1dd4135f77266ee6f802449582a8c84002",
+    "parts": [
+      [
+        67,
+        "Service network choice across VPCs",
+        "An application spans three VPCs and two accounts. Which service network fits?",
+        "VPC Lattice",
+        "ECS Service Connect",
+        "Lattice spans accounts and VPCs.",
+        "An ECS service needs short names and standardized metrics in one namespace. Which service fits?",
+        "ECS Service Connect",
+        "VPC Lattice",
+        "Service Connect adds those ECS features."
+      ]
+    ]
+  },
+  "1.1/7": {
+    "digest": "b972853f07c3f9ec86c247373d57436a4d6d6c7340c532d3af2609b57712b065",
+    "parts": [
+      [
+        60,
+        "Digest releases and safe cleanup",
+        "A deployment uses 1 image digest. Which reference supports reproducible rollback?",
+        "Use the digest reference.",
+        "Use only the mutable tag.",
+        "Digest references make rollbacks reproducible.",
+        "A lifecycle rule will expire 5 untagged digests. What should happen first?",
+        "Preview the lifecycle rule.",
+        "Apply it immediately.",
+        "Previewing prevents deleting deployable images."
+      ]
+    ]
+  },
+  "1.1/8": {
+    "digest": "13c881cc45391cef1d195e4256ad9d34dd65535b17cc743846e9f920c285cc91",
+    "parts": [
+      [
+        71,
+        "Lambda and queue scaling choices",
+        "A Lambda function must cap 20 concurrent executions and protect downstream services. Which setting fits?",
+        "Reserved concurrency",
+        "Provisioned concurrency",
+        "It bounds concurrent executions and reserves capacity.",
+        "An API needs warm environments before a 9 a.m. surge. Which setting fits?",
+        "Provisioned concurrency",
+        "Reserved concurrency",
+        "It keeps environments initialized for latency-sensitive traffic."
+      ]
+    ]
+  },
+  "1.1/9": {
+    "digest": "25882ebb07ba0bd9341d0ddb166c404f4ab4fd8cc7ec5dd4cc7c30a0b423e1b6",
+    "parts": [
+      [
+        71,
+        "Protocol and contract selection",
+        "A service needs HTTP host-based routing plus WAF. Which ingress fits?",
+        "ALB",
+        "NLB",
+        "HTTP routing and WAF are ALB features.",
+        "An API needs quotas and throttling. Which managed ingress fits?",
+        "API Gateway",
+        "ALB",
+        "API Gateway provides quotas and throttling."
+      ]
+    ]
+  },
+  "1.1/10": {
+    "digest": "afe31ba07a8ff36c6e037ea95b8a47a877f5f8af3a440b26148d6bec7533b4c5",
+    "parts": [
+      [
+        63,
+        "Edge logic selection",
+        "A viewer-time canonical URL rewrite needs minimal latency. Which edge tool fits?",
+        "CloudFront Functions",
+        "Lambda@Edge",
+        "Viewer-time rewrites suit CloudFront Functions.",
+        "An origin fetch needs expensive work only on cache misses. Which trigger fits?",
+        "Lambda@Edge origin-request trigger",
+        "CloudFront Functions viewer-time logic",
+        "Origin-event functions run on cache misses."
+      ]
+    ]
+  },
+  "1.1/11": {
+    "digest": "33cc7484de59342d6796e98ba5afd54815fa643feda980ba9b791a82dbc19f1a",
+    "parts": [
+      [
+        64,
+        "Keep WebSocket state external",
+        "A client reconnects after lost state. Where should missed messages come from?",
+        "Durable replay or a snapshot",
+        "The WebSocket handler memory",
+        "Missed state needs durable replay or snapshot.",
+        "A disconnect event may be missing. What should stale connection IDs be cleaned up with?",
+        "Disconnect events and Gone responses",
+        "Only connect events",
+        "Disconnects are best effort; Gone responses also matter."
+      ]
+    ]
+  },
+  "1.1/12": {
+    "digest": "a4af12917c45a62603445862b9fdb9f2f5e61fe9f11e38ccc3491efc652aac5b",
+    "parts": [
+      [
+        64,
+        "Scope every tenant read",
+        "What establishes tenant context?",
+        "Validated identity claims",
+        "A client-supplied tenant header",
+        "The client cannot assign its own authorization boundary.",
+        "What belongs in a shared cache key?",
+        "Tenant and resource identifiers",
+        "Resource name alone",
+        "Cache hits must respect the same boundary as database reads."
+      ],
+      [
+        18,
+        "Separate tenant keys from authorization",
+        "A tenant owns its key. What controls record access?",
+        "Tenant-scoped authorization",
+        "Possession of the tenant ID",
+        "Key separation alone cannot authorize a row.",
+        "Before returning a cached record, verify…",
+        "The caller’s tenant scope",
+        "Only the object format",
+        "A cache can bypass database checks."
+      ]
+    ]
+  },
+  "1.2/0": {
+    "digest": "a0437b403afa8d6563b351e21a8b4ced0b1f8049cc77101ad406da69f3b9f680",
+    "parts": [
+      [
+        62,
+        "Scope access at the application boundary",
+        "A team invokes a model from workload accounts. Which role scope is best?",
+        "Application-specific role in the workload account",
+        "A broad shared administrator role",
+        "It stays within the application boundary",
+        "A team needs private runtime access. Which network control should they choose?",
+        "Interface VPC endpoint",
+        "Public internet access",
+        "It provides private runtime access"
+      ],
+      [
+        22,
+        "Cross-Region policy alignment",
+        "A profile allows cross-Region inference. Which Regions must policy inspect?",
+        "Allowed destination Regions",
+        "All AWS Regions",
+        "Policy must match allowed destinations",
+        "Residency constraints also apply. Which policies should match the chosen profile?",
+        "IAM and SCP policies",
+        "Only security group rules",
+        "They must match the profile and residency constraints"
+      ]
+    ]
+  },
+  "1.2/1": {
+    "digest": "62e7bfb0c97f2b3301c1327615388b0aa8fe3c34bfe9f7b8bba929f65a729b31",
+    "parts": [
+      [
+        64,
+        "Constrain tool access",
+        "A team wants discoverable API tools for an agent. Which service publishes selected APIs?",
+        "AgentCore Gateway publishes selected APIs or Lambda functions.",
+        "Knowledge Bases publishes selected APIs or Lambda functions.",
+        "Gateway makes selected APIs or Lambda functions discoverable.",
+        "An agent must answer from documents and invoke tools. Which runtime handles orchestration?",
+        "Agent runtime handles orchestration.",
+        "Knowledge Bases handles orchestration.",
+        "The runtime orchestrates; Knowledge Bases ground documents."
+      ]
+    ]
+  },
+  "1.2/2": {
+    "digest": "110653cce8077e89a03f065d81501966118da6c3fa5576dc96c5ad1c378b9d77",
+    "parts": [
+      [
+        69,
+        "Inference mode selection",
+        "A service gets 20 sustained, interactive requests per second. Which mode fits?",
+        "Real-time endpoint",
+        "Batch Transform",
+        "Real-time suits sustained, interactive, latency-sensitive requests.",
+        "A 100 MB vision request tolerates queuing and writes output to S3. Which mode fits?",
+        "Asynchronous inference",
+        "Serverless inference",
+        "Async queues large payloads and writes outputs to S3."
+      ]
+    ]
+  },
+  "1.2/3": {
+    "digest": "84b09b19dabc793eb138640897f4ff40e780f7b2c7afb0e063bcfe29acb70022",
+    "parts": [
+      [
+        62,
+        "Parse and Filter Retrieval",
+        "A 1,000-page contract needs smaller chunks. Which structure guides chunking?",
+        "Document structure and user question needs.",
+        "Chunk by fixed page count only.",
+        "Chunking should match structure and questions.",
+        "A retrieval query must respect user access. Which filter should be applied?",
+        "Authorization-derived filters when supported.",
+        "No filters; rely on reranking.",
+        "Filter by access rights first."
+      ],
+      [
+        35,
+        "Managed Versus Customer-Controlled Knowledge Base",
+        "A team needs more control over vector storage. Which knowledge base fits best?",
+        "Customer-managed knowledge base.",
+        "Managed knowledge base always gives more control.",
+        "Customer-managed allows more vector-store control.",
+        "A team wants ingestion and retrieval managed together. Which option fits best?",
+        "Managed knowledge base.",
+        "Customer-managed knowledge base only.",
+        "Managed knowledge bases can manage both."
+      ]
+    ]
+  },
+  "1.3/0": {
+    "digest": "8b1657189f66bab8b94e1e8428c1cd299c4b8d98552e26d2e0f3b57d98ddba4e",
+    "parts": [
+      [
+        62,
+        "Survive a physical site outage",
+        "Two circuits share a facility. What failure remains?",
+        "Loss of that facility",
+        "A single router only",
+        "A location outage can remove both links.",
+        "Which test demonstrates a usable backup?",
+        "Withdraw the primary route under load",
+        "Check that the tunnel exists",
+        "The backup must carry application traffic."
+      ],
+      [
+        17,
+        "Diversify paths and validate both performance and security",
+        "A 3-region app must prove failover works and sustain 500 Mbps during a simulated outage. What should you do first?",
+        "Test backup and failover routes under realistic load.",
+        "Only verify the primary path.",
+        "Backup paths must be measured under real load.",
+        "A payment system needs 256-bit encryption on the primary route and 2 backup paths. What design choice fits?",
+        "Apply encryption requirements separately to the primary path.",
+        "Use one shared setting for all paths.",
+        "Primary path security may differ from backup paths."
+      ]
+    ]
+  },
+  "1.3/1": {
+    "digest": "418d2d278ba966d16c10efe78e7bff295580ef650c2df26b77975b9c264b35fb",
+    "parts": [
+      [
+        67,
+        "Copy job versus file protocol",
+        "Which service moves 20 TB nightly with change detection?",
+        "DataSync",
+        "S3 File Gateway",
+        "Scheduled file transfer with verification fits DataSync.",
+        "Which service supports 500 external partners using SFTP?",
+        "Transfer Family",
+        "DataSync",
+        "Managed SFTP, FTPS, FTP, or AS2 suits external contracts."
+      ]
+    ]
+  },
+  "1.3/2": {
+    "digest": "bcf2f14056157d2715cca0eddf1298e1cb331b28267013c3b5874e7f69189110",
+    "parts": [
+      [
+        69,
+        "Wrap at boundary",
+        "A legacy HTTP app needs a new contract; which front door should be used?",
+        "API Gateway",
+        "Directly expose the legacy application",
+        "New HTTP contract at the boundary",
+        "A legacy system already uses JMS; which integration layer should handle transforms?",
+        "Amazon MQ adapter",
+        "Skip protocol matching and transform inside consumers",
+        "Isolate transforms in an adapter"
+      ]
+    ]
+  },
+  "1.3/3": {
+    "digest": "52c2fa68b7ccea362769aca9df003a9e865d20246cc8a2f03b2cef0892b26c4e",
+    "parts": [
+      [
+        84,
+        "Forward DNS in the right direction",
+        "The office needs a private AWS hostname. Forward to…",
+        "An inbound endpoint",
+        "An outbound endpoint",
+        "The query enters AWS.",
+        "AWS needs a corporate hostname. Configure…",
+        "Outbound forwarding for the corporate suffix",
+        "A public record for every host",
+        "Corporate DNS owns those names."
+      ]
+    ]
+  },
+  "1.3/4": {
+    "digest": "22c3bacd1e3253ba75fa5b0a9e54ea44783772be6f11efe00f9a7ab6e0efde8c",
+    "parts": [
+      [
+        73,
+        "Place infrastructure where the constraint lives",
+        "A company needs AWS services near a metro with no hardware on site. Which choice fits?",
+        "Use a Local Zone.",
+        "Deploy AWS Outposts at the office.",
+        "Local Zones provide supported AWS services near a metro.",
+        "A company needs locally managed Kubernetes with supported disconnected installation. Which choice fits?",
+        "Use EKS Anywhere.",
+        "Use ECS Anywhere.",
+        "EKS Anywhere supports local management and disconnected patterns."
+      ]
+    ]
+  },
+  "1.4/0": {
+    "digest": "bc1900314f8273d5e1a54e39f5056190223ca103b5fb06fe7e1a4001eb120117",
+    "parts": [
+      [
+        65,
+        "Direct vs transitive private connectivity",
+        "Two VPCs have nonoverlapping CIDRs and need direct connectivity. Which choice fits?",
+        "Use VPC peering.",
+        "Use PrivateLink.",
+        "Peering is direct and nontransitive.",
+        "A hub must route traffic between three VPCs and a VPN. Which choice fits?",
+        "Use Transit Gateway.",
+        "Use VPC peering.",
+        "Transit Gateway supports transitive routing."
+      ]
+    ]
+  },
+  "1.4/1": {
+    "digest": "73add4ffcc24403406d3559920a460e09ea182d2da1637e864f86ab5b62ce905",
+    "parts": [
+      [
+        73,
+        "Allocate address space for growth",
+        "A 4-Region platform needs non-overlapping VPC CIDRs by environment. What allocates them?",
+        "IPAM scopes and pools by environment and Region",
+        "Randomly choose CIDRs later",
+        "Allocates and checks overlap before interconnection",
+        "A 2-tier app needs 3 replicas per AZ and internet egress only for web. Which subnet design?",
+        "Choose AZ-local subnets and separate route tables.",
+        "Use one public route table for all tiers.",
+        "Matches capacity and connectivity needs"
+      ]
+    ]
+  },
+  "1.4/2": {
+    "digest": "4cc333fde3d8b317a376f426874f5c22eb7b899127b7733881be14b165915bb8",
+    "parts": [
+      [
+        63,
+        "Choose the right control layer for HTTP and packet filtering",
+        "A web app needs 2-layer HTTP rules and packet inspection. Which controls should you use?",
+        "WAF for HTTP, Network Firewall for routed packets",
+        "Security groups and NACLs both inspect HTTP",
+        "WAF handles HTTP; Network Firewall inspects routed flows",
+        "A 3-VPC hub must inspect stateful traffic symmetrically. Which routing feature helps?",
+        "Transit Gateway appliance mode with symmetric routes",
+        "Gateway Load Balancer alone removes return-path needs",
+        "Stateful inspection needs symmetric forward and return routes"
+      ],
+      [
+        18,
+        "Place each control where it can enforce policy",
+        "For a 2-tier VPC, which log shows 500 GB/day traffic metadata for 7 days?",
+        "VPC Flow Logs",
+        "Application logs",
+        "Flow logs capture network metadata, not app details.",
+        "A security team needs 3 hours of allow/deny decisions for 50 requests. Which log belongs in the firewall layer?",
+        "Firewall logs",
+        "VPC Flow Logs",
+        "Firewall logs record policy decisions; flow logs only metadata."
+      ]
+    ]
+  },
+  "1.4/3": {
+    "digest": "f48df0776bd0e3ccc23ceb777faccc0bcf02100d9a69c1da4595e1df7105cc2a",
+    "parts": [
+      [
+        77,
+        "IPv6 Separate Forwarding Path",
+        "For 40 public IPv6 hosts, which gateway allows inbound Internet connectivity?",
+        "Internet gateway",
+        "Egress-only internet gateway",
+        "Internet-facing IPv6 needs an internet gateway.",
+        "For 300 private IPv6 hosts, which gateway supports outbound-only Internet access?",
+        "Egress-only internet gateway",
+        "Internet gateway",
+        "Private IPv6 outbound uses an egress-only internet gateway."
+      ]
+    ]
+  },
+  "1.4/4": {
+    "digest": "0eefd180193bb14e710be169152f1d3f9809059ccedfaa7495b83dd4414fac64",
+    "parts": [
+      [
+        67,
+        "Choose DNS routing or static entry",
+        "A global app needs DNS answers optimized by client location. Which routing policy fits?",
+        "Geolocation DNS routing.",
+        "Global Accelerator static anycast IPs.",
+        "Policy choice depends on desired DNS behavior.",
+        "A service needs rapid health-based routing for TCP traffic. Which entry point fits?",
+        "Global Accelerator.",
+        "Route 53 weighted routing.",
+        "Supports rapid health-based routing of TCP traffic."
+      ]
+    ]
+  },
+  "1.5/0": {
+    "digest": "cee17b704973531715ff80c6c62d197ff31abe9ebd10b6eb70229395a5d2f4cd",
+    "parts": [
+      [
+        71,
+        "Open data table contract on S3",
+        "You store 200 GB of durable lake data; where should the table live?",
+        "S3 with Glue Data Catalog",
+        "Local warehouse tables",
+        "Durable lake data belongs in S3, with schema tracked in Glue Data Catalog.",
+        "An analytics team needs access control for integrated services; which governance layer applies?",
+        "Lake Formation",
+        "EBS volume permissions",
+        "Lake Formation governs access for integrated services."
+      ]
+    ]
+  },
+  "1.5/1": {
+    "digest": "2df6519d76adf545a8f92f709133ec9dc224d00575eebbb7de509cc4ae16f6a4",
+    "parts": [
+      [
+        74,
+        "Kafka to MSK or Redshift",
+        "A 30 ms pipeline already uses Kafka APIs. Which service fits best?",
+        "Use MSK.",
+        "Use AppFlow.",
+        "Kafka producers and consumers already use Kafka APIs.",
+        "A stream must become a queryable materialized view quickly. Which service fits best?",
+        "Use direct Redshift streaming ingestion.",
+        "Use EMR Spark backfill.",
+        "Queryability in a materialized view needs Redshift streaming ingestion."
+      ]
+    ]
+  },
+  "1.5/2": {
+    "digest": "c9c26d06af6d5a1f98345226da44011e148ed9418c642d122eeb1b894d76e614",
+    "parts": [
+      [
+        57,
+        "Choose storage by access semantics",
+        "For a 3-table app needing joins, constraints, transactions, and latest committed reads, which service fits best?",
+        "RDS",
+        "DynamoDB",
+        "RDS matches relational semantics and consistency.",
+        "For a supported PostgreSQL app needing 4 replicas and Aurora storage architecture, which service fits best?",
+        "Aurora",
+        "RDS",
+        "Aurora fits supported MySQL/PostgreSQL with Aurora architecture."
+      ],
+      [
+        19,
+        "Access Pattern First",
+        "For 5 TB of monthly BI scans and aggregations, which service fits best?",
+        "Amazon Redshift",
+        "Amazon RDS for PostgreSQL",
+        "Built for scans and analytics, not transactions.",
+        "For 2,000 TPS order writes, which database should stay on the transactional path?",
+        "A transactional database",
+        "Amazon Redshift",
+        "Redshift suits analytics, not high-write transactions."
+      ]
+    ]
+  },
+  "1.5/3": {
+    "digest": "773baf9aabd202cff6a91a97f1e60b59693d085e4edd78f7d3e0c195daf480f9",
+    "parts": [
+      [
+        65,
+        "Choose the right HA tier",
+        "A database must survive one AZ loss and keep read traffic local. Which design fits best?",
+        "RDS Multi-AZ DB cluster with readable standby instances.",
+        "RDS Multi-AZ DB instance standby serves reads.",
+        "Readable standbys support reads; DB instance standby does not.",
+        "A workload can tolerate replication lag. Which feature should scale reads?",
+        "Use read replicas for read scaling.",
+        "Use Aurora Global Database for read scaling.",
+        "Read replicas scale reads when replica lag is acceptable."
+      ],
+      [
+        16,
+        "Pick the right global failover pattern",
+        "A workload needs local reads in two Regions and one primary writer Region. Which design fits?",
+        "Aurora Global Database.",
+        "DynamoDB global tables.",
+        "Aurora Global Database has one writer Region and secondary Regions for local reads.",
+        "A workload needs multi-active global replicas across Regions. Which service fits?",
+        "DynamoDB global tables.",
+        "RDS Multi-AZ DB instance.",
+        "Global tables support multi-active multi-Region replicas."
+      ]
+    ]
+  },
+  "1.5/4": {
+    "digest": "61f57786f27660f7c89742efbda60ae2fd27dd3c8635dc7c01be2c9d702ccbf6",
+    "parts": [
+      [
+        67,
+        "Storage interface and workload fit",
+        "A workload needs object APIs, lifecycle tiering, and independent compute. Which service fits?",
+        "S3",
+        "EBS uses AZ-scoped block storage.",
+        "Object APIs and lifecycle tiering belong to S3.",
+        "A workload needs block storage for instance volumes in one AZ. Which service fits?",
+        "EBS",
+        "S3 is object storage, not block volumes.",
+        "EBS is AZ-scoped block storage for instance volumes."
+      ]
+    ]
+  },
+  "1.5/5": {
+    "digest": "9abfe01fdea5bcb334b992d398f0f6ae9d9eeaed61bf0e468d980f51bf9c3d7f",
+    "parts": [
+      [
+        62,
+        "Cache choice and safe key design",
+        "A service has 1,000 repeated eventually consistent reads from DynamoDB; which cache fits?",
+        "DAX with a compatible client",
+        "General-purpose ElastiCache",
+        "DAX accelerates repeated eventually consistent reads.",
+        "Two tenants share cached results; what must each cache key include?",
+        "Tenant context",
+        "Only user ID",
+        "Shared caches must not cross authorization boundaries."
+      ]
+    ]
+  },
+  "1.5/6": {
+    "digest": "df0cca9e16a44fc7d816bb368620c261bc2c68b7dd9275fa386b771abe9be148",
+    "parts": [
+      [
+        68,
+        "Governed sharing vs controlled collaboration",
+        "Two accounts need one governed table and its partitions. Which service shares them?",
+        "Lake Formation",
+        "AWS Clean Rooms",
+        "Lake Formation shares governed catalog resources and data.",
+        "Two partners need analysis without raw dataset sharing. Which service fits?",
+        "AWS Clean Rooms",
+        "AWS Glue Data Catalog",
+        "Clean Rooms restricts operations and outputs."
+      ]
+    ]
+  },
+  "2.1/0": {
+    "digest": "4042a367361d021e249d0d45e9ec90c90c3e3b014531847eeb2d796ddc08b65b",
+    "parts": [
+      [
+        53,
+        "Workforce federation roles",
+        "You need sign-in for 5,000 employees across three AWS accounts. Which protocol federates access?",
+        "SAML 2.0",
+        "SCIM",
+        "SAML handles federated sign-in.",
+        "You need automatic group updates after 200 hires. Which mechanism syncs identities?",
+        "SCIM",
+        "SAML 2.0",
+        "SCIM synchronizes users and groups."
+      ],
+      [
+        26,
+        "OIDC trust controls",
+        "A workload presents one OIDC token. Which trust condition should limit the issuer?",
+        "Trust the specific issuer",
+        "Trust any issuer",
+        "Issuer trust narrows token sources.",
+        "An app sends one token with audience api.example and subject user123. Which role conditions further restrict it?",
+        "Restrict audience and subject",
+        "Use only SAML 2.0",
+        "Audience and subject tighten access."
+      ]
+    ]
+  },
+  "2.1/1": {
+    "digest": "9962b02340beba4e832239413f7cd4435f5ee3fa62475f54243d2ddfa51c8880",
+    "parts": [
+      [
+        75,
+        "Separate user and pod identities",
+        "A mobile app needs login for 1,000 customers. Which service issues user tokens?",
+        "Cognito user pool",
+        "Amazon EKS Pod Identity",
+        "Cognito authenticates application users and issues tokens.",
+        "An API must authorize 1 request using customer access token scopes. Which check applies?",
+        "Validate access token and OAuth 2.0 scopes",
+        "Use Pod Identity role directly",
+        "APIs authorize with validated access tokens and scopes."
+      ]
+    ]
+  },
+  "2.1/2": {
+    "digest": "8297dd91a450fab965af0b3807b8e457c01b62c20589df8ea2e5b39cb65304ea",
+    "parts": [
+      [
+        64,
+        "Cross-account delegated access controls",
+        "A SaaS deputy must access a customer account. Which value binds that customer?",
+        "Provider-assigned external ID.",
+        "A session policy.",
+        "The external ID binds the shared deputy to the right customer.",
+        "A delegated role needs 3 permissions. What should its policy size be?",
+        "Smallest permissions needed.",
+        "Full administrator permissions.",
+        "Give the role only needed permissions."
+      ],
+      [
+        23,
+        "ABAC tag protection",
+        "ABAC matches 2 principal tags to resource tags. Which permissions need protection?",
+        "Permissions that set session tags.",
+        "Permissions to read objects.",
+        "Those permissions can alter the match.",
+        "ABAC controls 5 resources. Which tags drive access decisions?",
+        "Controlled principal or session tags and resource tags.",
+        "Only account IDs and IP addresses.",
+        "ABAC compares those tags for access."
+      ]
+    ]
+  },
+  "2.1/3": {
+    "digest": "81348b67b35d893532bf37fd772ec312c75cc0c1cf18f8095b396c72721bc7d4",
+    "parts": [
+      [
+        60,
+        "Build the data perimeter",
+        "A service uses one VPC endpoint and needs traffic restricted. Which control applies?",
+        "Endpoint policy on the supported service.",
+        "Security group rules on the subnet.",
+        "Endpoint policies restrict traffic through a VPC endpoint.",
+        "A resource needs external access blocked across two paths. Which controls help?",
+        "Organization, identity, and resource policies.",
+        "Endpoint policy alone blocks all access paths.",
+        "Other access paths need applicable organization, identity, and resource policies."
+      ],
+      [
+        17,
+        "Verify private app access",
+        "One workforce app needs identity checks only. Which service fits?",
+        "Verified Access evaluates identity.",
+        "IAM Access Analyzer identifies external grants.",
+        "Verified Access uses policy evaluation for workforce private apps.",
+        "A private app must also trust 1 managed device. Which extra input can it use?",
+        "Device trust, when configured.",
+        "Route tables instead of device trust.",
+        "Verified Access can use device trust when configured."
+      ]
+    ]
+  },
+  "2.1/4": {
+    "digest": "5fdd656ebb83d2d935edc632cbee2f99193c848d7bc8916339cbb3c4f9a47358",
+    "parts": [
+      [
+        73,
+        "External Workload Sessions",
+        "A workload outside AWS has X.509 identity from trusted CA. Which service issues sessions?",
+        "IAM Roles Anywhere.",
+        "AWS STS directly from the workload.",
+        "Roles Anywhere fits external X.509 identities.",
+        "The workload needs 5-minute temporary sessions. What should it do after expiry?",
+        "Refresh temporary sessions.",
+        "Use the original certificate forever.",
+        "Roles Anywhere supports session refresh."
+      ]
+    ]
+  },
+  "2.2/0": {
+    "digest": "18b9a749e56036c36801674e088efaa6d07a39d675b9ccda63edaa7cf0dd1c4d",
+    "parts": [
+      [
+        72,
+        "Rotate key material and control its use",
+        "You need 1 KMS key with owned policies and rotation settings; which key type fits?",
+        "Customer managed KMS key",
+        "AWS managed KMS key",
+        "It supports policy control, rotation, lifecycle ownership.",
+        "You encrypt 1 payload with envelope encryption; which key encrypts the payload?",
+        "Data key",
+        "KMS key",
+        "The data key encrypts payload; KMS protects data key."
+      ],
+      [
+        16,
+        "Rotate KMS Key Material Safely",
+        "A 2-account app needs cross-account decrypt from account B to account A's KMS key. Which 2 permissions are required?",
+        "Owning key policy in account A and caller IAM permission in account B.",
+        "Only caller IAM permission in account B.",
+        "Both sides must authorize cross-account use.",
+        "A 3-account workflow uses one KMS key in account A. Which 2 controls must allow account C to encrypt?",
+        "Account A key policy plus account C identity permission.",
+        "Only account A key policy.",
+        "Cross-account use needs both authorizations present."
+      ]
+    ]
+  },
+  "2.2/1": {
+    "digest": "fc4424845fbe3689cdbded4dfb687a1f16335ceb04184b3509f4c5aa79e4f550",
+    "parts": [
+      [
+        62,
+        "Map required TLS hops",
+        "Which endpoint needs an ACM public certificate for a public client?",
+        "The supported public endpoint",
+        "The private backend target",
+        "Public endpoints use ACM public certificates.",
+        "Which target link can use private certificates from AWS Private CA?",
+        "The controlled-trust backend link",
+        "The internet-facing client link",
+        "AWS Private CA serves controlled trust stores."
+      ],
+      [
+        24,
+        "Enforce TLS 1.3 and backend identity",
+        "Which policy should enforce TLS 1.3 when clients support it?",
+        "A TLS 1.3 policy",
+        "A policy with no version enforcement",
+        "Use TLS 1.3 when compatible.",
+        "Which design validates backend certificates explicitly?",
+        "A connection with explicit peer validation",
+        "An ALB target connection",
+        "ALB does not validate target certificates."
+      ]
+    ]
+  },
+  "2.2/2": {
+    "digest": "d0a23dbe8fd11429fe2921fee84d26d3dc940e5124fd9a47cb8696d734dee2bb",
+    "parts": [
+      [
+        71,
+        "Dedicated HSM boundary",
+        "A workload needs PKCS #11 and one dedicated HSM cluster. Which boundary fits?",
+        "Use AWS CloudHSM directly.",
+        "Use KMS custom key store.",
+        "CloudHSM fits native cryptographic interfaces.",
+        "A compatible workload needs KMS APIs with keys in dedicated HSMs. Which boundary fits?",
+        "Use a CloudHSM key store in KMS.",
+        "Use AWS CloudHSM directly.",
+        "KMS custom key store fits KMS API needs."
+      ]
+    ]
+  },
+  "2.2/3": {
+    "digest": "ea87f4c34bbb1018b0206c212a1df05692799d198607222b91505bf813714fa2",
+    "parts": [
+      [
+        64,
+        "Separate signing from key establishment",
+        "A service needs a shared secret with 2 clients. Which algorithm establishes it?",
+        "ML-KEM",
+        "ML-DSA",
+        "ML-KEM establishes a shared secret.",
+        "A service must sign 20 artifacts. Which algorithm should sign them?",
+        "ML-DSA",
+        "ML-KEM",
+        "ML-DSA signs or verifies artifacts."
+      ]
+    ]
+  },
+  "2.3/0": {
+    "digest": "0e00ca0af4ef2bed4b87b25a27d63c076a8eff0af09599f078b9a03e2ec49f35",
+    "parts": [
+      [
+        65,
+        "Landing zone account governance",
+        "In a 12-account organization, which service builds account hierarchy and policy scope?",
+        "AWS Organizations",
+        "AWS Control Tower",
+        "It manages hierarchy and policy scope.",
+        "A team needs a standardized request path for 30 new accounts. Which service fits?",
+        "Account Factory",
+        "AWS Organizations",
+        "It standardizes account requests."
+      ]
+    ]
+  },
+  "2.3/1": {
+    "digest": "69e22add9300425aefe99609ae5e5c8b20d72262ea33ec9f129de25c4ddb09d3",
+    "parts": [
+      [
+        48,
+        "Centralize API and compliance evidence",
+        "A company has three accounts and two Regions. Which service centralizes API activity?",
+        "CloudTrail trail",
+        "AWS Config aggregator",
+        "CloudTrail centralizes API activity.",
+        "A company needs multi-account configuration visibility. Which component provides it?",
+        "AWS Config aggregator",
+        "CloudTrail trail",
+        "Aggregator gives multi-account and multi-Region view."
+      ],
+      [
+        40,
+        "Bedrock evidence and logging destinations",
+        "A team uses Bedrock in four accounts and two Regions. Where enable model invocation logging?",
+        "In each relevant account and Region",
+        "Only one central account",
+        "Logging must be enabled locally in each account and Region.",
+        "A team stores prompt logs in one account. Where protect the destination?",
+        "Same account and Region",
+        "Any other Region",
+        "Destination should stay in the same account and Region."
+      ]
+    ]
+  },
+  "2.3/2": {
+    "digest": "69cfb3ee7b629d381f15c84c1846c898f20054a05b7b5194aea396cc8faf1498",
+    "parts": [
+      [
+        62,
+        "Transit Gateway sharing and control",
+        "A network account owns a Transit Gateway and 3 workload accounts need access. What shares it?",
+        "AWS RAM shares the Transit Gateway.",
+        "Direct VPC peering shares ownership.",
+        "AWS RAM creates the sharing relationship.",
+        "One account owns the gateway and 2 workloads need attachments. Who requests attachments?",
+        "Workload owners request VPC attachments.",
+        "Gateway owner requests all attachments.",
+        "Selected accounts request their own attachments."
+      ]
+    ]
+  },
+  "2.3/3": {
+    "digest": "57067ca7ff417a5bcecbdbb4ee484f0d2c51ba61deeea8f269e7e09d35c9c7a2",
+    "parts": [
+      [
+        66,
+        "Set permissions ceilings",
+        "An administrator wants to limit 200 member-account users' effective permissions. Which policy type fits?",
+        "SCP",
+        "RCP",
+        "SCP sets the maximum permissions for principals in member accounts.",
+        "A team wants to block all access attempts to a supported resource from external principals. Which policy type fits?",
+        "RCP",
+        "SCP",
+        "RCP limits access to supported resources, including external principals."
+      ]
+    ]
+  },
+  "2.3/4": {
+    "digest": "59508196ba35c4f7788de2bc366a52111fe8e4116514f23c1d880b7ec6b305ff",
+    "parts": [
+      [
+        70,
+        "Continuous drift detection",
+        "Two accounts span three Regions. Which service records resource changes continuously?",
+        "AWS Config recorders and rules in all accounts and Regions.",
+        "Security Hub alone records source changes.",
+        "Recorders and rules evaluate resource types; Security Hub monitors posture.",
+        "An aggregator collects findings centrally. Which setup enables source recording?",
+        "Deploy recorders in each in-scope account and Region.",
+        "Use only the aggregator for recording.",
+        "Aggregators centralize compliance data; they do not record sources."
+      ]
+    ]
+  },
+  "2.3/5": {
+    "digest": "71d54a46feedef4f6ade129e071b7db42309755dec7dcefee4ba883c7534fc65",
+    "parts": [
+      [
+        60,
+        "Patch plan by asset type",
+        "A company has 200 EC2 instances. Which tool finds supported vulnerabilities?",
+        "Amazon Inspector",
+        "Systems Manager Patch Manager",
+        "Inspector surfaces supported vulnerabilities in EC2.",
+        "A team has 40 managed nodes needing approved OS patch timing. Which service controls scan and apply?",
+        "Systems Manager Patch Manager",
+        "Amazon Inspector",
+        "Patch Manager controls approved OS and application patches."
+      ]
+    ]
+  },
+  "2.4/0": {
+    "digest": "92a60343babf0ca1d2d5927729639b9d87f5d45e5ab4bd06937223a2b2903227",
+    "parts": [
+      [
+        67,
+        "Data controls by objective",
+        "A service stores classified records. Which control objective applies to storage?",
+        "Encrypt data at rest with controlled key permissions.",
+        "Leave storage unencrypted because access is restricted.",
+        "Storage needs encryption and controlled key permissions.",
+        "A service sends data over two network hops. Which transport control applies?",
+        "Use TLS on required hops.",
+        "Rely on at-rest encryption only.",
+        "Transport hops need TLS, not only at-rest encryption."
+      ]
+    ]
+  },
+  "2.4/1": {
+    "digest": "5f407f7695db60385ffc2c0db398ae6d03c6d97a4a43d19c2375203536b66e4b",
+    "parts": [
+      [
+        67,
+        "Scope and recovery boundary",
+        "If policy approves 1 Region, should backups stay in that Region?",
+        "Yes, keep backups inside the approved Region.",
+        "Cross-Region backups are always allowed.",
+        "Backups must match permitted locations.",
+        "If 2 admins need keys, must both be authorized?",
+        "Yes, only authorized admins may access keys.",
+        "Any operator can access keys.",
+        "Key access needs explicit authorization."
+      ]
+    ]
+  },
+  "2.4/2": {
+    "digest": "49b4e46b385cba3544248a1f76b764bb368ad7eabf9cc77ec34f551e76a987d3",
+    "parts": [
+      [
+        61,
+        "Reconstruct Regulated Activity in AWS",
+        "You must audit S3 object access for 365 days and keep records tamper-evident; which logging should you enable?",
+        "Enable CloudTrail data events for the needed S3 buckets.",
+        "Use only CloudTrail management events.",
+        "Data events capture object-level access.",
+        "You must review 1 Bedrock guardrail evaluation trail and need request linkage; which record type fits only when payload capture is allowed?",
+        "Use supported Bedrock model invocation logging.",
+        "Rely on S3 access logs instead.",
+        "It captures model payloads when permitted."
+      ],
+      [
+        15,
+        "Reconstruct an approval decision",
+        "Where record the approver and approved action?",
+        "Application audit trail",
+        "Aggregate error metric",
+        "An auditor must identify the individual decision.",
+        "How link approval to execution?",
+        "A shared request identifier",
+        "Two unrelated timestamps",
+        "The identifier connects the decision and its effect."
+      ]
+    ]
+  },
+  "2.4/3": {
+    "digest": "da0bc4335676bf4a0a1867b10c3227424662ddd5f8d0eaa919a52dfd91a25e8b",
+    "parts": [
+      [
+        59,
+        "Place data and constrain transfer paths",
+        "A workload stores backups in a new Region; what should be constrained first?",
+        "Service-specific backups and replication.",
+        "Only IAM user names.",
+        "Enforce service-specific controls.",
+        "A Region-deny guardrail blocks one endpoint; what must still be checked?",
+        "Whether data actually lands across paths.",
+        "Only console sign-in location.",
+        "Allowed endpoints can still transfer data."
+      ]
+    ]
+  },
+  "2.4/4": {
+    "digest": "b00c90cf6b93e1aed9662795247da287ee6805e2e174365364ea99e629637017",
+    "parts": [
+      [
+        64,
+        "Own-Control Evidence Collection",
+        "For provider-side assurance, which service should retrieve AWS audit reports?",
+        "AWS Artifact",
+        "AWS Config",
+        "Artifact provides audit reports and agreements.",
+        "If 3 controls need workload evidence, which evidence set should reviewers map?",
+        "Audit Manager, CloudTrail, Config, manual evidence",
+        "Only AWS Artifact reports",
+        "Workload controls use multiple evidence sources."
+      ]
+    ]
+  },
+  "2.4/5": {
+    "digest": "ea4ecdc3dcf0921cdb1c1000e3a2efd03c03cc957f9474d04a8315a8559e98ac",
+    "parts": [
+      [
+        65,
+        "Threat model and validation",
+        "Given a new integration, what should the team update first?",
+        "Model assets, actors, flows, and trust boundaries.",
+        "Jump straight to residual risk only.",
+        "Changes can alter trust boundaries.",
+        "For one new data flow, what mitigation should be chosen?",
+        "A verified mitigation for that scenario.",
+        "Any generic security control.",
+        "Mitigations must be verifiable for the specific scenario."
+      ]
+    ]
+  },
+  "2.5/0": {
+    "digest": "66ad00e7e458bb6e20683b549503ce228703e70c7f03b8f40ba0b7909f555049",
+    "parts": [
+      [
+        65,
+        "Bedrock content control points",
+        "A team receives a user prompt before model invocation. Where should untrusted input be checked?",
+        "Before invocation with guardrails.",
+        "After the model streams tokens.",
+        "Untrusted input is evaluated at the correct point.",
+        "A model streams 20 tokens to a user. When should harmful output be blocked?",
+        "Before sending streamed content.",
+        "Only after the full response completes.",
+        "Streaming content is handled before user delivery."
+      ]
+    ]
+  },
+  "2.5/1": {
+    "digest": "f16d6ef281ff8a10aac6fc3a55679d9e4517d119d1c6c1a27338f584fdf33be9",
+    "parts": [
+      [
+        65,
+        "Separate identity and authority",
+        "A user requests a tool with 3 sensitive actions. Who gets checked for invocation?",
+        "The caller is checked before invoking the agent.",
+        "The model context gets the token.",
+        "Separate inbound identity from outbound authority.",
+        "A delegated login allows 2 scopes. What should the agent request?",
+        "The minimum scopes needed for the task.",
+        "All available scopes for convenience.",
+        "Request only minimum scopes."
+      ]
+    ]
+  },
+  "2.5/2": {
+    "digest": "9fb7936c1aa2cd1799f83e4eedf2311226253a24e08da9a24667fca68dc8adc7",
+    "parts": [
+      [
+        68,
+        "Human approval gate",
+        "A workflow needs human approval before a destructive change. Which workflow type fits?",
+        "Step Functions Standard workflow with callback task",
+        "Step Functions Express workflow without callback",
+        "Uses callback task for human decision and pause",
+        "A decision for 1 proposed action arrives. What must the approver decision match?",
+        "The exact proposed action",
+        "Any similar pending request",
+        "Required for that exact proposal"
+      ]
+    ]
+  },
+  "3.1/0": {
+    "digest": "41a50e04d663f5ec1e6b0e97dc581fe11b09f2a1bb538cd422a2405f11e4e60e",
+    "parts": [
+      [
+        59,
+        "Baseline and serve the tail",
+        "A workload has uncertain spikes and cannot interrupt. Which pricing fits?",
+        "Use On-Demand",
+        "Use Spot",
+        "On-Demand suits uncertain or noninterruptible spikes.",
+        "A workload can checkpoint, retry, and tolerate unavailable capacity. Which pricing fits?",
+        "Use Spot",
+        "Use On-Demand",
+        "Spot fits checkpointable, retryable, interruptible work."
+      ],
+      [
+        58,
+        "Commit on the durable floor",
+        "A durable EC2 baseline spans multiple Regions. Which commitment follows usage best?",
+        "Compute Savings Plan",
+        "Regional EC2 Reserved Instance",
+        "Compute Savings Plans cover eligible EC2 across Regions.",
+        "A stable EC2 family in one Region needs lower rates. Which commitment fits?",
+        "EC2 Instance Savings Plan",
+        "Compute Savings Plan",
+        "Instance Savings Plans trade flexibility for family and Region rates."
+      ],
+      [
+        38,
+        "Capacity versus billing coverage",
+        "An EC2 workload needs unused capacity held in one AZ. Which reservation fits?",
+        "On-Demand Capacity Reservation",
+        "Regional EC2 Reserved Instance",
+        "An On-Demand Capacity Reservation holds matching EC2 capacity in one AZ.",
+        "A steady unit uses 50% of hours at $0.12 On-Demand and $0.08 committed. Which average is cheaper?",
+        "On-Demand is cheaper",
+        "Commitment is cheaper",
+        "At 50%, On-Demand averages $0.06; commitment needs over two-thirds use."
+      ]
+    ]
+  },
+  "3.1/1": {
+    "digest": "0addaf15f6ea641c153f843a7b2307b297d8420ea2fb65a41f7fd6a74f472777",
+    "parts": [
+      [
+        64,
+        "Standard vs Express choice",
+        "A workflow waits 20 minutes for approval. Which service fits best?",
+        "Standard",
+        "Express",
+        "Standard supports long-lived executions and callback tokens.",
+        "A workflow handles 50,000 short requests per minute. Which service fits best?",
+        "Express",
+        "Standard",
+        "Express fits high-volume short workflows and bills requests and duration."
+      ]
+    ]
+  },
+  "3.1/2": {
+    "digest": "d7e1208bad3a9d1c63d6825609069814ba8fbe3451afdfdb21899264f6e9f5da",
+    "parts": [
+      [
+        47,
+        "Lambda Benchmarking Decisions",
+        "A team needs 95 ms p95 and 500 requests/s. Which metric should decide arm64 migration?",
+        "Completed request cost at target latency and throughput.",
+        "Raw CPU benchmark numbers.",
+        "Measure completed work at the required targets.",
+        "A Lambda function runs 2 GB now. Should you increase memory if CPU is the bottleneck?",
+        "Yes, because more memory gives more CPU.",
+        "No, because memory only changes storage.",
+        "Lambda charges by memory and duration; tune carefully."
+      ],
+      [
+        40,
+        "Benchmark Lambda and Graviton on completed work",
+        "A Lambda runs 0.8s at 512 MiB and 0.3s at 1024 MiB. Which setting lowers billed compute from 0.4 to 0.3 GB-seconds while cutting latency?",
+        "1024 MiB",
+        "512 MiB",
+        "Less billed compute and lower latency.",
+        "To benchmark Graviton on completed work, which comparison is valid for representative payloads: same payloads or different payload sizes?",
+        "Same payloads",
+        "Different payload sizes",
+        "Equal payloads isolate architecture and cost."
+      ]
+    ]
+  },
+  "3.1/3": {
+    "digest": "81280ef26cf58ff6d2b091d2bd22f602fd40b63c27597342186ff840a6043767",
+    "parts": [
+      [
+        66,
+        "Validate scaling candidates",
+        "A service shows 80% CPU and 2 GB free memory over a representative window. What should come first?",
+        "Use Compute Optimizer recommendations as candidates.",
+        "Trust CPU alone for the decision.",
+        "Check memory, peak CPU, network, throughput, and p99 latency.",
+        "A workload has predictable spikes and 10-minute warm-up time. Which scaling method fits best?",
+        "Scheduled scaling before the spike.",
+        "Target tracking only after demand rises.",
+        "Schedule capacity early for warming."
+      ],
+      [
+        41,
+        "Protect baseline and overflow",
+        "A queue-backed service needs 3 always-on workers and extra burst capacity. What should stay reliable?",
+        "Keep a Fargate base for the deadline floor.",
+        "Use only Spot for all workers.",
+        "Maintain the availability floor on Fargate.",
+        "A retryable burst can save progress during interruption. Where should overflow go?",
+        "Assign excess throughput to Fargate Spot.",
+        "Move all overflow to On-Demand.",
+        "Handle Spot interruption and retry placement."
+      ]
+    ]
+  },
+  "3.1/4": {
+    "digest": "d345d831f56c903d7397a46022caab42e9d4b44fb29e5ae0e46c8b081d6326ce",
+    "parts": [
+      [
+        71,
+        "Choose the right Bedrock tier",
+        "An app needs interactive traffic with low latency. Which tier fits best?",
+        "Bedrock Standard",
+        "Bedrock Batch",
+        "Standard fits interactive traffic.",
+        "A job can tolerate higher latency and lower throughput. Which tier fits best?",
+        "Bedrock Flex",
+        "Bedrock Standard",
+        "Flex suits supported workloads with higher latency."
+      ]
+    ]
+  },
+  "3.1/5": {
+    "digest": "fe0c890069030e8b6a97478848ae5030d10c687abf4a090d7a8344475c3b68f8",
+    "parts": [
+      [
+        64,
+        "SageMaker hosting mode choice",
+        "A workload needs 24/7 subsecond responses and no idle endpoint time. Which mode fits?",
+        "Real-time endpoint",
+        "Serverless inference",
+        "Real-time endpoints serve continuous low-latency traffic.",
+        "A workload sends sporadic synchronous requests and can absorb cold starts. Which mode fits?",
+        "Serverless inference",
+        "Asynchronous inference",
+        "Serverless suits intermittent synchronous workloads with cold-start tolerance."
+      ]
+    ]
+  },
+  "3.1/6": {
+    "digest": "3806e9eca56bbf8b754bda48dfa777ebbed926ff478d7d35b7af2c5d58eedff2",
+    "parts": [
+      [
+        48,
+        "Bedrock prompt caching decisions",
+        "A 1,200-token prefix repeats 5 times within a 10-minute TTL; should you cache it?",
+        "Yes, cache it",
+        "No, skip caching",
+        "Repeated long prefix can repay write premium",
+        "Need 900 shared tokens and 300 changing tokens; must shared instructions come first?",
+        "Yes, put shared instructions first",
+        "No, put changing input first",
+        "Cacheable prefix must stay stable before variable input"
+      ],
+      [
+        62,
+        "Price repeated prompt prefixes",
+        "Which tokens can yield a cache hit?",
+        "Matching eligible prefix",
+        "Any globally repeated word",
+        "Cache eligibility depends on the prefix.",
+        "What should the cost estimate include?",
+        "Writes, reads and misses",
+        "Only the discounted reads",
+        "Cache writes and misses still incur cost."
+      ]
+    ]
+  },
+  "3.2/0": {
+    "digest": "1872bf5951274696f2639eb93241e72d7b74803cc472b11456319658d12e2435",
+    "parts": [
+      [
+        60,
+        "Separate cache and origin roles",
+        "A site has immutable product images and app APIs. Which paths should use separate behaviors?",
+        "Static images and dynamic API paths should use separate behaviors.",
+        "All paths should share one cache behavior.",
+        "Different behaviors prevent cache key and response leakage issues.",
+        "Private 20-version assets need long-lived caching. Which S3 setup fits best?",
+        "Use S3 with OAC and versioned immutable objects.",
+        "Use public S3 objects with short TTLs.",
+        "Versioning and long TTLs suit immutable private assets."
+      ],
+      [
+        57,
+        "Shield and failover decisions",
+        "An expensive origin sees many regional cache misses. Which option can reduce origin traffic?",
+        "Enable Origin Shield in front of the origin.",
+        "Increase the origin instance size immediately.",
+        "Shield consolidates misses before reaching the origin.",
+        "A GET request fails on the primary origin. Which retry behavior is supported?",
+        "Fail over GET, HEAD, or OPTIONS to a secondary origin.",
+        "Fail over POST requests to a secondary origin.",
+        "Only GET, HEAD, or OPTIONS are eligible for failover."
+      ]
+    ]
+  },
+  "3.2/1": {
+    "digest": "82ddf971298463d867f0a5a28976d8f85a0897e9efcc13300335a99492be36d7",
+    "parts": [
+      [
+        68,
+        "Count every billed boundary",
+        "A 500 GB flow crosses a NAT gateway in the same AZ; what charges apply?",
+        "NAT processing and any fixed hourly charge.",
+        "Only S3 endpoint charges.",
+        "NAT processing is billed; same-AZ routing matters.",
+        "A same-Region S3 access uses a gateway endpoint; what processing charge applies?",
+        "No NAT processing charge.",
+        "NAT processing charge applies.",
+        "Same-Region S3 gateway endpoints avoid NAT processing."
+      ],
+      [
+        54,
+        "Preserve useful cross-AZ paths",
+        "Should routine traffic cross AZs when a same-AZ path exists?",
+        "No, remove needless crossings.",
+        "Yes, always cross AZs.",
+        "Needless crossings should be removed.",
+        "At 730 hours, when does one cross-AZ hop break even?",
+        "At 3,285 billed GB.",
+        "At 2,000 billed GB.",
+        "One billed GB at $0.01; extra gateway costs $0.045/hour."
+      ]
+    ]
+  },
+  "3.2/2": {
+    "digest": "a29423d81d887f33e5ef654b3c34154c2955e4b1e0d7fd3f7b7f60c70ed9d2ed",
+    "parts": [
+      [
+        44,
+        "Scope and cost planning for replication",
+        "A bucket has objects in two prefixes. Which prefixes should replication rules cover?",
+        "Only required prefixes.",
+        "All bucket prefixes.",
+        "Replication should target only required prefixes.",
+        "A destination copy must be available in 5 days. Which feature helps?",
+        "Enable Replication Time Control.",
+        "Use S3 Batch Replication only.",
+        "Replication Time Control supports timing needs."
+      ]
+    ]
+  },
+  "3.2/3": {
+    "digest": "69a9feb16976180d6ed6c663ae38e989f372d019020177b99d54d72ad82bfa14",
+    "parts": [
+      [
+        70,
+        "Price global writes",
+        "A second Region receives replicated writes. Include…",
+        "Replica write cost",
+        "Only source reads",
+        "The regional replica consumes capacity.",
+        "What storage quantity grows?",
+        "Regional copies of the table",
+        "One global shared copy",
+        "Each replica stores data."
+      ],
+      [
+        24,
+        "DynamoDB replica cost vs backup tradeoff",
+        "You need one active Region, can accept 6-hour recovery, and must minimize monthly cost. Which design fits best?",
+        "Use one active table plus on-demand backups and restore.",
+        "Keep 3 live replicas across Regions.",
+        "Single-Region apps can restore instead of paying replicas.",
+        "You need near-zero recovery and 2 active Regions for 24/7 global users. Which design fits best?",
+        "Keep live replicas in both Regions.",
+        "Use one Region and daily backups only.",
+        "Global low-RTO apps need live replicas, not restores."
+      ]
+    ]
+  },
+  "3.2/4": {
+    "digest": "0b412c1ee641cfe76af907ca91e7b7a0b7c0a6d76236e1116d69e3b7ed6b7f11",
+    "parts": [
+      [
+        69,
+        "Routed connectivity or private service access",
+        "Two VPCs need transitive routing and shared access to many networks. Which design fits?",
+        "Transit Gateway",
+        "PrivateLink",
+        "Transit Gateway provides transitive network routing.",
+        "A consumer and provider have overlapping CIDRs and need one private service. Which design fits?",
+        "PrivateLink",
+        "Transit Gateway",
+        "PrivateLink works with overlapping CIDRs."
+      ],
+      [
+        41,
+        "Centralized inspection cost tradeoff",
+        "A low-volume workload needs one private service and no routed network access. Which design fits?",
+        "Centralized endpoint VPC",
+        "Transit Gateway",
+        "One service needs no routed access.",
+        "High-volume flows cross AZs and transit centrally. What cost trend is likely?",
+        "Higher total cost",
+        "Lower total cost",
+        "Transit and AZ crossings can raise costs."
+      ]
+    ]
+  },
+  "3.2/5": {
+    "digest": "847929f312624cfb632ee49c96cabf5d10ea7627784c5d826cde2b65054f55ca",
+    "parts": [
+      [
+        59,
+        "Keep the index local",
+        "Before using a geographic inference profile, verify…",
+        "All potential destinations are approved",
+        "Only the source Region is approved",
+        "Inference may execute in a destination Region.",
+        "What needs moving to route model inference?",
+        "Only the inference request",
+        "The entire document index",
+        "The app can retrieve documents locally."
+      ],
+      [
+        38,
+        "Route inference while keeping the surrounding stack in place",
+        "A model in us-east-1 processes 2,000 requests/min and pulls 3 MB context per request from eu-west-1. Which choice best reduces cross-Region traffic without moving the stack?",
+        "Keep the context store in us-east-1 near the app",
+        "Leave context in eu-west-1 and add a cache",
+        "Retrieval traffic should stay close to the invoker",
+        "An app sends 500 outputs/hour to a database in another Region and calls a local API. What should be moved for lower cross-Region traffic?",
+        "Store outputs close to the application",
+        "Keep outputs remote; only scale the API",
+        "Storage traffic is one of the counted cross-Region flows"
+      ]
+    ]
+  },
+  "3.3/0": {
+    "digest": "6b50ea432a3b2e4ee1406d6ae81b7c6fe8519d4f4add567155d66e3c0dedf83e",
+    "parts": [
+      [
+        65,
+        "Define billing keys first",
+        "A team has 1 shared account and 3 teams. Which control assigns broad ownership?",
+        "account and OU structure",
+        "resource tags only",
+        "Broad ownership uses accounts and OUs.",
+        "A template creates 2 resources. Where should 2 tags be placed?",
+        "infrastructure templates and create operations",
+        "only after deployment",
+        "Place tags in templates and supported create calls."
+      ],
+      [
+        34,
+        "Activate and measure cost tags",
+        "Management account defines 2 cost keys. What must happen before spend analysis?",
+        "activate keys and wait for propagation",
+        "delete unused keys immediately",
+        "Activation needs propagation time.",
+        "A resource had 1 tag value in March. Which period can be backfilled?",
+        "eligible historical period with that value",
+        "any past period without tags",
+        "Backfill needs the tag value during that period."
+      ]
+    ]
+  },
+  "3.3/1": {
+    "digest": "6be2dcb08d7b7d0ec51ec95f9171aa992378b439c0f1e1e86577fb948d8ef7c3",
+    "parts": [
+      [
+        71,
+        "Choose the billing view for interactive analysis",
+        "A report needs interactive filtering by service, linked account, tag, and cost category.",
+        "Use Cost Explorer.",
+        "Use AWS Data Exports CUR 2.0.",
+        "Cost Explorer supports interactive views and forecasts.",
+        "A scheduled Athena job needs granular rows in S3.",
+        "Use AWS Data Exports CUR 2.0.",
+        "Use Cost Explorer.",
+        "CUR 2.0 writes granular billing rows to S3 for analytics."
+      ],
+      [
+        27,
+        "Use amortized effective cost",
+        "A three-month report must spread a Savings Plan across covered usage.",
+        "Use amortized effective cost.",
+        "Use unblended cost.",
+        "Amortized effective cost spreads commitments and allocates usage.",
+        "A reconciliation must include credits, refunds, taxes, and shared fees.",
+        "Reconcile totals explicitly.",
+        "Ignore credits and taxes.",
+        "Those items need explicit reconciliation."
+      ]
+    ]
+  },
+  "3.3/2": {
+    "digest": "6990183b17205f6aae083c4187d72f5a5ea8e2f8595dfa84ec13ef9192f1e98f",
+    "parts": [
+      [
+        61,
+        "Normalize tag values and enforce keys",
+        "You have 20 member-account creates; which control normalizes allowed tag values?",
+        "Organizations tag policies.",
+        "AWS Config required-tags.",
+        "Tag policies control values and key capitalization.",
+        "A new supported create API must include one tag key; which control blocks omission?",
+        "SCP with request-tag condition.",
+        "AWS Config required-tags.",
+        "SCP can require the tag on create."
+      ],
+      [
+        21,
+        "Detect tag drift",
+        "Which control finds existing resources missing tags?",
+        "AWS Config rule",
+        "A naming convention alone",
+        "Detection evaluates deployed resource state.",
+        "Which control blocks supported creates missing required request tags?",
+        "An SCP deny condition",
+        "A retrospective cost report",
+        "Preventive controls act during the request."
+      ]
+    ]
+  },
+  "3.3/3": {
+    "digest": "599e7e2c58e690a8354b33baf01d3df7f35bae07d43d59ba25ca1a40beb187d8",
+    "parts": [
+      [
+        64,
+        "Shared spend split",
+        "A shared bucket totals $12,000. A 70/30 split is needed. What amounts reconcile the two owners?",
+        "$8,400 and $3,600",
+        "$6,000 and $6,000",
+        "70% and 30% of $12,000",
+        "A shared bucket must feed a custom ledger. Which method should build equivalent rules?",
+        "Build equivalent rules in the CUR pipeline",
+        "Use only the console split view",
+        "Custom analyses or ledgers need pipeline rules"
+      ],
+      [
+        51,
+        "Split parent cost safely",
+        "Shared spend is $12,000. Split cost allocation data exists for EKS pods. What should reconciliation avoid?",
+        "Adding both parent and child amounts",
+        "Keeping only the parent amount",
+        "Use the split allocation to decompose parent cost",
+        "Finance wants team consumption reported, not internal expense. Which report type fits?",
+        "Showback reports what each team consumed",
+        "Chargeback posts an internal expense",
+        "Showback is consumption reporting"
+      ]
+    ]
+  },
+  "3.3/4": {
+    "digest": "eeab20f254d71e4fd16548c25cd5dacead5335996964c42f87d482967908d083",
+    "parts": [
+      [
+        79,
+        "Shared inference cost attribution",
+        "A shared Bedrock model has cost allocation tags. Which application routing should separate spend?",
+        "Use separately tagged application inference profiles.",
+        "Use one untagged shared endpoint.",
+        "Profiles enable consumer-level cost attribution.",
+        "Billing export shows cache writes and reads. Which reconciliation source gives request IDs?",
+        "Invocation logs provide request IDs and token counts.",
+        "CUR rows provide request IDs.",
+        "Invocation logs capture request-level identifiers."
+      ]
+    ]
+  },
+  "3.3/5": {
+    "digest": "3e32e56c568d9d0b399f66827998a1b65b7489e8d2ef2073294ccd61ada71d39",
+    "parts": [
+      [
+        61,
+        "Set an alert for the right question",
+        "Warn at a forecast monthly spend ceiling. Use…",
+        "AWS Budgets",
+        "A CPU alarm",
+        "A budget evaluates planned spending limits.",
+        "Which detector notices atypical spending?",
+        "Cost Anomaly Detection",
+        "A fixed utilization target",
+        "It looks for deviations from expected spend."
+      ],
+      [
+        17,
+        "Contain spend at the right layer",
+        "A runaway job must be bounded immediately. Rely on…",
+        "An operational limit on the workload",
+        "A future billing alert alone",
+        "Billing records can arrive after the spend.",
+        "An approved runbook can disable jobs. Scope it to…",
+        "The affected workload",
+        "Every production role",
+        "Containment should limit collateral impact."
+      ]
+    ]
+  },
+  "3.4/0": {
+    "digest": "26540f803e7833cb3f3139df42c6bfd2506f00fb117870557a212943727f9799",
+    "parts": [
+      [
+        80,
+        "Tiering and recovery choices",
+        "A 90 KB object has changing access patterns; which S3 storage choice fits?",
+        "S3 Intelligent-Tiering.",
+        "S3 Glacier Deep Archive.",
+        "Eligible, variable access; 90 KB stays in Frequent Access.",
+        "A 500 GB object needs predictable archival access; which transition fits immediate reads?",
+        "S3 Glacier Instant Retrieval.",
+        "S3 Glacier Flexible Retrieval.",
+        "Instant Retrieval serves immediate reads without restore."
+      ]
+    ]
+  },
+  "3.4/1": {
+    "digest": "a6b4bc9de3c8cbab4f3e69049509d6a6d8d77570e39e3afd7deaadc27462fde8",
+    "parts": [
+      [
+        60,
+        "EFS cold-file tiering decisions",
+        "For 18-month inactive files, choose lower storage with some first access latency?",
+        "Use EFS lifecycle management to IA or Archive.",
+        "Keep all files in Standard.",
+        "Inactive files can transition to cheaper tiers.",
+        "For files accessed three times yearly, choose Archive?",
+        "Use Archive for those files.",
+        "Keep those files in Standard.",
+        "Archive suits files accessed a few times a year."
+      ]
+    ]
+  },
+  "3.4/2": {
+    "digest": "406bfbbf35b0c6397aedc818909766945a0331f81fd0fd61b63c7bc4f596d067",
+    "parts": [
+      [
+        74,
+        "Separate storage and performance sizing",
+        "A database needs 400 GiB and 6,000 baseline IOPS. Which volume choice fits gp2?",
+        "A 2,000 GiB gp2 volume.",
+        "A 400 GiB gp2 volume.",
+        "gp2 baseline is 3 IOPS per GiB.",
+        "A workload needs 400 GiB and 3,000 IOPS. Which gp3 setting is enough?",
+        "400 GiB with default gp3 performance.",
+        "2,000 GiB gp2 for higher baseline IOPS.",
+        "gp3 already includes 3,000 IOPS."
+      ],
+      [
+        33,
+        "Provision only needed extras on gp3",
+        "A workload uses 400 GiB and needs more than 3,000 IOPS. What should be sized separately on gp3?",
+        "Add only the needed extra IOPS.",
+        "Increase volume size for all performance.",
+        "gp3 separates capacity from IOPS.",
+        "A workload needs higher throughput than 125 MiB/s. What should be provisioned?",
+        "Add only the needed extra throughput.",
+        "Use gp2 burst behavior instead.",
+        "gp3 allows separate throughput provisioning."
+      ]
+    ]
+  },
+  "3.4/3": {
+    "digest": "e759a414c46a142ef4973ce30268f935c437f7d37329dd0466b4c7feb7d37605",
+    "parts": [
+      [
+        62,
+        "Database Cost Commit Choices",
+        "We need steady RDS db.m6i.large compute for 1 year and expect no service changes. Which commitment should we choose?",
+        "RDS Reserved DB Instances",
+        "Database Savings Plan",
+        "Best for steady instance compute only.",
+        "We need Aurora usage that can drop to 0 ACUs and resume later, with possible connection limits. Which mode fits?",
+        "Aurora Serverless v2",
+        "Aurora provisioned",
+        "Only serverless can pause near zero ACUs."
+      ],
+      [
+        36,
+        "Calculate an Aurora pricing change",
+        "Standard costs $1,400 plus $600 I/O. What is the total?",
+        "$2,000",
+        "$1,400",
+        "Include separately billed requests.",
+        "I/O-Optimized totals $1,750. Monthly savings? ",
+        "$250",
+        "$600",
+        "Subtract the full alternative bill from $2,000."
+      ]
+    ]
+  },
+  "3.4/4": {
+    "digest": "6c316ec75fdca24e467e1a55da722f6ffef2e3ee86c587b413a9a73fdb2ae04f",
+    "parts": [
+      [
+        67,
+        "Choose DynamoDB capacity mode",
+        "A workload has irregular traffic. Which capacity mode fits best?",
+        "On-demand capacity mode",
+        "Provisioned capacity mode",
+        "Irregular traffic favors on-demand.",
+        "A workload has steady measurable traffic for 12 months. Which mode fits best?",
+        "Provisioned capacity mode with Auto Scaling",
+        "On-demand capacity mode",
+        "Steady measurable traffic favors provisioned capacity with Auto Scaling."
+      ]
+    ]
+  },
+  "3.4/5": {
+    "digest": "a7c2443c7d3decb053515e968b0c92cab526d9cefc27e5aaebc1aabd84815fbc",
+    "parts": [
+      [
+        70,
+        "Backup retention and copies",
+        "A 2-hour RPO and 7-day restores are required; which service fits policy-based copies?",
+        "AWS Backup",
+        "Amazon Data Lifecycle Manager",
+        "AWS Backup handles policy and supported copies.",
+        "A 30-day EBS-only snapshot schedule is needed; which service fits volume-focused management?",
+        "Amazon Data Lifecycle Manager",
+        "AWS Backup",
+        "DLM is for EBS snapshots and EBS-backed AMIs."
+      ],
+      [
+        25,
+        "Archive choice versus frequency",
+        "You need many archived recovery points; which storage choice may cost more?",
+        "Frequent archived points can cost more.",
+        "Incremental snapshot chains always cost more.",
+        "Frequent archived points add 90-day charges.",
+        "A restore may need up to 72 hours; which action should be tested?",
+        "Restore tests against recovery time objective.",
+        "Only backup copy frequency matters.",
+        "Test restores to meet recovery time objective."
+      ]
+    ]
+  },
+  "3.4/6": {
+    "digest": "bc2ed1433f04b02808ddbd2afff0156a20256e52910d639d19615bfd67c6308f",
+    "parts": [
+      [
+        65,
+        "Control telemetry cost upstream",
+        "A 1,000 GB/month pipeline can drop 600 GB before charges. What should happen first?",
+        "Filter low-value events in the application, collector, or pipeline.",
+        "Reduce retention only after ingestion.",
+        "Cheaper before ingestion saves ingestion cost.",
+        "A team needs operational counts from logs without full queries. What should be used?",
+        "CloudWatch metric filters on retained logs.",
+        "Custom metrics from every raw event.",
+        "Aggregate counts come from retained logs."
+      ],
+      [
+        50,
+        "Retention and archive tiers",
+        "A log group keeps data longer than needed. What should change?",
+        "Set log group retention based on need.",
+        "Increase scan limits for old logs.",
+        "Retention changes storage charged after ingestion.",
+        "Compliance records can wait for query delays. What should receive them?",
+        "A cheaper supported archive tier.",
+        "A faster hot storage tier.",
+        "Supported archive tier fits delayed queries."
+      ]
+    ]
+  },
+  "4.1/0": {
+    "digest": "46be07ace6012a0b2de965bc8a4006cbf3b62c463bad222bf99cab1b349f2989",
+    "parts": [
+      [
+        75,
+        "Find a migration wave boundary",
+        "Two services make latency-sensitive synchronous calls. Move them…",
+        "Together when separation breaks latency",
+        "Independently by instance size",
+        "Cross-site latency can violate requirements.",
+        "Which evidence exposes periodic coupling?",
+        "Traces from a full business cycle",
+        "One quiet-hour sample",
+        "Batch jobs may run only at month end."
+      ],
+      [
+        44,
+        "Map workloads before waves",
+        "For a 3-tier app with DB and app tightly coupled, and hybrid latency cannot be tolerated, during wave 1 of 4, what should you do?",
+        "Move the whole stack together in one wave.",
+        "Split database and app across waves.",
+        "Coupling and latency argue against separation.",
+        "For a shared identity service used by 8 apps, compatibility is proven, the target is ready, and the cutover window is 2 hours, what should you do?",
+        "Migrate the identity service first.",
+        "Leave identity until the last wave.",
+        "Foundations first reduce downstream blockers."
+      ]
+    ]
+  },
+  "4.1/1": {
+    "digest": "c2d1b22b13ab14d3a35a005929320a9772c2c8b9640d0c43326b93224fad7b6e",
+    "parts": [
+      [
+        68,
+        "Rehearse a server rehost",
+        "Which mechanism seeds an EC2 recovery image?",
+        "Block-level replication",
+        "Daily manual configuration exports",
+        "Replication copies source disk changes.",
+        "Before production cutover, launch…",
+        "An isolated test instance",
+        "A second production writer",
+        "The test validates startup without taking traffic."
+      ],
+      [
+        42,
+        "AWS MGN Production Cutover and Rollback",
+        "At production cutover, what 4-step sequence should you follow before redirecting traffic?",
+        "Quiesce source writes, verify replication current, launch and validate target, then redirect traffic.",
+        "Redirect traffic first, then quiesce writes and stop replication immediately.",
+        "Avoids data loss and missed final writes.",
+        "After target cutover, what must rollback plan address if 2 writes were already accepted by the target?",
+        "Rollback must define how to handle those writes before finalizing cutover.",
+        "Ignore target writes; finalize cutover immediately after redirecting traffic.",
+        "Accepted target writes need explicit rollback handling before finalization."
+      ]
+    ]
+  },
+  "4.1/2": {
+    "digest": "a7447638e727dcda9e7ae0e81bb0e2946408512cd03a16dc18f85d994bc6357e",
+    "parts": [
+      [
+        65,
+        "Keep changes during database migration",
+        "Which DMS mode captures writes during the initial copy?",
+        "Full load and CDC",
+        "Full load only",
+        "CDC captures changes after the baseline.",
+        "What should you assess separately?",
+        "Schema and stored routines",
+        "Only table sizes",
+        "Heterogeneous targets may require conversion."
+      ],
+      [
+        43,
+        "Cutover and Replication Planning for Database Migration",
+        "When should you switch application writes during a full load plus CDC migration, after source writes stop and target catches up, or before verification?",
+        "After source writes stop, target catches up, then switch writes.",
+        "Switch writes before stopping source writes.",
+        "Safe cutover follows catch-up and verification.",
+        "During a 4-hour lag and a 2-hour outage risk, what two capacities must cover the interruption: source log retention and replication network capacity, or application CPU and storage only?",
+        "Source log retention and replication network capacity.",
+        "Application CPU and storage only.",
+        "They must absorb lag and interruption safely."
+      ]
+    ]
+  },
+  "4.1/3": {
+    "digest": "06caba75483d673daf8174579fd2d08c99da333e78f1df61e84c9f6715b05603",
+    "parts": [
+      [
+        68,
+        "DataSync file migration sequencing",
+        "When moving 3 TB from SMB to FSx, choose a tool supporting file transfers?",
+        "AWS DataSync",
+        "Amazon CloudFront",
+        "Supports SMB to FSx file transfer.",
+        "For 2,000 files, which metadata must be preserved for clients?",
+        "Permissions and required metadata",
+        "Only timestamps",
+        "Clients need permissions and other needed metadata."
+      ]
+    ]
+  },
+  "4.1/4": {
+    "digest": "05394e7e35c59ab7f517c76c01729203bd93dfb1efcaba8456e32cbe41758d6f",
+    "parts": [
+      [
+        70,
+        "Replatform with minimal compatibility changes",
+        "A 500-GB MySQL 8 application needs fewer compatibility changes. Which database choice fits best?",
+        "RDS on the same engine.",
+        "Aurora without testing.",
+        "Same engine usually minimizes changes.",
+        "A 24x7 containerized service needs no host management. Which platform fits best?",
+        "Amazon ECS on Fargate.",
+        "Self-managed EC2 hosts.",
+        "Fargate removes host maintenance."
+      ],
+      [
+        39,
+        "Lambda fit for bounded handlers",
+        "A 2-second handler with few dependencies needs no host management. Which service fits best?",
+        "AWS Lambda.",
+        "Amazon ECS on Fargate.",
+        "Short bounded handlers can fit Lambda.",
+        "A 20-session app stores state locally. What must be checked first?",
+        "Where sessions live.",
+        "Only execution time.",
+        "Session location can break Lambda."
+      ]
+    ]
+  },
+  "4.1/5": {
+    "digest": "eaf6f56eea98fb0a036a7ad721f2c9d0bc1c84b396c9e18d2055be750c66207c",
+    "parts": [
+      [
+        70,
+        "Incremental Route Strangler",
+        "A monolith handles orders and returns. Which capability moves behind a routing layer first?",
+        "Orders route only.",
+        "Move both capabilities at once.",
+        "One capability moves at a time.",
+        "A 90-day release cycle demands independence. Which boundary supports separate releases?",
+        "Clear data ownership.",
+        "Shared tables across services.",
+        "Release independence needs clear boundaries."
+      ],
+      [
+        16,
+        "Event-Driven Serverless with Retries",
+        "A serverless billing step receives duplicate events. What design must handle that risk?",
+        "Idempotent processing.",
+        "Assume exactly once delivery.",
+        "Duplicates require safe retries.",
+        "A notification task is bounded and event-driven. What implementation can suit it?",
+        "Serverless implementation.",
+        "Stateful monolith process.",
+        "It suits bounded event-driven work."
+      ]
+    ]
+  },
+  "4.1/6": {
+    "digest": "87485ee23ed05791d00f64c427cd103f5f6bce12ca67c85754d5625d02d1b0bd",
+    "parts": [
+      [
+        69,
+        "Inventory-first modernization",
+        "For 3 online transactions, what should be inventoried first?",
+        "Code and dependencies across transactions, batch, data, integrations.",
+        "Only database tables and nothing else.",
+        "Code inventory is the starting point.",
+        "If preserving architecture, what planning step helps with 2 programs?",
+        "Use functional decomposition and migration planning.",
+        "Jump directly to refactoring.",
+        "AWS Transform supports decomposition and planning."
+      ],
+      [
+        26,
+        "Behavioral parity validation",
+        "After converting 1 batch run, what must be checked for parity?",
+        "Conversion, encoding, precision, reconciliation, restart behavior.",
+        "Only screen colors and user permissions.",
+        "Those checks validate reworked data and batch behavior.",
+        "With 2 domains changing, how should rollout be staged?",
+        "Stage by domain with coexistence and cutover boundaries.",
+        "Convert all domains at once without boundaries.",
+        "Boundaries reduce risk when dependencies allow."
+      ]
+    ]
+  },
+  "4.2/0": {
+    "digest": "34801969b5ccf577d59ec8831ac524b9014c4242330502bef3d55171edbe7e11",
+    "parts": [
+      [
+        75,
+        "Recovery Objective Choice",
+        "A service needs 2-hour restoration. Which metric defines that limit?",
+        "RTO",
+        "RPO",
+        "RTO measures maximum acceptable restore time.",
+        "A service can lose 15 minutes of data. Which metric defines that loss?",
+        "RPO",
+        "RTO",
+        "RPO measures maximum acceptable data loss time."
+      ],
+      [
+        56,
+        "Recovery Architecture Selection",
+        "A team keeps protected data and rebuilds servers on demand. Which recovery architecture fits?",
+        "Backup and restore",
+        "Warm standby",
+        "It restores or rebuilds from protected data.",
+        "A team runs core data services but needs more infrastructure before serving. Which architecture fits?",
+        "Pilot light",
+        "Backup and restore",
+        "Pilot light keeps core data services, then scales up."
+      ]
+    ]
+  },
+  "4.2/1": {
+    "digest": "776200e3d63106f65986c6f333a561d3253891dbf75f0c93d0a48189a633d4f7",
+    "parts": [
+      [
+        62,
+        "Rehearse replicated server recovery",
+        "What should the source replicate continuously?",
+        "Disk changes",
+        "Only VM names",
+        "Recovery uses replicated disk contents.",
+        "Where should a drill boot recovered servers?",
+        "An isolated recovery network",
+        "The live production subnet immediately",
+        "Isolation prevents conflicting traffic and writes."
+      ],
+      [
+        19,
+        "Continuous replication cutover and failback",
+        "A pilot runs 40 servers on the recovery site. Traffic must shift in 15 minutes. What must be planned explicitly?",
+        "Traffic cutover and failback with reverse updates",
+        "Replication alone never handles traffic direction.",
+        "The passage requires explicit cutover and failback planning.",
+        "A team changes 8 apps during failover. Primary must later receive those changes. What must be designed?",
+        "A backflow path for recovery-site updates",
+        "Only the first cutover needs planning.",
+        "Updates must return to primary explicitly."
+      ]
+    ]
+  },
+  "4.2/2": {
+    "digest": "d43444a98a41001018f3eb0b9fdd47d6ce4f014afc0da4831ce3c5eb24ad5796",
+    "parts": [
+      [
+        70,
+        "Executable recovery planning",
+        "A resilience assessment shows estimated RTO gaps. What should the team use those estimates for?",
+        "Inputs to planning",
+        "Treat them as final achieved recovery times",
+        "Assessment estimates guide recovery planning, not final performance.",
+        "A runbook has restart steps. What execution design should it include?",
+        "Least-privilege roles and safe retry or abort behavior",
+        "Broad admin access and automatic endless retries",
+        "Runbooks need controlled roles, prechecks, escalation, and safe failure handling."
+      ]
+    ]
+  },
+  "4.2/3": {
+    "digest": "b7c3543c7c969ca67712a1dc4bfd2f3e1fc80243fd0c9be47cd6c308855c0e6b",
+    "parts": [
+      [
+        71,
+        "Switch the writer safely",
+        "Before promoting the standby, protect against…",
+        "Concurrent writers",
+        "A slow dashboard",
+        "An unfenced primary can accept conflicting writes.",
+        "After promotion, validate…",
+        "A representative write transaction",
+        "DNS resolution alone",
+        "The target must support real writes."
+      ],
+      [
+        26,
+        "Regional Failover and Write Promotion",
+        "A 2-region app must fail over in 1 minute. Before promoting Region B, what must you do to avoid split writes?",
+        "Fence the former writer first.",
+        "Promote both Regions at once.",
+        "Prevents undesired routing and dual writers.",
+        "A 3-node cluster must move writes to a new primary. What rule should guide the cutover before traffic starts writing there?",
+        "Use a single-writer plan.",
+        "Keep both writers active briefly.",
+        "Safety rules need one writer, then promotion."
+      ]
+    ]
+  },
+  "4.2/4": {
+    "digest": "f07c6ddb3e03450c69af418652b59d91b114d93ba1112b0ba08f34fcb8f1cc5f",
+    "parts": [
+      [
+        66,
+        "Time recovery at the user boundary",
+        "Which event ends an RTO measurement?",
+        "Successful customer transaction",
+        "First healthy host",
+        "Customer recovery includes dependencies.",
+        "Which timestamps measure observed data loss?",
+        "Failure and last recoverable write",
+        "Failover initiation and DNS update",
+        "The gap describes the recovery point."
+      ],
+      [
+        20,
+        "Measure Recovery and Verify Return Path",
+        "For 2 resilience drills, which approach is best: rely only on Resilience Hub recommendations, or run AWS Fault Injection Service experiments and record observations?",
+        "Run AWS Fault Injection Service experiments, then validate results during the drills.",
+        "Rely only on Resilience Hub recommendations.",
+        "Drill observations validate the outcome; recommendations alone are insufficient.",
+        "After 3 failover tests, what should you confirm first: service restart speed, or the return path to normal operation?",
+        "Confirm the return path to normal operation.",
+        "Confirm only restart speed.",
+        "The passage says to measure recovery and test return path."
+      ]
+    ]
+  },
+  "4.2/5": {
+    "digest": "4e7e63bdc9314cae9cfffc852e67a972e4e0311b54a63c0cbc36bd96d65d6709",
+    "parts": [
+      [
+        70,
+        "Recover the whole container workload",
+        "A secondary EKS cluster cannot pull its application. What is missing?",
+        "Accessible container image",
+        "Extra worker capacity",
+        "Compute cannot run an unavailable image.",
+        "What should a recovery drill exercise?",
+        "Secrets, networking and data dependencies",
+        "Only pod scheduling",
+        "A running pod can still fail its business request."
+      ],
+      [
+        15,
+        "Active-active recovery inputs",
+        "For a 2-Region app, what must recovery Region do if source Region is unavailable?",
+        "Pull images and serve traffic independently",
+        "Only store backups; keep serving source Region",
+        "Recovery must run without the source Region.",
+        "For a 1-cluster workload, what 2 capabilities should be validated before failover?",
+        "Image pull and traffic serving in recovery Region",
+        "Only DNS health checks and log access",
+        "It verifies both dependency and user access."
+      ]
+    ]
+  },
+  "4.3/0": {
+    "digest": "48d7e5272bccdbd8cc50e4a52eebcec749b4af405b6f331b68ed72e9d4a304d5",
+    "parts": [
+      [
+        60,
+        "Centralize backup policy",
+        "For 4 accounts in one OU, which policy sets schedules and retention centrally?",
+        "AWS Organizations backup policy",
+        "Per-account manual backup plans",
+        "It centralizes schedules and retention.",
+        "For 2 tagged databases, which selection method applies consistently?",
+        "Tag-based backup selection",
+        "Manual instance-by-instance selection",
+        "Backup policies can use tag-based selections."
+      ],
+      [
+        24,
+        "Separate recovery permissions",
+        "When copying 1 backup cross-account, what must you configure in the destination vault?",
+        "Vault policy, source permissions, usable encryption keys",
+        "Only workload IAM permissions",
+        "Cross-account copies need vault policy and keys.",
+        "If 1 recovery account is inaccessible, what should be tested?",
+        "Role and keys in the recovery account",
+        "Source-account console access",
+        "Test the recovery account’s role and keys."
+      ]
+    ]
+  },
+  "4.3/1": {
+    "digest": "535f6756a3b71beb3d5715752c10c61a138122f87a0bba49c4a2ffb55fa2f1a5",
+    "parts": [
+      [
+        73,
+        "Customer-visible failover timing",
+        "How should recovery be measured across representative locations?",
+        "Use synthetic transactions.",
+        "Rely only on health check status.",
+        "Synthetic transactions show unusable and successful recovery timing.",
+        "What should be checked after restore?",
+        "Data used by the restored transaction.",
+        "Only DNS cache expiry.",
+        "Confirm recovered data and sustained performance."
+      ]
+    ]
+  },
+  "4.3/2": {
+    "digest": "8ccec11c2983014c872a2d826866f43ccbefd62c861e55b87dc5e827d96285d5",
+    "parts": [
+      [
+        59,
+        "Zone health and failover",
+        "During a two-AZ outage, what should remove failed targets automatically?",
+        "Health checks",
+        "Manual ticket review",
+        "Health checks detect failed targets.",
+        "If scale-out control plane is unavailable, what capacity should remain?",
+        "Enough pre-existing capacity",
+        "Unlimited burst capacity",
+        "Absorbs one zone loss."
+      ],
+      [
+        29,
+        "Queue retry protection",
+        "With 500 queued requests, what can absorb a short capacity drop?",
+        "Queues",
+        "Unlimited parallel retries",
+        "Queues buffer short changes.",
+        "For side effects, what retry design avoids synchronized storms?",
+        "Bounded retries with backoff and jitter",
+        "Immediate infinite retries",
+        "Reduces retry storms."
+      ]
+    ]
+  },
+  "4.3/3": {
+    "digest": "7564eb83112b9f1cc8566b21872bdfe323beac68ea675892d9862e99a9526afc",
+    "parts": [
+      [
+        67,
+        "S3 Object Lock retention choice",
+        "A versioned bucket needs immutable retention until day 30. Which mode fits?",
+        "Compliance retention",
+        "Governance retention",
+        "Compliance blocks deletion until expiry, even from root.",
+        "A versioned bucket needs authorized bypass before day 30. Which mode fits?",
+        "Governance retention",
+        "Compliance retention",
+        "Governance allows authorized bypass."
+      ],
+      [
+        34,
+        "Recovery-point lock and restore readiness",
+        "A protected recovery point must survive deletions in a vault. Which lock applies?",
+        "AWS Backup Vault Lock",
+        "Amazon EBS snapshot lock",
+        "Vault Lock protects recovery points in a backup vault.",
+        "A protected EBS snapshot needs immutability. Which lock applies?",
+        "Amazon EBS snapshot lock",
+        "AWS Backup Vault Lock",
+        "Snapshot lock protects individual EBS snapshots."
+      ]
+    ]
+  },
+  "4.3/4": {
+    "digest": "8322759eaa220f8b87a58fb6adc417964e963fce82b484ed0263e6a2280ac44a",
+    "parts": [
+      [
+        64,
+        "Set a fault experiment’s boundary",
+        "What defines healthy behavior before disruption?",
+        "Measurable steady-state hypothesis",
+        "The fault action itself",
+        "A hypothesis gives the experiment a testable outcome.",
+        "Which control ends an unsafe run?",
+        "Configured stop condition",
+        "The experiment name",
+        "A monitored threshold can halt further disruption."
+      ],
+      [
+        19,
+        "Interpret the fault experiment",
+        "All hosts restarted. What else must recover?",
+        "The measured customer outcome",
+        "The experiment dashboard alone",
+        "Infrastructure recovery does not prove service recovery.",
+        "Before widening the next experiment, verify…",
+        "Recovery targets, cleanup and approved scope",
+        "Only that a previous run ended",
+        "Wider disruption deserves its own bounded plan."
+      ]
+    ]
+  },
+  "5.1/0": {
+    "digest": "234e4c49da91af75fca7fcec0ef5a018410fbac348f94fe853018a88be5131b8",
+    "parts": [
+      [
+        67,
+        "Synthesize and review changes",
+        "A team has 3 reusable constructs and loops. What should be reviewed?",
+        "Construct code and deployment diff.",
+        "Only the synthesized template.",
+        "CDK adds code review plus diff review.",
+        "A stack update may replace 2 stateful resources. What should be inspected first?",
+        "A change set.",
+        "Only the final stack status.",
+        "Change set shows planned replacements first."
+      ]
+    ]
+  },
+  "5.1/1": {
+    "digest": "d23c89ff818ab09ea53b73df2b9f37a87c1fcf497e5c595d71a8fba57570527a",
+    "parts": [
+      [
+        63,
+        "Intercept a noncompliant deployment",
+        "What can reject an invalid CloudFormation operation?",
+        "A failing hook",
+        "A later cost report",
+        "Hooks can evaluate proposed resource operations.",
+        "What detects later resource drift from policy?",
+        "AWS Config rule",
+        "A past template review",
+        "Live state may change after deployment."
+      ],
+      [
+        14,
+        "Lesson: Reconcile templates before deployment and after drift",
+        "You must release version 7.2 to 12 stacks. A drifted stack was manually hotfixed yesterday. What should the pipeline do before the next provisioning?",
+        "Reconcile the source template with the intended change, then deploy.",
+        "Skip the template update and deploy only to new stacks.",
+        "Keeps future deployments preserving the repair.",
+        "A running stack drifted from template after 3 manual edits. What should operations do before the next release?",
+        "Repair drift by reconciling the source template first.",
+        "Leave drift alone because the next deploy will overwrite it.",
+        "Prevents later deployments from rebreaking the fix."
+      ]
+    ]
+  },
+  "5.1/2": {
+    "digest": "798587a677296494512740d2b637535b70c5f4bafc573eae27d1c815efc5645e",
+    "parts": [
+      [
+        74,
+        "Keep credentials out of templates",
+        "Where should a database password live?",
+        "A managed secret",
+        "A literal template property",
+        "Source history can expose literal credentials.",
+        "After rotation, what must reconnecting clients use?",
+        "The current secret value",
+        "The original deployment value",
+        "Applications must refresh stale credentials."
+      ]
+    ]
+  },
+  "5.1/3": {
+    "digest": "f689f85a92dc3bce1ed951045a36eab5e1e0791d9912b3672bccca32fd7efdb6",
+    "parts": [
+      [
+        63,
+        "StackSet rollout controls",
+        "For three accounts outside the organization, which permissions mode fits?",
+        "Self-managed permissions with explicit roles.",
+        "Service-managed permissions.",
+        "Outside organization requires explicit roles.",
+        "For one OU and 500 accounts, what limits rollout exposure?",
+        "Small pilot with concurrency and failure tolerance.",
+        "Deploy everywhere at once.",
+        "Pilot reduces rollout exposure."
+      ]
+    ]
+  },
+  "5.2/0": {
+    "digest": "5fdbe0cbc9f9efe7bb112ab706fccc3a75256014dd589bb6c352ce0ddbf8bd22",
+    "parts": [
+      [
+        61,
+        "Promote one tested revision",
+        "A pipeline tests commit 42 in build. Which service compiles and packages it?",
+        "CodeBuild.",
+        "CodeCommit.",
+        "CodeBuild compiles, tests, and packages artifacts.",
+        "A validated artifact needs production deployment with traffic shifting. Which action should be used?",
+        "Supported CodeDeploy action.",
+        "CodeCommit source action.",
+        "CodeDeploy handles deployment and traffic shifting."
+      ]
+    ]
+  },
+  "5.2/1": {
+    "digest": "5de0d78c09a53679caa8afb69bfe6eb08c2780e684ae81b8882e8a90d5f6adc8",
+    "parts": [
+      [
+        74,
+        "Scan and Sign Release Gate",
+        "For 1 new digest, should the release gate wait for its scan result?",
+        "Yes; gate on the candidate digest scan.",
+        "No; deploy immediately.",
+        "The gate should wait for the scan result.",
+        "For 2 admitted images, should deployment verify the trusted signature?",
+        "Yes; verify at deployment admission.",
+        "No; signature is unnecessary.",
+        "Signature verification binds publisher identity to content."
+      ]
+    ]
+  },
+  "5.2/2": {
+    "digest": "4b1a85593d6a3ad329dc5fb33672743a9a4d97e794c307170f8cb8477331e57d",
+    "parts": [
+      [
+        71,
+        "Delegate least-privilege deployment",
+        "In 2 target accounts, which role should the pipeline assume for deployments?",
+        "A specific least-privilege role",
+        "The account root user",
+        "Only supported deployment actions need that role.",
+        "In 3 target accounts, where must deployment permissions be granted?",
+        "To principals that consume the artifact",
+        "Only to the pipeline service",
+        "Consumers need artifact access and KMS permissions."
+      ]
+    ]
+  },
+  "5.2/3": {
+    "digest": "aeab2e914645be57c2aae58cbecb25d7ac5a808654a9ed972d9afd50138e54e8",
+    "parts": [
+      [
+        68,
+        "Versioned AI evaluation baseline",
+        "A new candidate must be checked against the existing baseline. What should the team compare?",
+        "Same inputs and criteria as the baseline.",
+        "A different dataset and scoring scheme.",
+        "Use the same inputs and criteria for fair comparison.",
+        "An answer may miss evidence while sounding fluent. What should the evaluation separate?",
+        "Retrieval from generation.",
+        "Training from deployment.",
+        "Separate missing evidence from unfaithful generation."
+      ]
+    ]
+  },
+  "5.2/4": {
+    "digest": "cf12b878416d439fac8060250fc0cd11c420fe4bda7eb7d0118ebb9216b6e1d5",
+    "parts": [
+      [
+        73,
+        "Traffic risk control choices",
+        "Need rapid cutover with extra capacity available; which release approach fits?",
+        "Blue/green deployment",
+        "Rolling update",
+        "Separate old and new environments enable rapid traffic switching.",
+        "Need 10% exposure first, then full shift if alarms stay clear; which approach fits?",
+        "Canary release",
+        "Blue/green deployment",
+        "Small initial share, then wider shift after guardrails hold."
+      ]
+    ]
+  },
+  "5.3/0": {
+    "digest": "9c98056a2499197b7e43a6dea0c1480e5a7bdafa8cb257e2cc5e391b2fcff20b",
+    "parts": [
+      [
+        70,
+        "Telemetry correlation basics",
+        "A service handles 500 requests per minute. Which data type measures latency distributions?",
+        "Metrics",
+        "Structured logs",
+        "Metrics quantify rates or distributions.",
+        "A trace spans 4 services. Which data type links the spans?",
+        "Distributed trace",
+        "Structured logs",
+        "A distributed trace connects spans across services."
+      ]
+    ]
+  },
+  "5.3/1": {
+    "digest": "313ccb1613803b40c3155e60fd774cdf199d1f324726ca72b4eb25d24dd8cb6a",
+    "parts": [
+      [
+        66,
+        "Find the hidden container",
+        "An ECS service averages 70% memory; which tool shows container-level usage?",
+        "CloudWatch Container Insights",
+        "CloudTrail",
+        "It shows task, pod, and container granularity.",
+        "A pod restarts twice in 10 minutes; which evidence should you correlate?",
+        "Resource metrics, restart events, and application logs",
+        "Security group rules only",
+        "The issue needs workload-specific correlation."
+      ]
+    ]
+  },
+  "5.3/2": {
+    "digest": "71c55c7cfe56fc21766b3b539de65c4e7a6de4a7bc18724fcabcabc856519989",
+    "parts": [
+      [
+        75,
+        "Cross-account log streaming to cheap archive",
+        "A log group must continuously ship records cross-account. Which destination fits a central S3 path?",
+        "Amazon Data Firehose",
+        "Direct S3 delivery",
+        "Firehose can stream to central S3.",
+        "After 30 days, logs become rarely accessed. Which S3 control should move them cheaper?",
+        "S3 lifecycle transition to archival classes",
+        "Manual copy to Glacier",
+        "Lifecycle rules handle cheaper storage transitions."
+      ]
+    ]
+  },
+  "5.3/3": {
+    "digest": "302cbe3077fd4db6be8caaa9ec050b1a7ca32bb97abf9fc5c2c4e02347d8e5f2",
+    "parts": [
+      [
+        65,
+        "Metric alarm handling",
+        "A metric is silent; should missing data count as breach or ignored?",
+        "Treat missing data as breached.",
+        "Treat missing data as ignored.",
+        "Missing values can represent failed telemetry.",
+        "A known failure needs automated remediation; which routing fits a transition event?",
+        "Use EventBridge to trigger Systems Manager Automation.",
+        "Use SNS to page responders only.",
+        "EventBridge can route to controlled Automation."
+      ]
+    ]
+  },
+  "5.3/4": {
+    "digest": "594745be0733f2f708e95f0e9572847387ef4aece4fef463f2b7de6d7873c40a",
+    "parts": [
+      [
+        68,
+        "Inference monitoring and agent behavior",
+        "A model serves 200 requests per minute; which metrics show inference health?",
+        "Latency percentiles, throttles, and errors.",
+        "Training loss and optimizer settings.",
+        "Those metrics track serving health.",
+        "An agent finishes 10 tasks; which metrics capture completion quality and effort?",
+        "Task completion, tool-call failures, step latency, and token use.",
+        "Only model accuracy and training data size.",
+        "Those metrics measure agent behavior and efficiency."
+      ]
+    ]
+  },
+  "5.3/5": {
+    "digest": "ee6c3150faa7e9de0fa0511815851e80ee291fa31be72f782e676953941c8494",
+    "parts": [
+      [
+        57,
+        "Scripted vs real-user monitoring",
+        "A checkout fails only at 2 a.m.; which tool verifies the flow?",
+        "CloudWatch Synthetics canaries",
+        "CloudWatch RUM",
+        "Canaries run scripted flows on a schedule.",
+        "Which data controls fit real-browser telemetry from 5,000 users?",
+        "Set privacy controls and sampling.",
+        "Use only scheduled canaries.",
+        "RUM needs privacy controls and sampling."
+      ]
+    ]
+  },
+  "5.3/6": {
+    "digest": "9781a1a492c559513dcf1bb72e42ef82541e5150b76039802ba4ab0886e744c2",
+    "parts": [
+      [
+        71,
+        "SLO burn-rate alarm",
+        "A promise has 99.9% success over 28 days. What should monitor risk?",
+        "Application Signals SLO alarm on budget consumption",
+        "Alarm on average CPU utilization",
+        "Budget consumption shows promise risk",
+        "A severe outage appears today. Which window fits best?",
+        "Shorter window for severe failures",
+        "Longer window for severe failures",
+        "Severe failures need faster detection"
+      ]
+    ]
+  },
+  "5.4/0": {
+    "digest": "240a8cde4c4b2204588f7d504d37b2732bbb934d97f040bc0e30f45cbabf2ace",
+    "parts": [
+      [
+        62,
+        "Plan peak and failover headroom",
+        "During a 30% traffic peak, what capacity comparison should you make?",
+        "Compare planned usage with each Region's Service Quotas.",
+        "Ignore quotas until after the peak.",
+        "Quotas define available headroom.",
+        "If headroom shrinks weekly, what should raise an alarm?",
+        "CloudWatch usage metrics or custom metrics.",
+        "Only manual reviews.",
+        "Metrics can alarm on shrinking headroom."
+      ]
+    ]
+  },
+  "5.4/1": {
+    "digest": "553d27ca73b48e7632cbcb0cd97c92fd64718cc544013e6e9c32ce3d3df64bb0",
+    "parts": [
+      [
+        74,
+        "Failure spread controls",
+        "A dependency fails intermittently. Which call policy should be used for transient idempotent requests?",
+        "Use limited retries with exponential backoff and jitter.",
+        "Keep retrying immediately until success.",
+        "Backoff and jitter spread retried calls.",
+        "A shared service is overloaded. Which control protects shared capacity?",
+        "Apply rate limits to requests.",
+        "Add more retries to each request.",
+        "Rate limits protect shared capacity."
+      ]
+    ]
+  },
+  "5.4/2": {
+    "digest": "50427fee110f56585d79c50f594c2f06f3a8e8f106d1cf2214597808fd0e3dc1",
+    "parts": [
+      [
+        67,
+        "Demand-Signal Scaling Choices",
+        "A backlog per worker rises with each new order, which policy fits best?",
+        "Use target tracking.",
+        "Use scheduled scaling.",
+        "Backlog per worker is a per-capacity-unit metric.",
+        "A known event will double traffic at 9 a.m.; what should raise capacity early?",
+        "Scheduled scaling.",
+        "Predictive scaling.",
+        "Scheduled scaling raises minimum or desired capacity ahead of known events."
+      ]
+    ]
+  },
+  "5.4/3": {
+    "digest": "53f7625dc2d3c69441bd033f50de8a8dc32a683a98e4d83e4faf020db4074bb0",
+    "parts": [
+      [
+        74,
+        "Match health signal to failure",
+        "An Auto Scaling group uses load balancer health checks and application becomes unhealthy. What should the group replace?",
+        "Replace the unhealthy instances.",
+        "Keep all instances running.",
+        "Health check failures trigger instance replacement.",
+        "A Lambda workload exhausts 3 retries and events age out. What should retain exhausted events?",
+        "Use a failure destination or dead-letter queue.",
+        "Discard failed events permanently.",
+        "Retain exhausted events for later inspection."
+      ]
+    ]
+  },
+  "5.4/4": {
+    "digest": "4871a66908b63079e50180414755f132fdd2edda425fbfd6655a776866941224",
+    "parts": [
+      [
+        61,
+        "Incident Checklist Automation",
+        "A managed node needs baseline compliance. Which tool checks patch compliance?",
+        "Patch Manager",
+        "Systems Manager Automation",
+        "Patch Manager manages baselines and compliance.",
+        "A verified event triggers recovery. Which tool starts the runbook?",
+        "Systems Manager Automation",
+        "Patch Manager",
+        "Automation runs the recovery runbook from events."
+      ]
+    ]
+  }
+}

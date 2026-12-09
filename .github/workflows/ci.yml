@@ -34,7 +34,7 @@ jobs:
         with:
           enable-cache: false
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: commit hooks
         run: npx lefthook run pre-commit --all-files --no-tty
       - name: push hooks (build, screenshots, artifact)

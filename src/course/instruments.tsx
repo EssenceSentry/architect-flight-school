@@ -160,20 +160,73 @@ export function Readout({ result }: { result: Observation }) {
     </figure>
   )
 }
+type Line = { id: string; role: "assistant" | "user"; content: string }
+function previousLines(session: string): Line[] {
+  try {
+    const log = JSON.parse(localStorage.getItem("flight-radio") ?? "null")
+    return log?.session === session && Array.isArray(log.lines)
+      ? log.lines
+          .filter(
+            (l: Line) =>
+              l && ["assistant", "user"].includes(l.role) && typeof l.content === "string"
+          )
+          .slice(-16)
+      : []
+  } catch {
+    return []
+  }
+}
 export function Radio({
+  session,
   flight,
   reading,
   decision,
 }: {
+  session: string
   flight: Flight
   reading: string
   decision: string
 }) {
-  const token = document.querySelector<HTMLMetaElement>('meta[name="flight-session"]')?.content
+  const [token, setToken] = useState(() =>
+    navigator.onLine
+      ? document.querySelector<HTMLMetaElement>('meta[name="flight-session"]')?.content
+      : ""
+  )
+  useEffect(() => {
+    if (!["http:", "https:"].includes(location.protocol)) return
+    let alive = true
+    let retry: ReturnType<typeof setTimeout> | undefined
+    let attempts = 0
+    const offline = () => setToken("")
+    const connect = async () => {
+      try {
+        if (!navigator.onLine) return offline()
+        const r = await fetch("./api/session", { cache: "no-store" })
+        if (!r.ok || !r.headers.get("content-type")?.includes("application/json")) return
+        const v = await r.json()
+        if (alive && typeof v.session === "string") setToken(v.session)
+      } catch {
+        if (alive && navigator.onLine && attempts++ < 3) retry = setTimeout(connect, 500 * attempts)
+      }
+    }
+    if (!token) void connect()
+    window.addEventListener("flight-tutor-reconnect", connect)
+    window.addEventListener("focus", connect)
+    window.addEventListener("online", connect)
+    window.addEventListener("offline", offline)
+    return () => {
+      alive = false
+      clearTimeout(retry)
+      window.removeEventListener("flight-tutor-reconnect", connect)
+      window.removeEventListener("focus", connect)
+      window.removeEventListener("online", connect)
+      window.removeEventListener("offline", offline)
+    }
+  }, [token])
   const [ask, setAsk] = useState(""),
     [reply, setReply] = useState(""),
     [busy, setBusy] = useState(false)
-  const conversation = useRef<{ role: string; content: string }[]>([])
+  const [conversation, writeLines] = useState<Line[]>(() => previousLines(session))
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const role = flight.role ?? "instructor"
@@ -202,21 +255,30 @@ export function Radio({
                   Number(flight.anchor.split("/")[1])
                 ]?.body,
             flight.source,
-            "This is a timed lesson. Give one concise hint, ideally under 25 words. Preserve the learner’s decision.",
+            "The learner has unlimited time. For a hint, be concise and preserve the decision. Explain in depth and work through examples when asked.",
           ]
             .filter(Boolean)
             .join("\n"),
-          messages: [...conversation.current.slice(-4), { role: "user", content: question }],
+          messages: [
+            ...conversation.slice(-8).map(({ role, content }) => ({ role, content })),
+            { role: "user", content: question },
+          ],
         }),
       })
       const data = await r.json()
       if (!r.ok) throw Error(data.error || "Radio is unavailable.")
-      conversation.current.push(
-        { role: "user", content: question },
-        { role: "assistant", content: data.message.slice(0, 3000) }
-      )
+      const lines: Line[] = [
+        ...conversation.slice(-14),
+        { id: crypto.randomUUID(), role: "user", content: question },
+        { id: crypto.randomUUID(), role: "assistant", content: data.message.slice(0, 3000) },
+      ]
+      writeLines(lines)
+      try {
+        localStorage.setItem("flight-radio", JSON.stringify({ session, lines }))
+      } catch {
+        /* This tab still retains the conversation. */
+      }
       setAsk("")
-      setReply(data.message)
     } catch (e) {
       if (!ctrl.signal.aborted) setReply(e instanceof Error ? e.message : "Radio is unavailable.")
     } finally {
@@ -224,10 +286,24 @@ export function Radio({
     }
   }
   return (
-    <details className="flight-radio">
+    <details
+      className="flight-radio"
+      onToggle={(e) => {
+        if (e.currentTarget.open && !token)
+          window.dispatchEvent(new Event("flight-tutor-reconnect"))
+      }}
+    >
       <summary>
         <Headphones size={17} /> {token ? "Ask the OpenAI " + role : "Lesson hint"}
       </summary>
+      <div className="radio-history" aria-live="polite">
+        {conversation.map((line) => (
+          <div key={line.id}>
+            <strong>{line.role === "user" ? "You" : role}</strong>
+            <p>{line.content}</p>
+          </div>
+        ))}
+      </div>
       {token ? (
         <form
           onSubmit={(e) => {
@@ -239,7 +315,7 @@ export function Radio({
           <input
             id="flight-question"
             value={ask}
-            maxLength={360}
+            maxLength={1500}
             onChange={(e) => setAsk(e.target.value)}
             placeholder="What constraint matters here?"
           />

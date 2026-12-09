@@ -238,6 +238,51 @@ const server = createServer(async (req, res) => {
         return await talk(req, res)
       return reply(res, 403, { error: "Reopen the classroom to refresh your session." })
     }
+    if (req.method === "GET" && ["/mobile-setup", "/mobile-certificate.cer"].includes(req.url)) {
+      const mobile =
+        process.env.FLIGHT_MOBILE_DATA ||
+        join(homedir(), "Library", "Application Support", "Architect Flight School", "mobile")
+      if (!existsSync(join(mobile, "address.txt")))
+        return reply(
+          res,
+          200,
+          "<html lang=en><title>Mobile classroom</title><h1>Start the mobile classroom</h1><p>Double-click Start Mobile Classroom.command in your Flight School folder, then refresh this page.</p></html>",
+          "text/html; charset=utf-8"
+        )
+      if (req.url === "/mobile-certificate.cer")
+        return reply(
+          res,
+          200,
+          readFileSync(join(mobile, "Flight School Wi-Fi.cer")),
+          "application/x-x509-ca-cert"
+        )
+      const address = readFileSync(join(mobile, "address.txt"), "utf8").trim(),
+        code = readFileSync(join(mobile, "pairing-code.txt"), "utf8").trim()
+      if (!/^https:\/\/[a-z0-9.-]+:\d+$/.test(address) || !/^[a-f0-9]{16}$/.test(code))
+        throw Error("Invalid local pairing settings.")
+      return reply(
+        res,
+        200,
+        `<!doctype html><html lang=en><meta name=viewport content="width=device-width,initial-scale=1"><title>Pair your phone</title><main style="max-width:38rem;margin:8vh auto;padding:1rem;font:18px/1.5 system-ui"><h1>Pair your phone</h1><ol><li>Connect your phone and Mac to the same private Wi-Fi. Keep the mobile launcher open.</li><li><a href="/mobile-certificate.cer" download="Flight School Wi-Fi.cer">Save the classroom’s public Wi-Fi certificate</a> and transfer it to your own phone. On iPhone install the downloaded profile, then enable it in Settings → General → About → Certificate Trust Settings. On Android choose Security → Install a certificate → CA certificate.</li><li>Open <strong>${address}</strong> on the phone and enter <code>${code}</code>. This code works once. Refresh this Mac page for a new device.</li><li>In Safari use Share → Add to Home Screen. In Chrome use the menu → Install app. Wait for the offline-ready message before disconnecting.</li></ol><a href="/">Back to lessons</a></main></html>`,
+        "text/html; charset=utf-8"
+      )
+    }
+    const files = {
+      "app.webmanifest": "application/manifest+json",
+      "sw.js": "text/javascript",
+      "icons/flight-180.png": "image/png",
+      "icons/flight-192.png": "image/png",
+      "icons/flight-512.png": "image/png",
+      "architect-flight-school.html": "text/html; charset=utf-8",
+    }
+    const name = req.url?.slice(1)
+    if (req.method === "GET" && Object.hasOwn(files, name)) {
+      const f = [join(root, "dist", name), join(root, name)].find(existsSync)
+      if (f) return reply(res, 200, readFileSync(f), files[name])
+      return reply(res, 404, { error: "Build the installable classroom." })
+    }
+    if (req.method === "GET" && req.url === "/api/session")
+      return reply(res, 200, { session: nonce })
     if (req.method === "GET" && req.url === "/") {
       const file = [
         join(root, "dist", "architect-flight-school.html"),

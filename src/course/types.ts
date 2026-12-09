@@ -28,6 +28,8 @@ export type Lab = {
 export type Flight = MicroContent & {
   anchor: string
   category:
+    | "Field lesson"
+    | "Service decision"
     | "Concept"
     | "Tradeoff"
     | "Case"

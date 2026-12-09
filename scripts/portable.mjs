@@ -1,4 +1,5 @@
 // Package the production build for opening directly from disk, without a server.
+import { createHash } from "node:crypto"
 import { readFile, writeFile } from "node:fs/promises"
 import { basename, extname, resolve } from "node:path"
 
@@ -35,3 +36,17 @@ const output = html
   .replace("/favicon.svg", `data:image/svg+xml;base64,${favicon.toString("base64")}`)
 await writeFile(resolve(base, "architect-flight-school.html"), output)
 console.log(`Portable application: ${(Buffer.byteLength(output) / 1024 / 1024).toFixed(2)} MiB`)
+
+const worker = await readFile("scripts/service-worker.js", "utf8")
+const hash = createHash("sha256").update(output).update(worker)
+for (const name of [
+  "app.webmanifest",
+  "icons/flight-180.png",
+  "icons/flight-192.png",
+  "icons/flight-512.png",
+])
+  hash.update(await readFile(resolve(base, name)))
+await writeFile(
+  resolve(base, "sw.js"),
+  worker.replace("__BUILD_DIGEST__", hash.digest("hex").slice(0, 24))
+)

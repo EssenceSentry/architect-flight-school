@@ -10,7 +10,7 @@ export type Check = { prompt: string; answer: string; foil: string; why: string 
 export type Bite = { id: string; title: string; rule: string; checks: Check[] }
 export const bites: Bite[] = [...one, ...two, ...three, ...four, ...five]
 export const biteById = flightById
-export const limit = 60_000
+const legacyDeadlineMs = 60_000
 const day = 86_400_000
 type Pick = { kind: "pick"; prompt: string; tiles: string[]; why: string }
 export type Exercise = Pick | Activity
@@ -91,20 +91,18 @@ export function startMinute(
     },
   }
 }
-export function expire(s: Minutes, now: number): Minutes {
+// Preserve the submitted decisions when opening a log from the countdown edition.
+export function resumeLegacy(s: Minutes): Minutes {
   const r = s.run
-  if (!r || r.end || (now >= r.began && now < r.began + limit)) return s
-  return { ...s, run: { ...r, end: "elapsed", ended: r.began + limit, earned: 0 } }
+  return r?.end === "elapsed" ? { ...s, run: { ...r, end: null, ended: 0 } } : s
 }
-export function advance(s: Minutes, key: string, now: number): Minutes {
-  const t = expire(s, now),
-    r = t.run
-  if (!r || r.key !== key || r.end || r.second || r.answers.length !== 1) return t
-  return { ...t, run: { ...r, second: true } }
+export function advance(s: Minutes, key: string, _now?: number): Minutes {
+  const r = s.run
+  if (!r || r.key !== key || r.end || r.second || r.answers.length !== 1) return s
+  return { ...s, run: { ...r, second: true } }
 }
 export function respond(s: Minutes, key: string, step: number, a: number[], now: number): Minutes {
-  const t = expire(s, now),
-    r = t.run
+  const r = s.run
   if (
     !r ||
     r.key !== key ||
@@ -113,7 +111,7 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
     r.answers.length !== step ||
     !validPick(exercise(r, step), a)
   )
-    return t
+    return s
   const answers = [...r.answers, [...a]]
   if (!step) return { ...s, run: { ...r, answers } }
   const score = answers.reduce((v, pick, i) => v + Number(correctPick(exercise(r, i), pick)), 0)
@@ -134,7 +132,7 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
       : now + 600000
   return {
     ...s,
-    run: { ...r, answers, end: "complete", ended: now, earned: xp - prevXP },
+    run: { ...r, answers, end: "complete", ended: Math.max(now, r.began), earned: xp - prevXP },
     cards: {
       ...s.cards,
       [r.lesson]: {
@@ -248,8 +246,9 @@ export function validMinutes(v: unknown): v is Minutes {
   )
     return false
   if (r.second && r.answers.length < 1) return false
-  if (r.end === "complete")
-    return r.second && r.answers.length === 2 && r.ended >= r.began && r.ended < r.began + limit
+  if (r.end === "complete") return r.second && r.answers.length === 2 && r.ended >= r.began
   if (r.answers.length > 1 || r.earned) return false
-  return r.end === null ? r.ended === 0 : r.end === "elapsed" && r.ended === r.began + limit
+  return r.end === null
+    ? r.ended === 0
+    : r.end === "elapsed" && r.ended === r.began + legacyDeadlineMs
 }

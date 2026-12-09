@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AppIcon } from "./app-icon"
+import { Installation } from "./course/installation"
 import { empty, type Profile, storeKey, validProfile } from "./lib/school"
-import { blankMinutes, expire, isUnlocked, type Minutes } from "./minute/model"
+import { blankMinutes, type Minutes, resumeLegacy } from "./minute/model"
 import { MinutePath, MinutePlayer } from "./minute/school"
 import { activityChange, recordActivity } from "./tower/activity"
 import { dayCode } from "./tower/dates"
 
+function resumeProfile(p: Profile): Profile {
+  return p.minutes ? { ...p, minutes: resumeLegacy(p.minutes) } : p
+}
 function loadProfile() {
   try {
     const raw = localStorage.getItem(storeKey)
     if (raw) {
       const v = JSON.parse(raw)
-      if (validProfile(v)) return { p: v, error: "" }
+      if (validProfile(v)) return { p: resumeProfile(v), error: "" }
       return {
         p: empty(),
         error:
@@ -54,7 +58,7 @@ export default function App() {
       if (e.key !== storeKey || !e.newValue) return
       try {
         const v = JSON.parse(e.newValue)
-        if (validProfile(v)) writeProfile(v)
+        if (validProfile(v)) writeProfile(resumeProfile(v))
       } catch {
         /* Keep the open log. */
       }
@@ -76,7 +80,7 @@ export default function App() {
       const v = JSON.parse(await f.text())
       if (!validProfile(v)) throw Error()
       if (!window.confirm("Replace this browser’s flight log with the imported backup?")) return
-      writeProfile(v)
+      writeProfile(resumeProfile(v))
       setWarning("")
       location.hash = "path"
       setNote("Flight log restored.")
@@ -96,7 +100,7 @@ export default function App() {
     [setP]
   )
   const s = p.minutes ?? blankMinutes(),
-    player = hash === "#minute/play" && !!s.run && isUnlocked(s, s.run.lesson)
+    player = hash === "#minute/play" && !!s.run
   useEffect(() => {
     const listen = () => {
       setHash(location.hash)
@@ -114,18 +118,6 @@ export default function App() {
       setHash("#path")
     }
   }, [player, hash])
-  const began = s.run?.began,
-    end = s.run?.end
-  useEffect(() => {
-    if (began === undefined || end) return
-    const tick = () => update((v) => expire(v, Date.now()))
-    const h = setTimeout(tick, Math.max(0, began + 60000 - Date.now()))
-    window.addEventListener("focus", tick)
-    return () => {
-      clearTimeout(h)
-      window.removeEventListener("focus", tick)
-    }
-  }, [began, end, update])
   return (
     <>
       <button
@@ -157,6 +149,7 @@ export default function App() {
         ) : (
           <>
             <MinutePath s={s} update={update} />
+            <Installation />
             <details className="paper course-backup">
               <summary>Back up or restore progress</summary>
               <p>Move your flight log between browsers or the offline edition.</p>

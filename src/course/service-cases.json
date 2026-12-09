@@ -1,0 +1,997 @@
+[
+  [
+    [
+      "1.5/2",
+      "Search results or management dashboards?",
+      "Choose the read path from the question the user asks."
+    ],
+    [
+      "Amazon OpenSearch Service",
+      "Shoppers need ranked full-text matches and facets. Which engine fits?",
+      "An inverted index supports relevance scoring and search aggregations.",
+      "https://aws.amazon.com/opensearch-service/"
+    ],
+    [
+      "Amazon QuickSight",
+      "Executives need interactive BI dashboards with scheduled dataset refreshes. Which service fits?",
+      "QuickSight presents modeled datasets to dashboard readers.",
+      "https://aws.amazon.com/quicksight/"
+    ]
+  ],
+  [
+    ["1.1/2", "Query files or manage a Spark job?", "The inputs are already in S3."],
+    [
+      "Amazon Athena",
+      "An analyst occasionally runs SQL over Parquet without managing a cluster. Use which service?",
+      "Athena queries objects directly. Partition pruning reduces scanned data.",
+      "https://aws.amazon.com/athena/"
+    ],
+    [
+      "Amazon EMR",
+      "Engineers need Spark libraries and control over cluster configuration. Use which platform?",
+      "EMR runs distributed big-data frameworks with configurable runtime environments.",
+      "https://aws.amazon.com/emr/"
+    ]
+  ],
+  [
+    ["1.5/1", "Which stream contract is fixed?", "Check how consumers read and replay records."],
+    [
+      "Amazon Managed Streaming for Apache Kafka (Amazon MSK)",
+      "Existing Kafka clients require topics, partitions and consumer group offsets. Choose the broker.",
+      "MSK preserves Kafka protocols and consumer semantics.",
+      "https://aws.amazon.com/msk/"
+    ],
+    [
+      "Amazon Kinesis Data Streams",
+      "A Lambda event source consumes ordered records by shard. Where should producers write?",
+      "A Kinesis partition key groups related records for shard-level ordering.",
+      "https://aws.amazon.com/kinesis/data-streams/"
+    ]
+  ],
+  [
+    ["1.5/0", "Catalog or govern the lake?", "An S3 lake serves several analytics engines."],
+    [
+      "AWS Glue",
+      "A crawler must discover table schema and partitions. Which catalog should it update?",
+      "The Glue Data Catalog exposes shared table metadata.",
+      "https://aws.amazon.com/glue/"
+    ],
+    [
+      "AWS Lake Formation",
+      "A consumer should see only approved columns through integrated query engines. Use which control?",
+      "Lake Formation enforces fine-grained grants on governed data.",
+      "https://aws.amazon.com/lake-formation/"
+    ]
+  ],
+  [
+    [
+      "1.5/6",
+      "Share a result or build a warehouse?",
+      "Decide who should see the underlying records."
+    ],
+    [
+      "AWS Clean Rooms",
+      "Two companies allow only approved joint analyses of their combined datasets. Use which service?",
+      "Collaboration analysis rules constrain which results partners can receive.",
+      "https://aws.amazon.com/clean-rooms/"
+    ],
+    [
+      "Amazon Redshift",
+      "One company needs a columnar SQL warehouse for joins over large fact tables. Choose the engine.",
+      "Redshift distributes analytical scans and joins across compute resources.",
+      "https://aws.amazon.com/redshift/"
+    ]
+  ],
+  [
+    [
+      "1.5/1",
+      "Import SaaS data or react to events?",
+      "An analytics team has both scheduled ingestion and event routing."
+    ],
+    [
+      "Amazon AppFlow",
+      "Copy supported CRM records to S3 using a managed application connector. Choose the service.",
+      "AppFlow moves records between supported SaaS applications and AWS destinations.",
+      "https://aws.amazon.com/appflow/"
+    ],
+    [
+      "Amazon EventBridge",
+      "Route order events to different targets by fields in their payload. Choose the service.",
+      "Event bus rules match event patterns and dispatch to targets.",
+      "https://aws.amazon.com/eventbridge/"
+    ]
+  ],
+  [
+    [
+      "1.1/0",
+      "Fan out, then buffer",
+      "A publisher produces one event. Billing and audit process it independently."
+    ],
+    [
+      "Amazon SNS",
+      "Which service publishes a copy to every subscribed queue?",
+      "Distinct subscriptions give each consumer its own delivery.",
+      "https://aws.amazon.com/sns/"
+    ],
+    [
+      "Amazon SQS",
+      "Which service buffers each consumer’s work while its workers are offline?",
+      "Workers poll and acknowledge messages independently.",
+      "https://aws.amazon.com/sqs/"
+    ]
+  ],
+  [
+    [
+      "1.3/2",
+      "Preserve a protocol or a workflow?",
+      "A legacy business process has a broker and a human approval step."
+    ],
+    [
+      "Amazon MQ",
+      "The sender already uses JMS with ActiveMQ. Which service preserves its protocol?",
+      "A managed compatible broker minimizes client changes.",
+      "https://aws.amazon.com/amazon-mq/"
+    ],
+    [
+      "AWS Step Functions",
+      "An approval may take two days. What can wait on a callback task token?",
+      "A Standard workflow can suspend and resume the execution.",
+      "https://aws.amazon.com/step-functions/"
+    ]
+  ],
+  [
+    [
+      "3.3/5",
+      "Forecast overspend or investigate it?",
+      "Finance needs both early warning and interactive cost analysis."
+    ],
+    [
+      "AWS Budgets",
+      "Alert when forecast spend crosses a team’s monthly limit. Choose the service.",
+      "A filtered budget can notify on forecast or actual thresholds.",
+      "https://aws.amazon.com/aws-cost-management/aws-budgets/"
+    ],
+    [
+      "AWS Cost Explorer",
+      "An analyst wants to group last month’s cost by service and account. Choose the tool.",
+      "Cost Explorer supports interactive grouping and filtering.",
+      "https://aws.amazon.com/aws-cost-management/aws-cost-explorer/"
+    ]
+  ],
+  [
+    [
+      "3.3/1",
+      "Allocate charges from billing records",
+      "Finance needs granular billing records and a reusable business mapping."
+    ],
+    [
+      "AWS Cost and Usage Report",
+      "Which export supports detailed line-item analysis in Athena?",
+      "CUR or CUR 2.0 provides billing records for custom allocation.",
+      "https://aws.amazon.com/aws-cost-management/aws-cost-and-usage-reporting/"
+    ],
+    [
+      "AWS Cost Categories",
+      "Map accounts and tags into business-unit groupings for reporting. Choose the feature.",
+      "Cost Categories apply business rules to billing dimensions.",
+      "https://aws.amazon.com/aws-cost-management/aws-cost-categories/"
+    ]
+  ],
+  [
+    [
+      "3.1/0",
+      "Buy the right commitment",
+      "A discount commitment and a capacity reservation solve different problems."
+    ],
+    [
+      "Reserved Instances",
+      "Which matching zonal EC2 purchase can reserve capacity in a particular AZ?",
+      "A matching zonal RI provides a capacity reservation and billing benefit.",
+      "https://aws.amazon.com/ec2/pricing/reserved-instances/"
+    ],
+    [
+      "Savings Plans",
+      "Which compute commitment can follow eligible usage from EC2 to Fargate?",
+      "Compute Savings Plans apply an hourly spend commitment across eligible services.",
+      "https://aws.amazon.com/savingsplans/"
+    ]
+  ],
+  [
+    [
+      "1.1/5",
+      "Who operates the host?",
+      "Two execution environments have different access requirements."
+    ],
+    [
+      "Amazon EC2",
+      "A workload requires a custom kernel module. Choose the compute substrate.",
+      "EC2 gives the operator control of the guest operating system.",
+      "https://aws.amazon.com/ec2/"
+    ],
+    [
+      "AWS Fargate",
+      "Containers need task isolation and the team cannot manage worker instances. Choose compute.",
+      "Fargate supplies managed task or pod compute.",
+      "https://aws.amazon.com/fargate/"
+    ]
+  ],
+  [
+    [
+      "4.1/4",
+      "Replatform a web application",
+      "Preserve the runtime contract while reducing operations."
+    ],
+    [
+      "AWS Elastic Beanstalk",
+      "Deploy an application version into a managed web environment with EC2 configuration access. Choose the platform.",
+      "Beanstalk orchestrates deployment, health monitoring and environment resources.",
+      "https://aws.amazon.com/elasticbeanstalk/"
+    ],
+    [
+      "AWS Lambda",
+      "Run short handlers on events without maintaining an application server. Choose compute.",
+      "Lambda invokes functions in managed execution environments.",
+      "https://aws.amazon.com/lambda/"
+    ]
+  ],
+  [
+    [
+      "1.3/4",
+      "Put compute close to the workload",
+      "The required physical location changes the answer."
+    ],
+    [
+      "AWS Local Zones",
+      "An application needs AWS compute close to a supported metro’s end users. Choose the location.",
+      "A Local Zone extends selected regional services into a metro.",
+      "https://aws.amazon.com/about-aws/global-infrastructure/localzones/"
+    ],
+    [
+      "AWS Outposts",
+      "A factory requires supported AWS infrastructure in its own facility. Choose the deployment.",
+      "Outposts brings managed AWS infrastructure to customer premises.",
+      "https://aws.amazon.com/outposts/"
+    ]
+  ],
+  [
+    [
+      "1.1/5",
+      "Choose the container control plane",
+      "The scheduler must preserve the deployment interface the team owns."
+    ],
+    [
+      "Amazon ECS",
+      "The team uses task definitions and services, without Kubernetes manifests. Which scheduler fits?",
+      "ECS manages desired task counts and service deployments.",
+      "https://aws.amazon.com/ecs/"
+    ],
+    [
+      "Amazon EKS",
+      "The application requires Kubernetes controllers and its existing operators. Which control plane fits?",
+      "EKS supplies a managed Kubernetes control plane.",
+      "https://aws.amazon.com/eks/"
+    ]
+  ],
+  [
+    [
+      "5.2/1",
+      "Store an image or inspect its risk?",
+      "A release pipeline must preserve digests and assess software exposures."
+    ],
+    [
+      "Amazon ECR",
+      "Where should the pipeline publish and retain the exact container image digest?",
+      "ECR is the registry holding immutable image content by digest.",
+      "https://aws.amazon.com/ecr/"
+    ],
+    [
+      "Amazon Inspector",
+      "Which service powers enhanced vulnerability scanning for supported ECR images?",
+      "Inspector evaluates supported software packages and produces actionable findings.",
+      "https://aws.amazon.com/inspector/"
+    ]
+  ],
+  [
+    [
+      "1.5/3",
+      "Select the relational engine",
+      "Engine compatibility comes before replica topology."
+    ],
+    [
+      "Amazon Aurora",
+      "The design calls for Aurora Global Database with regional read clusters. Choose the engine.",
+      "Aurora supports this cross-Region replication and recovery topology.",
+      "https://aws.amazon.com/rds/aurora/"
+    ],
+    [
+      "Amazon RDS",
+      "An Oracle workload must retain Oracle engine compatibility on a managed database. Choose the service.",
+      "RDS supports managed Oracle database deployments.",
+      "https://aws.amazon.com/rds/"
+    ]
+  ],
+  [
+    [
+      "1.5/2",
+      "Document queries or wide-column access?",
+      "Preserve the client contract and test its supported features."
+    ],
+    [
+      "Amazon DocumentDB",
+      "An application needs supported MongoDB-compatible document queries. Which service should it evaluate?",
+      "DocumentDB supports a MongoDB-compatible API. Validate required operators.",
+      "https://aws.amazon.com/documentdb/"
+    ],
+    [
+      "Amazon Keyspaces",
+      "An application uses supported Cassandra Query Language and partitioned wide-column tables. Choose the service.",
+      "Keyspaces supplies a managed Cassandra-compatible data model.",
+      "https://aws.amazon.com/keyspaces/"
+    ]
+  ],
+  [
+    [
+      "1.5/2",
+      "Follow relationships or measure time?",
+      "Pick a data model that fits the dominant query."
+    ],
+    [
+      "Amazon Neptune",
+      "Investigators traverse variable-length relationships among payments and devices. Which database fits?",
+      "A graph engine makes relationship traversal a first-class operation.",
+      "https://aws.amazon.com/neptune/"
+    ],
+    [
+      "Amazon Timestream",
+      "Sensors emit timestamped measurements queried in time windows. Which database family fits?",
+      "Timestream targets time-series workloads. Select an available engine for the deployment.",
+      "https://aws.amazon.com/timestream/"
+    ]
+  ],
+  [
+    [
+      "1.5/5",
+      "Disposable cache or primary memory database?",
+      "Decide what would happen if cached values disappeared."
+    ],
+    [
+      "Amazon ElastiCache",
+      "A slower authoritative database can rebuild a hot read cache. Which service fits?",
+      "ElastiCache offloads repeated reads from the system of record.",
+      "https://aws.amazon.com/elasticache/"
+    ],
+    [
+      "Amazon MemoryDB",
+      "A Redis-compatible primary database needs durable writes backed by a Multi-AZ transaction log. Choose the service.",
+      "MemoryDB combines in-memory access with a durable transaction log.",
+      "https://aws.amazon.com/memorydb/"
+    ]
+  ],
+  [
+    [
+      "1.1/8",
+      "Store keyed state or scale throughput?",
+      "A request path must persist state and respond to changing load."
+    ],
+    [
+      "Amazon DynamoDB",
+      "Which store supports conditional updates to a low-latency keyed session item?",
+      "DynamoDB condition expressions can detect a conflicting update.",
+      "https://aws.amazon.com/dynamodb/"
+    ],
+    [
+      "AWS Application Auto Scaling",
+      "What can target-track supported resources such as ECS service desired count?",
+      "Application Auto Scaling adjusts scalable targets from service metrics.",
+      "https://aws.amazon.com/autoscaling/"
+    ]
+  ],
+  [
+    [
+      "5.1/0",
+      "Write constructs, then inspect resource changes",
+      "Separate authoring from the deployment plan."
+    ],
+    [
+      "AWS CDK",
+      "Engineers want a typed construct library synthesized into templates. Choose the authoring tool.",
+      "CDK turns application constructs into CloudFormation templates.",
+      "https://aws.amazon.com/cdk/"
+    ],
+    [
+      "AWS CloudFormation",
+      "Which service shows a change set before executing stack updates?",
+      "Change sets show proposed additions, changes and replacements.",
+      "https://aws.amazon.com/cloudformation/"
+    ]
+  ],
+  [
+    [
+      "5.2/0",
+      "Store source or run builds?",
+      "The pipeline promotes the same immutable artifact through each environment."
+    ],
+    [
+      "AWS CodeCommit",
+      "Which service in this pair hosts private Git repositories?",
+      "CodeCommit stores source revisions and Git history.",
+      "https://aws.amazon.com/codecommit/"
+    ],
+    [
+      "AWS CodeBuild",
+      "Which service compiles and tests a specific revision using a buildspec?",
+      "CodeBuild runs managed build environments and produces artifacts.",
+      "https://aws.amazon.com/codebuild/"
+    ]
+  ],
+  [
+    [
+      "5.2/4",
+      "Coordinate stages or shift traffic?",
+      "A release passes through approvals before a controlled rollout."
+    ],
+    [
+      "AWS CodePipeline",
+      "Which service sequences source, build, approval and deploy actions?",
+      "CodePipeline orchestrates stages and passes artifacts between them.",
+      "https://aws.amazon.com/codepipeline/"
+    ],
+    [
+      "AWS CodeDeploy",
+      "Which service shifts Lambda alias traffic during a canary release?",
+      "CodeDeploy manages the rollout and can use alarms for rollback.",
+      "https://aws.amazon.com/codedeploy/"
+    ]
+  ],
+  [
+    [
+      "5.3/0",
+      "Instrument a request across services",
+      "Distinguish the instrumentation distribution from the trace analysis backend."
+    ],
+    [
+      "AWS Distro for OpenTelemetry",
+      "Which AWS distribution can collect and export standard OpenTelemetry spans?",
+      "ADOT supplies OpenTelemetry instrumentation and collection components.",
+      "https://aws-otel.github.io/docs/introduction"
+    ],
+    [
+      "AWS X-Ray",
+      "Where can exported traces reveal slow segments in a service map?",
+      "X-Ray analyzes distributed request traces and dependencies.",
+      "https://aws.amazon.com/xray/"
+    ]
+  ],
+  [
+    [
+      "1.2/2",
+      "Managed foundation model or custom endpoint?",
+      "Model ownership changes the deployment path."
+    ],
+    [
+      "Amazon Bedrock",
+      "An app invokes a supported foundation model without deploying its weights. Choose the service.",
+      "Bedrock exposes managed model inference APIs.",
+      "https://aws.amazon.com/bedrock/"
+    ],
+    [
+      "Amazon SageMaker AI",
+      "Data scientists must deploy their own trained model and custom inference container. Choose the platform.",
+      "SageMaker AI supports managed model hosting and endpoint configurations.",
+      "https://aws.amazon.com/sagemaker/ai/"
+    ]
+  ],
+  [
+    [
+      "2.3/1",
+      "Diagnose an error or audit a change?",
+      "Application telemetry and API activity answer different questions."
+    ],
+    [
+      "Amazon CloudWatch",
+      "An operator needs latency metrics, application logs and an alarm. Which service fits?",
+      "CloudWatch collects telemetry and evaluates alarms.",
+      "https://aws.amazon.com/cloudwatch/"
+    ],
+    [
+      "AWS CloudTrail",
+      "An auditor needs the identity that changed an IAM policy. Which record is relevant?",
+      "CloudTrail management events can identify the calling principal.",
+      "https://aws.amazon.com/cloudtrail/"
+    ]
+  ],
+  [
+    [
+      "3.1/3",
+      "Rightsize or request more quota?",
+      "Changing an instance size and increasing a service limit are separate decisions."
+    ],
+    [
+      "AWS Compute Optimizer",
+      "Which service proposes EC2 rightsizing candidates from utilization data?",
+      "Validate recommendations against peaks, memory and workload latency.",
+      "https://aws.amazon.com/compute-optimizer/"
+    ],
+    [
+      "Service Quotas",
+      "A tested design needs more regional vCPUs than the account permits. Where request an increase?",
+      "An applied quota limits capacity even when spare compute exists.",
+      "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+    ]
+  ],
+  [
+    [
+      "5.1/1",
+      "Detect configuration drift and remediate it",
+      "A compliance check found nonconforming resources."
+    ],
+    [
+      "AWS Config",
+      "Which service evaluates recorded resource configurations against rules?",
+      "Config records supported resource state and evaluates compliance.",
+      "https://aws.amazon.com/config/"
+    ],
+    [
+      "AWS Systems Manager",
+      "Which service can run an approved Automation runbook to repair the resource?",
+      "Automation performs defined steps under a scoped role.",
+      "https://aws.amazon.com/systems-manager/"
+    ]
+  ],
+  [
+    [
+      "2.3/0",
+      "Build a governed account fleet",
+      "One service establishes organization boundaries; another operates a landing zone."
+    ],
+    [
+      "AWS Organizations",
+      "Group member accounts into OUs and apply centralized policy ceilings. Choose the service.",
+      "Organizations provides the account hierarchy and organization policy types.",
+      "https://aws.amazon.com/organizations/"
+    ],
+    [
+      "AWS Control Tower",
+      "Which service orchestrates a governed landing zone and account enrollment?",
+      "Control Tower manages landing-zone controls and account provisioning.",
+      "https://aws.amazon.com/controltower/"
+    ]
+  ],
+  [
+    [
+      "4.3/4",
+      "Assess a workload, then test a fault",
+      "A recovery target needs both assessment and experimental evidence."
+    ],
+    [
+      "AWS Resilience Hub",
+      "Which service assesses application resilience against a policy’s recovery objectives?",
+      "Resilience Hub evaluates supported resources and suggests improvements.",
+      "https://aws.amazon.com/resilience-hub/"
+    ],
+    [
+      "AWS Fault Injection Service",
+      "Which service runs a scoped disruption experiment with stop conditions?",
+      "FIS executes experiment templates against selected targets.",
+      "https://aws.amazon.com/fis/"
+    ]
+  ],
+  [
+    [
+      "2.3/2",
+      "Share an existing network resource",
+      "Separate the resource owner, the sharing mechanism and the routing function."
+    ],
+    [
+      "AWS Resource Access Manager (AWS RAM)",
+      "A network account owns a transit gateway. How can it share attachment access with member accounts?",
+      "RAM shares supported resources without transferring ownership.",
+      "https://aws.amazon.com/ram/"
+    ],
+    [
+      "AWS Transit Gateway",
+      "Which hub forwards packets between authorized VPC attachments using associated route tables?",
+      "Transit Gateway handles routed connectivity and segmentation.",
+      "https://aws.amazon.com/transit-gateway/"
+    ]
+  ],
+  [
+    [
+      "4.1/1",
+      "Move servers or modernize a portfolio?",
+      "Choose the migration mechanism from the required change."
+    ],
+    [
+      "AWS Transform MGN (previously known as AWS Application Migration Service)",
+      "Which service replicates server disks for EC2 test launches and rehosting?",
+      "MGN continuously replicates supported sources before test and cutover.",
+      "https://aws.amazon.com/application-migration-service/"
+    ],
+    [
+      "AWS Transform",
+      "A team wants agent-assisted analysis and modernization of a supported legacy workload. Which platform fits?",
+      "AWS Transform offers modernization workflows. Validate transformed behavior.",
+      "https://aws.amazon.com/transform/"
+    ]
+  ],
+  [
+    [
+      "1.3/1",
+      "Move a large dataset into AWS",
+      "The available network determines the transfer logistics."
+    ],
+    [
+      "AWS Data Transfer Terminal",
+      "A team can bring its storage device to an AWS transfer facility. Which option fits?",
+      "A reserved terminal provides a high-bandwidth connection for the transfer.",
+      "https://aws.amazon.com/data-transfer-terminal/"
+    ],
+    [
+      "AWS DataSync",
+      "A reachable NFS share needs scheduled incremental copies and verification into S3. Which service fits?",
+      "DataSync moves and verifies supported file or object datasets.",
+      "https://aws.amazon.com/datasync/"
+    ]
+  ],
+  [
+    [
+      "4.1/2",
+      "Convert database objects or move rows?",
+      "A heterogeneous migration needs both schema work and data movement."
+    ],
+    [
+      "AWS SCT",
+      "Which desktop tool assesses and converts supported source schemas and flags manual work?",
+      "AWS Schema Conversion Tool handles database object conversion.",
+      "https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Welcome.html"
+    ],
+    [
+      "AWS DMS",
+      "Which service performs full load plus change data capture during migration?",
+      "DMS replicates row changes while the source remains active.",
+      "https://aws.amazon.com/dms/"
+    ]
+  ],
+  [
+    [
+      "1.3/1",
+      "Mount a file share or accept SFTP?",
+      "A file interface can serve a local application or an external partner."
+    ],
+    [
+      "AWS Storage Gateway",
+      "A local app needs an SMB share backed by S3 with a local cache. Choose the service.",
+      "S3 File Gateway presents NFS or SMB interfaces to S3-backed files.",
+      "https://aws.amazon.com/storagegateway/"
+    ],
+    [
+      "AWS Transfer Family",
+      "An external partner uploads via SFTP into an S3-backed endpoint. Choose the service.",
+      "Transfer Family presents supported managed transfer protocols.",
+      "https://aws.amazon.com/aws-transfer-family/"
+    ]
+  ],
+  [
+    [
+      "1.4/0",
+      "Connect a whole network or expose one service?",
+      "The customer’s permitted connectivity defines the design."
+    ],
+    [
+      "AWS Cloud WAN",
+      "Which service builds a global core network with centrally defined network segments?",
+      "Cloud WAN policies define connectivity across global segments and attachments.",
+      "https://aws.amazon.com/cloud-wan/"
+    ],
+    [
+      "AWS PrivateLink",
+      "Overlapping VPCs need private access to a single published service. Choose connectivity.",
+      "An interface endpoint exposes the service without general routed connectivity.",
+      "https://aws.amazon.com/privatelink/"
+    ]
+  ],
+  [
+    [
+      "1.4/4",
+      "Cache content or route new TCP connections?",
+      "Two globally distributed customers have different protocol requirements."
+    ],
+    [
+      "Amazon CloudFront",
+      "A media site wants cached HTTPS objects close to viewers. Choose the edge service.",
+      "CloudFront serves cacheable content from edge locations.",
+      "https://aws.amazon.com/cloudfront/"
+    ],
+    [
+      "AWS Global Accelerator",
+      "A TCP application requires stable anycast entry addresses and healthy regional endpoints. Choose the service.",
+      "Global Accelerator routes connections without caching application content.",
+      "https://aws.amazon.com/global-accelerator/"
+    ]
+  ],
+  [
+    [
+      "1.3/0",
+      "Dedicated path or encrypted tunnel?",
+      "The hybrid network has a primary circuit and independent backup."
+    ],
+    [
+      "AWS Direct Connect",
+      "Which service supplies dedicated private connectivity to AWS?",
+      "Direct Connect uses virtual interfaces on a dedicated or hosted connection.",
+      "https://aws.amazon.com/directconnect/"
+    ],
+    [
+      "AWS VPN",
+      "Which option provides an encrypted Site-to-Site IPsec backup over the internet?",
+      "Site-to-Site VPN provides tunnels with static or dynamic routing.",
+      "https://aws.amazon.com/vpn/"
+    ]
+  ],
+  [
+    [
+      "1.1/6",
+      "Expose an API or connect internal services?",
+      "Check which interface the client and service teams need."
+    ],
+    [
+      "Amazon API Gateway",
+      "Clients need a managed WebSocket API with connection routes. Choose the service.",
+      "API Gateway provides managed WebSocket APIs and connection management.",
+      "https://aws.amazon.com/api-gateway/"
+    ],
+    [
+      "Amazon VPC Lattice",
+      "Internal services across accounts need service-level access policies and discovery. Choose the network.",
+      "VPC Lattice connects services through a service network.",
+      "https://aws.amazon.com/vpc/lattice/"
+    ]
+  ],
+  [
+    [
+      "1.1/9",
+      "Resolve the name or distribute its connections?",
+      "A hostname points users toward several healthy application targets."
+    ],
+    [
+      "Amazon Route 53",
+      "Which service answers DNS queries using health-aware routing policies?",
+      "Route 53 returns records according to the configured policy.",
+      "https://aws.amazon.com/route53/"
+    ],
+    [
+      "Elastic Load Balancing (ELB)",
+      "Which service accepts connections and distributes them across healthy targets?",
+      "An ALB or NLB balances traffic according to its protocol capabilities.",
+      "https://aws.amazon.com/elasticloadbalancing/"
+    ]
+  ],
+  [
+    [
+      "1.4/2",
+      "Place the network and its inspection points",
+      "First establish the routing boundary; then choose the inspection function."
+    ],
+    [
+      "Amazon VPC",
+      "Which service defines a regional virtual network with subnets and route tables?",
+      "A VPC provides the network boundary for private addressing.",
+      "https://aws.amazon.com/vpc/"
+    ],
+    [
+      "AWS Network Firewall",
+      "Which service provides managed stateful network traffic inspection along routed paths?",
+      "Route both directions through the correct inspection endpoint.",
+      "https://aws.amazon.com/network-firewall/"
+    ]
+  ],
+  [
+    [
+      "2.1/1",
+      "Authenticate a user, then authorize an action",
+      "A customer signs in and asks to modify a particular document."
+    ],
+    [
+      "Amazon Cognito",
+      "Which service can authenticate the customer through a user pool?",
+      "A user pool issues tokens for authenticated application users.",
+      "https://aws.amazon.com/cognito/"
+    ],
+    [
+      "Amazon Verified Permissions",
+      "Which service can evaluate a Cedar policy for this principal, action and resource?",
+      "Verified Permissions makes a fine-grained application authorization decision.",
+      "https://aws.amazon.com/verified-permissions/"
+    ]
+  ],
+  [
+    [
+      "2.3/1",
+      "Find a threat or centralize security data?",
+      "Differentiate a detector from a security analytics data lake."
+    ],
+    [
+      "Amazon GuardDuty",
+      "Which managed service generates threat findings from supported AWS signals?",
+      "GuardDuty analyzes activity for suspicious behavior.",
+      "https://aws.amazon.com/guardduty/"
+    ],
+    [
+      "Amazon Security Lake",
+      "Which service centralizes normalized security data for cross-source analysis?",
+      "Security Lake organizes supported security logs in a purpose-built data lake.",
+      "https://aws.amazon.com/security-lake/"
+    ]
+  ],
+  [
+    [
+      "2.2/1",
+      "Obtain a certificate or administer an HSM?",
+      "Start from the required level of control."
+    ],
+    [
+      "AWS Certificate Manager (ACM)",
+      "Which service provides a managed TLS certificate for a supported public load balancer?",
+      "ACM integrates certificate provisioning and renewal with supported services.",
+      "https://aws.amazon.com/certificate-manager/"
+    ],
+    [
+      "AWS CloudHSM",
+      "A regulator requires dedicated HSMs and direct cryptographic user administration. What fits?",
+      "CloudHSM gives the customer control of users and keys in dedicated hardware.",
+      "https://aws.amazon.com/cloudhsm/"
+    ]
+  ],
+  [
+    [
+      "2.1/0",
+      "Windows directory or AWS permission policy?",
+      "A legacy Windows application and its AWS workload role need different identities."
+    ],
+    [
+      "AWS Directory Service",
+      "Which service can provide managed Microsoft AD for domain joins and trust relationships?",
+      "AWS Managed Microsoft AD supports directory-dependent Windows workloads.",
+      "https://aws.amazon.com/directoryservice/"
+    ],
+    [
+      "IAM",
+      "Which system defines the workload role’s permissions to call AWS APIs?",
+      "IAM role policies control the actions and resources available to the workload.",
+      "https://aws.amazon.com/iam/"
+    ]
+  ],
+  [
+    [
+      "5.1/2",
+      "Protect a key or rotate a database password?",
+      "The application must decrypt data and retrieve current credentials."
+    ],
+    [
+      "AWS KMS",
+      "Which service authorizes cryptographic operations using a managed encryption key?",
+      "KMS key policies and applicable IAM permissions govern key use.",
+      "https://aws.amazon.com/kms/"
+    ],
+    [
+      "AWS Secrets Manager",
+      "Which service stores a database credential and supports rotation workflows?",
+      "Secrets Manager manages secret versions and integrates rotation.",
+      "https://aws.amazon.com/secrets-manager/"
+    ]
+  ],
+  [
+    [
+      "2.1/3",
+      "Verify a user’s device or aggregate findings?",
+      "Access enforcement and security posture monitoring have different jobs."
+    ],
+    [
+      "AWS Verified Access",
+      "Before granting private application access, evaluate identity and device trust. Which service fits?",
+      "Verified Access evaluates application access policies for requests.",
+      "https://aws.amazon.com/verified-access/"
+    ],
+    [
+      "AWS Security Hub",
+      "Which service consolidates security posture and supported findings across accounts?",
+      "Security Hub provides centralized posture and findings workflows.",
+      "https://aws.amazon.com/security-hub/"
+    ]
+  ],
+  [
+    [
+      "1.4/2",
+      "Protect a public application at the right layer",
+      "Identify the type of unwanted traffic."
+    ],
+    [
+      "AWS Shield",
+      "The concern is distributed denial of service against supported AWS resources. Which service family addresses it?",
+      "Shield provides DDoS protections. Protection scope depends on tier and resource.",
+      "https://aws.amazon.com/shield/"
+    ],
+    [
+      "AWS WAF",
+      "A public ALB needs HTTP rules for malicious request patterns. Which service fits?",
+      "WAF evaluates web requests using managed and custom rules.",
+      "https://aws.amazon.com/waf/"
+    ]
+  ],
+  [
+    [
+      "3.4/5",
+      "Manage snapshot lifecycle or govern diverse backups?",
+      "Choose according to the protected resource types."
+    ],
+    [
+      "Amazon Data Lifecycle Manager",
+      "Which service schedules supported EBS snapshots and EBS-backed AMI lifecycles?",
+      "Data Lifecycle Manager automates EC2 and EBS lifecycle policies.",
+      "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html"
+    ],
+    [
+      "AWS Backup",
+      "The organization needs centralized backup plans and vaults for multiple supported services. Choose the service.",
+      "AWS Backup coordinates retention, copies and recovery across supported resources.",
+      "https://aws.amazon.com/backup/"
+    ]
+  ],
+  [
+    [
+      "1.5/4",
+      "Mount the right storage interface",
+      "Storage semantics constrain the architecture before a price comparison."
+    ],
+    [
+      "Amazon EBS",
+      "A single EC2 database needs low-latency block storage in its AZ. Choose storage.",
+      "EBS provides block volumes attached to supported EC2 instances.",
+      "https://aws.amazon.com/ebs/"
+    ],
+    [
+      "Amazon EFS",
+      "Linux workers in multiple AZs need a shared regional NFS file system. Choose storage.",
+      "Regional EFS supports concurrent file access through mount targets.",
+      "https://aws.amazon.com/efs/"
+    ]
+  ],
+  [
+    [
+      "1.5/4",
+      "Keep Windows files or immutable objects?",
+      "Use the interface the application actually requires."
+    ],
+    [
+      "Amazon FSx",
+      "Which service family provides a managed Windows SMB file system integrated with Active Directory?",
+      "FSx for Windows File Server supports SMB and Windows file semantics.",
+      "https://aws.amazon.com/fsx/"
+    ],
+    [
+      "Amazon S3",
+      "A service writes immutable objects and retrieves them by key over an API. Choose storage.",
+      "S3 stores objects rather than presenting a block device.",
+      "https://aws.amazon.com/s3/"
+    ]
+  ],
+  [
+    [
+      "4.2/1",
+      "Recover replicated servers after an outage",
+      "The recovery plan needs replication, isolated drills and a tested return path."
+    ],
+    [
+      "AWS Elastic Disaster Recovery",
+      "Which service continually replicates supported servers for recovery launches in AWS?",
+      "Elastic Disaster Recovery stages replicated data for recovery and drills.",
+      "https://aws.amazon.com/disaster-recovery/"
+    ],
+    [
+      "~Isolated recovery drill",
+      "Before declaring the plan viable, how should you test recovery?",
+      "An isolated drill measures application recovery and validates the runbook.",
+      "https://aws.amazon.com/disaster-recovery/"
+    ]
+  ]
+]

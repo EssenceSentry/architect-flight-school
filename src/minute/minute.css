@@ -518,3 +518,30 @@
     padding-block: 10px;
   }
 }
+.radio-history p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.15rem 0 0.65rem;
+}
+.radio-history strong {
+  text-transform: capitalize;
+  font-size: 0.875rem;
+}
+.flight-radio input {
+  font-size: 1rem;
+}
+@media (max-width: 520px) {
+  .landing-numbers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .flight-controls select,
+  .pair-form select {
+    font-size: 1rem;
+  }
+  .minute-player .player-top {
+    grid-template-columns: auto 1fr;
+  }
+  .flight-radio summary {
+    padding-block: 0.75rem;
+  }
+}

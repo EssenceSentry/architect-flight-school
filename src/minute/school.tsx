@@ -1,14 +1,13 @@
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Check,
   ChevronRight,
   Circle,
   Flag,
   Flame,
-  Headphones,
   Layers3,
+  LockKeyhole,
   MapPin,
   Plane,
   RotateCcw,
@@ -18,35 +17,34 @@ import {
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import planeArt from "@/flight-deck.webp"
-import { askCoach } from "@/lib/coach"
-import { domainNames, tasks } from "@/lib/school"
 import { dayCode } from "@/tower/dates"
+import { chapterOf, chapters, course, flightIndex } from "../course/catalog"
+import { Instrument, Radio, Readout } from "../course/instruments"
 import {
   advance,
   biteById,
-  bites,
   correctPick,
   exercise,
   expire,
+  frontier,
+  isUnlocked,
+  launchFlight,
   limit,
   type Minutes,
   nextBite,
   type Run,
   respond,
-  startMinute,
   streak,
   tileOrder,
   totalXP,
 } from "./model"
 
 type Props = { s: Minutes; update: (fn: (s: Minutes) => Minutes) => void }
-const taskOf = (id: string) => id.split("/")[0]
-const lessonOf = (id: string) =>
-  tasks.find((t) => t.id === taskOf(id))!.lessons[Number(id.split("/")[1])]
 function navigate() {
   location.hash = "minute/play"
 }
 function begin(s: Minutes, update: Props["update"], id: string) {
+  if (!isUnlocked(s, id)) return
   if (s.run && !s.run.end && Date.now() < s.run.began + limit) {
     if (s.run.lesson === id) {
       navigate()
@@ -58,7 +56,7 @@ function begin(s: Minutes, update: Props["update"], id: string) {
   const began = Date.now(),
     key = crypto.randomUUID(),
     seed = crypto.getRandomValues(new Uint32Array(1))[0]
-  update((v) => startMinute(v, id, began, key, seed))
+  update((v) => launchFlight(v, id, began, key, seed))
   navigate()
 }
 export function MinuteStats({ s }: { s: Minutes }) {
@@ -84,46 +82,22 @@ export function MinuteStats({ s }: { s: Minutes }) {
     </div>
   )
 }
-export function MinutePath({ s, update, preferred }: Props & { preferred?: string }) {
-  const now = Date.now(),
-    active = s.run && !s.run.end && now < s.run.began + limit ? s.run : null
-  const next =
-    preferred && biteById.has(preferred)
-      ? biteById.get(preferred)!
-      : active
-        ? biteById.get(active.lesson)!
-        : nextBite(s, now)
-  const [unit, setUnit] = useState(taskOf(next.id))
-  const t = tasks.find((t) => t.id === unit)!,
-    domain = Number(unit[0]),
-    units = tasks.filter((t) => Number(t.id[0]) === domain)
-  const nodes = bites.filter((b) => taskOf(b.id) === unit)
-  const done = nodes.filter((b) => s.cards[b.id]?.best === 2).length,
-    expiry = s.run && !s.run.end ? s.run.began + limit : 0
-  useEffect(() => {
-    if (!expiry) return
-    const tick = () => {
-      if (Date.now() >= expiry) update((v) => expire(v, Date.now()))
-    }
-    tick()
-    const h = setTimeout(tick, Math.max(0, expiry - Date.now()))
-    window.addEventListener("focus", tick)
-    return () => {
-      clearTimeout(h)
-      window.removeEventListener("focus", tick)
-    }
-  }, [expiry, update])
+export function MinutePath({ s, update }: Props) {
+  const at = frontier(s),
+    done = at === course.length,
+    next = course[Math.min(at, course.length - 1)],
+    chapter = chapters.find((c) => c.id === chapterOf(next))!
+  const active = s.run?.lesson === next.id && !s.run.end && Date.now() < s.run.began + limit
+  const position = chapter.flights.findIndex((f) => f.id === next.id)
   return (
     <>
       <header className="minute-head">
         <div>
           <p className="kicker">
-            <Plane size={16} /> One-minute flights
+            <Plane size={16} /> AWS Certified Solutions Architect – Professional
           </p>
           <h1>Your lesson path</h1>
-          <p>
-            Learn one architecture decision, then use it twice. Each flight lands within 60 seconds.
-          </p>
+          <p>One minute, two decisions. Get both right to unlock the next flight.</p>
         </div>
         <MinuteStats s={s} />
       </header>
@@ -131,119 +105,79 @@ export function MinutePath({ s, update, preferred }: Props & { preferred?: strin
         <img src={planeArt} alt="" />
         <div>
           <p className="kicker">
-            {active?.lesson === next.id
-              ? "Flight in progress"
-              : preferred
-                ? "Selected lesson"
-                : s.cards[next.id]
-                  ? "Recommended review"
-                  : "Next on your path"}
+            {done
+              ? "All flights mastered"
+              : `Flight ${at + 1} of ${course.length} · ${next.category}`}
           </p>
-          <h2>{next.title}</h2>
-          <button type="button" className="primary" onClick={() => begin(s, update, next.id)}>
-            {active?.lesson === next.id ? "Resume minute lesson" : "Start minute lesson"}{" "}
-            <ArrowRight size={17} />
-          </button>
+          <h2>{done ? "Wings earned" : next.title}</h2>
+          {done ? (
+            <p>You completed the entire SAP-C03 path. Your mastered flights are available below.</p>
+          ) : (
+            <button className="primary" type="button" onClick={() => begin(s, update, next.id)}>
+              {active
+                ? "Resume minute lesson"
+                : s.cards[next.id]
+                  ? "Retry this lesson"
+                  : "Start minute lesson"}{" "}
+              <ArrowRight size={17} />
+            </button>
+          )}
         </div>
       </section>
       <div className="minute-grid">
         <section className="paper minute-unit">
           <p className="kicker">
-            <MapPin size={16} /> Course map
+            <MapPin size={16} /> {chapter.id} · Current chapter
           </p>
-          <h2>{t.title}</h2>
-          <div className="minute-selects">
-            <div>
-              <label htmlFor="minute-domain">Exam domain</label>
-              <select
-                id="minute-domain"
-                value={domain}
-                onChange={(e) =>
-                  setUnit(tasks.find((t) => Number(t.id[0]) === Number(e.target.value))!.id)
-                }
-              >
-                {domainNames.map((name, i) => (
-                  <option key={name} value={i + 1}>
-                    {i + 1}. {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="minute-unit">Unit</label>
-              <select id="minute-unit" value={unit} onChange={(e) => setUnit(e.target.value)}>
-                {units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.id} · {u.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+          <h2>{chapter.title}</h2>
           <div className="unit-score">
             <strong>
-              {done} / {nodes.length} mastered
+              {at} / {course.length} flights mastered
             </strong>
-            <progress aria-label="Unit mastery" value={done} max={nodes.length} />
+            <progress aria-label="Course mastery" max={course.length} value={at} />
           </div>
-          <p className="minute-note">Choose any lesson to start its clock.</p>
           <ol className="runway">
-            {nodes.map((b, i) => {
-              const c = s.cards[b.id],
-                current = next.id === b.id,
-                status = current
-                  ? "Up next"
-                  : c?.due <= now
-                    ? "Review due"
-                    : c?.best === 2
-                      ? "Mastered"
-                      : c
-                        ? "Practice again"
-                        : "New"
-              return (
-                <li key={b.id} className={"turn-" + [0, 1, 2, 1][i % 4]}>
-                  <button
-                    type="button"
-                    className={
-                      "runway-node " + (current ? "current" : c?.best === 2 ? "mastered" : "")
-                    }
-                    onClick={() => begin(s, update, b.id)}
-                  >
+            {chapter.flights.slice(Math.max(0, position - 1), position + 5).map((f, i) => {
+              const ix = flightIndex.get(f.id)!,
+                past = ix < at,
+                locked = ix > at,
+                copy = (
+                  <>
                     <span className="runway-token">
-                      {current ? (
-                        <Plane />
-                      ) : c?.best === 2 ? (
-                        <Check />
-                      ) : c ? (
-                        <RotateCcw />
-                      ) : (
-                        <Flag />
-                      )}
+                      {past ? <Check /> : locked ? <LockKeyhole /> : <Plane />}
                     </span>
                     <span>
                       <small>
-                        {status} · Lesson {i + 1}
+                        Flight {ix + 1} · {f.category}
                       </small>
-                      <strong>{b.title}</strong>
+                      <strong>{f.title}</strong>
                     </span>
-                    <ChevronRight size={17} />
-                  </button>
+                    {!locked && <ChevronRight size={17} />}
+                  </>
+                )
+              return (
+                <li key={f.id} className={"turn-" + [0, 1, 2, 1][i % 4]}>
+                  {locked ? (
+                    <div className="runway-node locked">{copy}</div>
+                  ) : (
+                    <button
+                      className={"runway-node " + (past ? "mastered" : "current")}
+                      type="button"
+                      onClick={() => begin(s, update, f.id)}
+                    >
+                      {copy}
+                    </button>
+                  )}
                 </li>
               )
             })}
           </ol>
-          {done === nodes.length && (
-            <p className="unit-badge">
-              <Trophy size={20} /> Unit wings earned
-            </p>
-          )}
         </section>
         <aside className="paper minute-side">
           <p className="kicker">
             <Flag size={16} /> Daily target
           </p>
-          <h2>Build a habit</h2>
-          <p>Choose how many different lessons to finish each day.</p>
+          <h2>Set your pace</h2>
           <div className="goal-buttons">
             {([1, 3, 5] as const).map((n) => (
               <button
@@ -257,12 +191,34 @@ export function MinutePath({ s, update, preferred }: Props & { preferred?: strin
             ))}
           </div>
           <p>
-            Earn up to 15 XP per lesson each day. A perfect flight schedules a spaced review. A
-            missed decision returns after ten minutes.
+            Each chapter mixes new concepts, short cases and hands-on decisions. Checkpoints bring
+            earlier material back into the path.
           </p>
-          <a href="#practice">
-            Open longer practice <ArrowRight size={14} />
-          </a>
+          <details className="course-list">
+            <summary>View the course outline</summary>
+            <ol>
+              {chapters.map((c) => (
+                <li key={c.id}>
+                  <strong>{c.title}</strong>
+                  <small>{c.flights.length} flights</small>
+                </li>
+              ))}
+            </ol>
+          </details>
+          {at > 0 && (
+            <details className="course-list">
+              <summary>Replay a mastered flight</summary>
+              <ol>
+                {course.slice(0, at).map((f) => (
+                  <li key={f.id}>
+                    <button type="button" className="quiet" onClick={() => begin(s, update, f.id)}>
+                      {flightIndex.get(f.id)! + 1}. {f.title}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
         </aside>
       </div>
     </>
@@ -377,7 +333,6 @@ const solution = (r: Run, i: number) => {
 }
 function Landing({ r, s, update }: { r: Run } & Props) {
   const b = biteById.get(r.lesson)!,
-    l = lessonOf(r.lesson),
     score = r.answers.filter((a, i) => correctPick(exercise(r, i), a)).length,
     completed = r.end === "complete",
     next = nextBite(s, Date.now()),
@@ -386,32 +341,6 @@ function Landing({ r, s, update }: { r: Run } & Props) {
   useEffect(() => {
     landingTitle.current?.focus({ preventScroll: true })
   }, [])
-  function coach() {
-    askCoach({
-      role: "instructor",
-      title: b.title,
-      task: taskOf(b.id),
-      source: l.source,
-      context:
-        b.rule +
-        "\n" +
-        r.answers
-          .map((a, i) => {
-            const e = exercise(r, i)
-            return (
-              e.prompt +
-              " The learner selected " +
-              a.map((v) => e.tiles[v]).join(", ") +
-              ". Correct: " +
-              solution(r, i) +
-              ". " +
-              e.why
-            )
-          })
-          .join("\n"),
-      starter: "Give me a short counterexample that would change the decision.",
-    })
-  }
   return (
     <section className="paper minute-player landing">
       <span className="flight-emblem">
@@ -425,7 +354,7 @@ function Landing({ r, s, update }: { r: Run } & Props) {
       </span>
       <p className="kicker">{completed ? "Flight complete" : "Minute elapsed"}</p>
       <h1 ref={landingTitle} tabIndex={-1}>
-        {completed ? (score === 2 ? "Perfect flight" : "Lesson complete") : "Time to land"}
+        {completed ? (score === 2 ? "Perfect flight" : "Try this flight again") : "Time to land"}
       </h1>
       <p>{b.title}</p>
       <div className="landing-numbers">
@@ -453,9 +382,7 @@ function Landing({ r, s, update }: { r: Run } & Props) {
           {today >= s.dailyGoal
             ? "Daily goal reached."
             : today + " of " + s.dailyGoal + " daily lessons complete."}{" "}
-          {score === 2
-            ? "This lesson is scheduled for spaced review."
-            : "This lesson returns for review in ten minutes."}
+          {score === 2 ? "Both decisions mastered." : "Get both decisions right to advance."}
         </p>
       )}
       <div className="recap">
@@ -490,21 +417,31 @@ function Landing({ r, s, update }: { r: Run } & Props) {
         <button
           type="button"
           className="primary"
-          onClick={() => begin(s, update, completed ? next.id : b.id)}
+          onClick={() => {
+            if (completed && score === 2 && frontier(s) === course.length) location.hash = "path"
+            else begin(s, update, completed && score === 2 ? next.id : b.id)
+          }}
         >
-          {completed ? "Next minute lesson" : "Retry this lesson"} <ArrowRight size={16} />
+          {completed && score === 2
+            ? frontier(s) === course.length
+              ? "View earned wings"
+              : "Next minute lesson"
+            : "Retry this lesson"}{" "}
+          <ArrowRight size={16} />
         </button>
-        <a className="quiet" href="#minute">
+        <a className="quiet" href="#path">
           Back to path
         </a>
       </div>
       <div className="minute-resources">
-        <a href={"#task/" + b.id}>
-          <BookOpen size={15} /> Full briefing
+        <a href={b.source} target="_blank" rel="noreferrer">
+          {b.secondSource ? "First decision · AWS ↗" : "AWS reference ↗"}
         </a>
-        <button type="button" onClick={coach}>
-          <Headphones size={15} /> Ask about this lesson
-        </button>
+        {b.secondSource && (
+          <a href={b.secondSource} target="_blank" rel="noreferrer">
+            Second decision · AWS ↗
+          </a>
+        )}
       </div>
     </section>
   )
@@ -548,7 +485,7 @@ export function MinutePlayer({ s, update }: Props) {
   return (
     <section className="minute-player paper">
       <div className="player-top">
-        <a href="#minute" aria-label="Back to lesson path">
+        <a href="#path" aria-label="Back to lesson path">
           <ArrowLeft size={19} />
         </a>
         <progress aria-label="Decisions answered" max={2} value={r.answers.length} />
@@ -566,8 +503,15 @@ export function MinutePlayer({ s, update }: Props) {
           <p>{b.rule}</p>
         </div>
       )}
+      {b.lab && r.answers[0] && <Readout result={b.lab.observe(r.answers[0][0])} />}
       <small className="exercise-label">
-        {e.kind === "pick" ? "Choose one" : e.kind === "match" ? "Match the pairs" : "Tap in order"}
+        {b.lab && !step
+          ? "Experiment · select and run"
+          : e.kind === "pick"
+            ? "Choose one"
+            : e.kind === "match"
+              ? "Match the pairs"
+              : "Tap in order"}
       </small>
       <h1 tabIndex={-1} ref={heading}>
         {e.prompt}
@@ -588,6 +532,12 @@ export function MinutePlayer({ s, update }: Props) {
             Next decision <ArrowRight size={16} />
           </button>
         </div>
+      ) : b.lab && step === 0 ? (
+        <Instrument
+          lab={b.lab}
+          order={tileOrder(r, 0)}
+          submit={(i) => update((v) => respond(v, r.key, 0, [i], Date.now()))}
+        />
       ) : (
         <Answers
           key={r.key + "-" + step}
@@ -596,6 +546,18 @@ export function MinutePlayer({ s, update }: Props) {
           submit={(a) => update((v) => respond(v, r.key, step, a, Date.now()))}
         />
       )}
+      <Radio
+        key={r.key}
+        flight={b}
+        decision={[
+          e.prompt,
+          ...tileOrder(r, step).map((i) => e.tiles[i]),
+          r.answers[0] ? "First choice: " + exercise(r, 0).tiles[r.answers[0][0]] : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        reading={b.lab && r.answers[0] ? b.lab.observe(r.answers[0][0]).reading : ""}
+      />
     </section>
   )
 }

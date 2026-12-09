@@ -982,3 +982,182 @@ legend,
   max-width: 72ch;
   margin-bottom: 8px;
 }
+.course-code {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+.course-list,
+.flight-radio,
+.course-backup {
+  margin-top: 1.2rem;
+}
+.course-list summary,
+.course-backup summary,
+.flight-radio summary {
+  cursor: pointer;
+  font-weight: 720;
+  color: var(--primary-ink);
+}
+.course-list ol {
+  padding-left: 1.45rem;
+  max-height: 25rem;
+  overflow: auto;
+}
+.course-list li {
+  padding: 0.5rem 0;
+}
+.course-list small {
+  display: block;
+}
+.course-backup {
+  max-width: 100%;
+  padding: 1.15rem 1.4rem;
+}
+.runway .runway-node.locked {
+  color: var(--ink-2);
+  background: var(--muted);
+  cursor: default;
+}
+.flight-controls,
+.flight-radio form {
+  display: grid;
+  gap: 0.55rem;
+}
+.flight-controls label,
+.flight-radio label {
+  font-weight: 680;
+}
+.flight-controls select,
+.flight-radio input {
+  padding: 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+}
+.flight-controls button,
+.flight-radio button {
+  justify-self: start;
+}
+.flight-radio {
+  border-top: 1px solid var(--border);
+  padding-top: 0.8rem;
+}
+.flight-radio summary svg {
+  display: inline;
+  vertical-align: middle;
+  margin-right: 0.25rem;
+}
+.flight-radio form {
+  margin-top: 0.7rem;
+}
+.flight-result {
+  margin: 0.85rem 0;
+  padding: 0.7rem 1rem;
+  background: var(--primary-soft);
+  border-radius: 0.7rem;
+}
+.flight-result figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: bold;
+}
+.flight-result p {
+  margin: 0.35rem 0;
+}
+.flight-result .trace-plot {
+  width: 100%;
+  height: 3.5rem;
+}
+.flight-result polyline {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.base-trace {
+  stroke: var(--ink-2);
+  stroke-dasharray: 3 3;
+}
+.live-trace {
+  stroke: var(--primary);
+  stroke-dasharray: 500;
+  animation: trace-in 0.65s ease-out;
+}
+.flight-route {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+.flight-route span {
+  padding: 0.18rem 0.42rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.3rem;
+}
+@keyframes trace-in {
+  from {
+    stroke-dashoffset: 500;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-trace {
+    animation: none;
+  }
+}
+
+.wiring-diagram {
+  margin: 0;
+  padding: 0.3rem 0.6rem 0.6rem;
+  border-radius: 0.65rem;
+  background: var(--muted);
+}
+.wiring-diagram svg {
+  display: block;
+  width: 100%;
+  max-height: 155px;
+}
+.wiring-diagram figcaption {
+  font-size: 0.875rem;
+}
+.wiring-diagram circle {
+  fill: var(--foreground);
+}
+.wiring-diagram text {
+  font: 600 13px var(--ff-sans);
+  fill: var(--foreground);
+  paint-order: stroke;
+  stroke: var(--muted);
+  stroke-width: 3px;
+}
+.wire-fixed {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+.wire-adjust {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+@media (max-width: 700px) {
+  .mast-inner {
+    display: flex;
+    min-height: 54px;
+    flex-wrap: nowrap;
+    padding-block: 8px;
+  }
+  .mast-inner .brand {
+    margin: 0;
+  }
+  .course-code {
+    font-size: 0.75rem;
+  }
+}

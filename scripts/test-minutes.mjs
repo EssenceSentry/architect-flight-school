@@ -1,17 +1,11 @@
 import assert from "node:assert/strict"
 import { readFile } from "node:fs/promises"
-import { registerHooks } from "node:module"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { chromium } from "playwright"
 
-registerHooks({
-  resolve(spec, ctx, next) {
-    if (ctx.parentURL?.includes("/src/minute/") && /^\.{1,2}\/[\w/-]+$/.test(spec))
-      return next(spec + ".ts", ctx)
-    return next(spec, ctx)
-  },
-})
+import "./course-loader.mjs"
+
 const {
   bites,
   biteById,
@@ -25,6 +19,9 @@ const {
   tileOrder,
   limit,
   nextBite,
+  frontier,
+  isUnlocked,
+  launchFlight,
   streak,
   totalXP,
   validMinutes,
@@ -105,7 +102,7 @@ let s = complete(blankMinutes(), keys[0], boot, true)
 assert.equal(s.run.earned, 7)
 assert.equal(s.cards[keys[0]].due, s.run.ended + 600000)
 assert.equal(nextBite(s, s.cards[keys[0]].due).id, keys[0])
-assert.equal(nextBite(s, s.cards[keys[0]].due - 1).id, keys[1])
+assert.equal(nextBite(s, s.cards[keys[0]].due - 1).id, keys[0])
 s = complete(s, keys[0], boot + 20000)
 assert.equal(s.run.earned, 8)
 assert.equal(totalXP(s), 15)
@@ -128,116 +125,229 @@ const expired = expire(startMinute(blankMinutes(), keys[0], boot, "a", 0), boot 
 assert.equal(expired.run.ended, boot + limit)
 assert.deepEqual(expired.cards, {})
 assert(validMinutes(expired))
+const { course, chapters, units, flightById } = await import("../src/course/catalog.ts")
+assert.equal(course.length, flightById.size)
+assert.equal(chapters.length, 22)
+assert.equal(course.length, 400)
+assert.equal(course.filter((f) => f.category === "Tradeoff").length, 21)
+const cases = units.flatMap((t) => t.questions.map((q) => "case/" + q.id))
+assert.equal(cases.length, 126)
+for (const id of cases) assert(flightById.has(id))
+assert.equal(course.filter((f) => f.id.startsWith("brief/")).length, 14)
+assert.equal(
+  new Set(
+    course.filter((f) => f.id.startsWith("sim/")).map((f) => f.id.split("/").slice(0, 3).join("/"))
+  ).size,
+  14
+)
+assert.equal(course.filter((f) => f.id.startsWith("desk/")).length, 30)
+assert.equal(course.filter((f) => f.id.startsWith("wire/")).length, 15)
+assert.equal(course.filter((f) => f.id.startsWith("checkpoint/")).length, 21)
+assert.equal(course.filter((f) => f.id.startsWith("final/")).length, 5)
+const taught = new Set(),
+  prefixes = []
+let linear = blankMinutes(),
+  maxWords = 0
+for (const [i, f] of course.entries()) {
+  assert.equal(frontier(linear), i)
+  if (i < course.length - 1) assert.equal(launchFlight(linear, course[i + 1].id), linear)
+  if (f.id.startsWith("how/")) taught.add(f.id.slice(4))
+  if (f.lab) {
+    assert(taught.has(f.lab.kind))
+    assert.notEqual(f.lab.observe(0).reading, f.lab.observe(1).reading, f.id)
+    assert.notEqual(f.lab.observe(0).answer, f.lab.observe(1).answer, f.id)
+  }
+  const time = boot + i * 60000
+  for (const choice of [0, 1]) {
+    let trial = launchFlight(linear, f.id, time, "course-test", i)
+    trial = respond(trial, trial.run.key, 0, [choice], time + 2000)
+    trial = advance(trial, trial.run.key, time + 3000)
+    const e = exercise(trial.run, 1),
+      obs = f.lab?.observe(choice)
+    if (obs) assert.equal(e.tiles[0], obs.answer)
+    const words = [
+      f.title,
+      f.rule,
+      ...f.checks.slice(0, 1).flatMap((c) => Object.values(c)),
+      e.prompt,
+      ...e.tiles,
+      ...(e.clues ?? []),
+      e.why,
+      obs?.reading,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .split(/\s+/).length
+    assert(words <= 80, f.id + " has " + words + " timed words")
+    maxWords = Math.max(words, maxWords)
+    trial = respond(trial, trial.run.key, 1, solution(e), time + 8000)
+    assert(validMinutes(trial), f.id)
+    assert.equal(frontier(trial), choice ? i : i + 1)
+  }
+  prefixes.push(linear)
+  linear = complete(linear, f.id, time)
+}
+assert.equal(frontier(linear), course.length)
+const orphan = complete(blankMinutes(), course.at(-1).id, boot)
+assert.equal(frontier(orphan), 0)
+assert(!isUnlocked(orphan, course.at(-1).id))
+console.log(
+  "Traversed " +
+    course.length +
+    " consecutive lessons and both outcome branches. Maximum assessed copy: " +
+    maxWords +
+    " words."
+)
 const browser = await chromium.launch()
 try {
-  const pg = await browser.newPage({
-    viewport: { width: 1240, height: 860 },
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 850 },
     reducedMotion: "reduce",
   })
-  const errors = []
-  pg.on("pageerror", (e) => errors.push(e.message))
-  const state = () =>
-    pg.evaluate(() => JSON.parse(localStorage.getItem("architect-flight-school.v1")))
   const base = pathToFileURL(resolve("dist/architect-flight-school.html")).href,
-    nav = async (route) => {
-      await pg.goto(base + "#" + route)
-      await pg.locator("main h1").waitFor()
+    key = "architect-flight-school.v1"
+  const errors = []
+  page.on("pageerror", (e) => errors.push(e.message))
+  const state = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key)
+  const btn = (name) => page.getByRole("button", { name, exact: true })
+  const heading = (name) => page.getByRole("heading", { name, exact: true }).first().waitFor()
+  const nav = async (hash) => {
+    await page.goto(base + "#" + hash)
+    await page.locator("main h1").waitFor()
+  }
+  const start = async () => {
+    await btn("Start minute lesson").click()
+    await page.locator(".minute-clock").waitFor()
+  }
+  async function setProgress(minutes) {
+    await page.evaluate(
+      ({ minutes, key }) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({ version: 1, cards: {}, history: [], read: [], active: null, minutes })
+        ),
+      { minutes, key }
+    )
+    await page.reload()
+    await heading("Your lesson path")
+  }
+  async function step(f, i, wrong = false) {
+    const p = await state(),
+      r = p.minutes.run,
+      e = exercise(r, i)
+    if (i === 0 && f.lab) {
+      await page.getByLabel(f.lab.control, { exact: true }).selectOption(String(wrong ? 1 : 0))
+      await btn(f.lab.verb).click()
+      await page
+        .getByText(f.lab.observe(wrong ? 1 : 0).reading, { exact: true })
+        .first()
+        .waitFor()
+    } else if (e.kind === "pick") {
+      await btn(e.tiles[wrong ? 1 : 0]).click()
+    } else if (e.kind === "match") {
+      for (const [j, c] of e.clues.entries()) await page.getByLabel(c).selectOption(String(j))
+      await btn("Check pairs").click()
+    } else {
+      for (const label of e.tiles) await btn(label).click()
+      await btn("Check order").click()
     }
-  const button = (name) => pg.getByRole("button", { name, exact: true }),
-    heading = (name) => pg.getByRole("heading", { name, exact: true }).first().waitFor()
-  await nav("deck")
-  await pg.getByRole("link", { name: "One-minute lesson path", exact: true }).click()
+  }
+  await nav("simulator")
   await heading("Your lesson path")
-  await button("1 lesson").click()
-  await pg.screenshot({ path: "checks/minute-map.png", fullPage: true })
-  await button("Start minute lesson").click()
-  await button("SQS queue").focus()
-  await pg.keyboard.press("Enter")
-  await pg.getByRole("status").filter({ hasText: "Correct" }).waitFor()
-  await pg.reload()
-  await button("Next decision").click()
-  await pg.getByLabel("Shared work backlog").selectOption({ label: "SQS" })
-  await pg.getByLabel("Independent copies").selectOption({ label: "SNS fanout" })
-  await button("Check pairs").click()
-  await heading("Perfect flight")
-  await pg.getByText(/Daily goal reached/).waitFor()
-  const finished = await state()
-  assert.equal(totalXP(finished.minutes), 15)
-  assert.equal(Object.keys(finished.studyDays)[0] !== undefined, true)
-  await pg.getByRole("link", { name: "Full briefing" }).click()
-  await pg.getByRole("link", { name: "Practice in one minute" }).click()
-  await button("Start minute lesson").click()
-  await button("SQS queue").click()
-  await button("Next decision").click()
-  await button("Both consumers to one queue").click()
-  await heading("Lesson complete")
-  assert.equal(totalXP((await state()).minutes), 15)
-  await nav("minute/1.1/2")
-  await button("Start minute lesson").click()
-  await button("Kinesis Data Streams").click()
-  await button("Next decision").click()
-  await button("Land files in S3").click()
-  await button("Reset order").click()
-  for (const tile of ["Capture records", "Land files in S3", "Query with Athena"])
-    await button(tile).click()
-  await button("Check order").click()
-  await heading("Perfect flight")
-  await nav("minute/4.2/0")
-  await button("Start minute lesson").click()
-  await button("RTO").click()
-  await pg.clock.install({ time: new Date((await state()).minutes.run.began + 30000) })
-  await pg.clock.fastForward(30000)
+  assert.equal(new URL(page.url()).hash, "#path")
+  await btn("1 lesson").click()
+  await page.screenshot({ path: "checks/linear-path.png" })
+  await start()
+  await step(course[0], 0, true)
+  await page.reload()
+  await btn("Next decision").click()
+  await step(course[0], 1)
+  await heading("Try this flight again")
+  assert.equal(frontier((await state()).minutes), 0)
+  await btn("Retry this lesson").click()
+  const firstWire = course.findIndex((f) => f.lab?.kind === "wiring")
+  for (let i = 0; i <= firstWire; i++) {
+    const f = course[i]
+    await step(f, 0)
+    await btn("Next decision").click()
+    await step(f, 1)
+    await heading("Perfect flight")
+    if (i < firstWire) await btn("Next minute lesson").click()
+  }
+  await nav("practice")
+  await heading("Your lesson path")
+  assert.equal(frontier((await state()).minutes), firstWire + 1)
+  await page.getByText("Back up or restore progress", { exact: true }).click()
+  const download = page.waitForEvent("download")
+  await btn("Export log").click()
+  const bytes = await readFile(await (await download).path())
+  const exported = JSON.parse(bytes)
+  assert.equal(frontier(exported.minutes), firstWire + 1)
+  page.on("dialog", (d) => d.accept())
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({ name: "log.json", mimeType: "application/json", buffer: bytes })
+  await page.getByText("Flight log restored.").waitFor()
+  for (const route of [
+    "manual",
+    "practice",
+    "mock",
+    "studio/dispatch/1",
+    "minute/5.4/1",
+    "wiring",
+    "deck",
+    "logbook",
+  ]) {
+    await nav(route)
+    await heading("Your lesson path")
+    assert.equal(new URL(page.url()).hash, "#path")
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  const samples = [
+    ...new Set(course.filter((f) => f.lab).map((f) => f.id.split("/").slice(0, 2).join("/"))),
+  ]
+  for (const name of samples) {
+    const idx = course.findIndex(
+        (f) => (f.lab && f.id.startsWith(name + "/")) || (f.lab && f.id === name)
+      ),
+      f = course[idx]
+    await setProgress(prefixes[idx])
+    await start()
+    if (f.lab.circuit) await page.getByRole("img", { name: /Network diagram/ }).waitFor()
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), f.id)
+    await step(f, 0)
+    await btn("Next decision").click()
+    if (f.id.startsWith("sim/dispatch"))
+      await page.screenshot({ path: "checks/mobile-simulation.png" })
+    await step(f, 1)
+    await heading("Perfect flight")
+    await nav("path")
+  }
+  await setProgress(prefixes[course.length - 1])
+  await start()
+  await step(course.at(-1), 0)
+  await btn("Next decision").click()
+  await step(course.at(-1), 1)
+  await btn("View earned wings").click()
+  await heading("Wings earned")
+  await setProgress(blankMinutes())
+  await start()
+  await step(course[0], 0)
+  const run = (await state()).minutes.run
+  await page.clock.install({ time: new Date(run.began + 30000) })
+  await page.clock.fastForward(30000)
   await heading("Time to land")
-  const timed = (await state()).minutes.run
-  assert.equal(timed.end, "elapsed")
-  assert.equal(timed.ended - timed.began, limit)
-  assert.equal(timed.answers.length, 1)
-  await pg.reload()
+  assert.equal((await state()).minutes.run.ended, run.began + limit)
+  await page.reload()
   await heading("Time to land")
-  await button("Retry this lesson").click()
-  const away = (await state()).minutes.run
-  await nav("deck")
-  await pg.clock.fastForward(70_000)
+  await btn("Retry this lesson").click()
+  await nav("path")
+  await page.clock.fastForward(70000)
   await nav("minute/play")
   await heading("Time to land")
-  assert.equal((await state()).minutes.run.ended, away.began + limit)
-  await nav("logbook")
-  const wait = pg.waitForEvent("download")
-  await button("Export log").click()
-  const data = await readFile(await (await wait).path())
-  const restored = await browser.newPage()
-  await restored.goto(base + "#logbook")
-  restored.on("dialog", (d) => d.accept())
-  await restored
-    .locator("input[type=file]")
-    .setInputFiles({ name: "log.json", mimeType: "application/json", buffer: data })
-  await restored.getByText("Flight log restored.").waitFor()
-  assert.deepEqual(
-    await restored.evaluate(
-      () => JSON.parse(localStorage.getItem("architect-flight-school.v1")).minutes
-    ),
-    JSON.parse(data).minutes
-  )
-  await restored.close()
-  await pg.setViewportSize({ width: 390, height: 844 })
-  await nav("minute")
-  await heading("Your lesson path")
-  for (const d of [1, 2, 3, 4, 5]) {
-    await pg.getByLabel("Exam domain").selectOption(String(d))
-    assert(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-  }
-  await nav("minute/2.2/3")
-  await button("Start minute lesson").click()
-  await heading(biteById.get("2.2/3").checks[0].prompt)
-  assert(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-  await pg.screenshot({ path: "checks/minute-phone.png", fullPage: true })
   assert.deepEqual(errors, [])
   console.log(
-    "Passed",
-    variants,
-    "first and repeat lesson runs across 115 skills. Longest",
-    longest,
-    "words. Tested the 60-second boundary, expiry after reload, spaced review, streaks, XP, keyboard-accessible exercises, backup restore, and phone layout."
+    "Verified linear browser progression, guided instruments, both scoring outcomes, graduation, backup, phone sizing and 60-second cutoff."
   )
 } finally {
   await browser.close()

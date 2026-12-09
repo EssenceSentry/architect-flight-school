@@ -22,6 +22,8 @@ ledger.exec(
 const allowance = 90_000_000,
   model = "gpt-5.4-mini",
   outputLimit = 1050
+const accessEndsAt = "2027-03-09T00:00:00Z"
+const accessExpired = () => Date.now() >= Date.parse(accessEndsAt)
 const nonce = randomBytes(32).toString("hex")
 let enrollment = process.argv.includes("--connect") ? randomBytes(32).toString("hex") : null
 let busy = false
@@ -95,6 +97,10 @@ function reserve(id, amount) {
   }
 }
 async function talk(req, res) {
+  if (accessExpired())
+    return reply(res, 403, {
+      error: "The three-month OpenAI study window has ended. You can continue the lesson offline.",
+    })
   if (!key) return reply(res, 503, { error: "Connect an OpenAI API key to the classroom server." })
   if (busy)
     return reply(res, 429, { error: "One conversation is already generating. Try again shortly." })
@@ -193,7 +199,9 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && req.url === "/api/status")
       return reply(res, 200, {
         provider: "OpenAI",
-        connected: Boolean(key),
+        connected: Boolean(key) && !accessExpired(),
+        accessEndsAt,
+        monthlyLimitUSD: allowance / 1e6,
         model,
         monthlyUpperEstimate: spent(month()) / 1e6,
       })

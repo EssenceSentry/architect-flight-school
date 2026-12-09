@@ -1,3 +1,4 @@
+import { course, flightById, flightIndex } from "../course/catalog"
 import { addDays, dayCode } from "../tower/dates"
 import { type Activity, activities } from "./activities"
 import one from "./content/domain1.json" with { type: "json" }
@@ -8,7 +9,7 @@ import five from "./content/domain5.json" with { type: "json" }
 export type Check = { prompt: string; answer: string; foil: string; why: string }
 export type Bite = { id: string; title: string; rule: string; checks: Check[] }
 export const bites: Bite[] = [...one, ...two, ...three, ...four, ...five]
-export const biteById = new Map(bites.map((b) => [b.id, b]))
+export const biteById = flightById
 export const limit = 60_000
 const day = 86_400_000
 type Pick = { kind: "pick"; prompt: string; tiles: string[]; why: string }
@@ -36,6 +37,10 @@ export const blankMinutes = (): Minutes => ({ dailyGoal: 3, cards: {}, days: {} 
 export function exercise(r: Run, step: number): Exercise {
   const b = biteById.get(r.lesson)!
   if (step === 1 && r.alternative && activities[b.id]) return activities[b.id]
+  if (step === 1 && b.lab) {
+    const o = b.lab.observe(r.answers[0]?.[0] ?? 0)
+    return { kind: "pick", prompt: o.question, tiles: [o.answer, o.foil], why: o.why }
+  }
   const c = b.checks[step]
   return { kind: "pick", prompt: c.prompt, tiles: [c.answer, c.foil], why: c.why }
 }
@@ -143,14 +148,26 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
     days: { ...s.days, [date]: { ...today, [r.lesson]: xp } },
   }
 }
-export function nextBite(s: Minutes, now: number) {
-  return (
-    bites
-      .filter((b) => s.cards[b.id]?.due <= now)
-      .sort((a, b) => s.cards[a.id].due - s.cards[b.id].due)[0] ??
-    bites.find((b) => !s.cards[b.id]) ??
-    [...bites].sort((a, b) => s.cards[a.id].due - s.cards[b.id].due)[0]
-  )
+export function frontier(s: Minutes) {
+  const index = course.findIndex((f) => s.cards[f.id]?.best !== 2)
+  return index < 0 ? course.length : index
+}
+export function isUnlocked(s: Minutes, id: string) {
+  const index = flightIndex.get(id)
+  return index !== undefined && index <= frontier(s)
+}
+export function launchFlight(
+  s: Minutes,
+  id: string,
+  now = Date.now(),
+  key = crypto.randomUUID(),
+  seed = crypto.getRandomValues(new Uint32Array(1))[0]
+) {
+  if (!isUnlocked(s, id)) return s
+  return startMinute(s, id, now, key, seed)
+}
+export function nextBite(s: Minutes, _now: number) {
+  return course[Math.min(frontier(s), course.length - 1)]
 }
 export function streak(s: Minutes, date: string) {
   let d = s.days[date] ? date : addDays(date, -1),

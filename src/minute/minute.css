@@ -508,3 +508,13 @@
     animation: none;
   }
 }
+
+@media (pointer: coarse) {
+  .goal-buttons button,
+  .course-list summary,
+  .course-backup summary,
+  .flight-radio summary {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+}

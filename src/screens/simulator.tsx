@@ -63,6 +63,16 @@ export function Simulator() {
         <h1>Architecture simulator</h1>
         <p>Change a design, run the rehearsal, and inspect the consequence.</p>
       </header>
+      <a href="#studio" className="rowlink paper">
+        <Activity size={22} />
+        <span>
+          <strong>Architecture studio</strong>
+          <small>
+            Seven animated simulation engines · 14 contracts · OpenAI customer interviews
+          </small>
+        </span>
+        <ArrowRight size={18} />
+      </a>
       <a href="#incident" className="rowlink paper">
         <RadioTower size={21} />
         <span>

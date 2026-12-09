@@ -11,6 +11,7 @@ import {
   validProfile,
   weakest,
 } from "@/lib/school"
+import { caseKey, missions } from "@/studio/catalog"
 export function Logbook({ p, restore }: { p: Profile; restore: (v: Profile) => void }) {
   const file = useRef<HTMLInputElement>(null),
     [note, setNote] = useState("")
@@ -117,6 +118,32 @@ export function Logbook({ p, restore }: { p: Profile; restore: (v: Profile) => v
           )
         })}
       </section>
+      {p.studio && Object.keys(p.studio).length > 0 && (
+        <section className="paper">
+          <p className="kicker">Simulation record</p>
+          <h2>Flight tests</h2>
+          {missions.flatMap((m) =>
+            m.contracts.map((c, v) => {
+              const attempts = p.studio?.[caseKey(m.id, v)]
+              if (!attempts?.length) return null
+              const passed = attempts.some((x) =>
+                m.simulate(x.config, v).checks.every((k) => k.pass)
+              )
+              return (
+                <a className="course-row" key={caseKey(m.id, v)} href={`#studio/${m.id}/${v}`}>
+                  <div>
+                    <strong>{c.title}</strong>
+                    <small>
+                      {m.title} · {attempts.length} saved designs
+                    </small>
+                  </div>
+                  <strong className="tail">{passed ? "Contract met" : "In progress"}</strong>
+                </a>
+              )
+            })
+          )}
+        </section>
+      )}
       <div className="section-line">
         <h2>Completed flights</h2>
         <span className="tag">

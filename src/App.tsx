@@ -14,6 +14,7 @@ import {
   tasks,
   validProfile,
 } from "@/lib/school"
+import { Coach } from "@/screens/coach"
 import { Curriculum, TaskReader } from "@/screens/curriculum"
 import { Deck, Practice } from "@/screens/deck"
 import { Incident } from "@/screens/incident"
@@ -21,6 +22,9 @@ import { Logbook } from "@/screens/logbook"
 import { Debrief, Quiz } from "@/screens/quiz"
 import { Recall } from "@/screens/recall"
 import { Simulator } from "@/screens/simulator"
+import { missionById, missions, rememberTrial, type Trial } from "@/studio/catalog"
+import { Checkride } from "@/studio/checkride"
+import { Atlas, Studio } from "@/studio/console"
 
 const nav = [
   { id: "deck", title: "Flight deck", icon: LayoutDashboard },
@@ -126,10 +130,17 @@ export default function App() {
   function patch(v: Partial<Session>) {
     setP((prev) => (prev.active ? { ...prev, active: { ...prev.active, ...v } } : prev))
   }
+  function saveTrial(key: string, r: Trial) {
+    setP((prev) => ({
+      ...prev,
+      studio: { ...prev.studio, [key]: rememberTrial(key, prev.studio?.[key] ?? [], r) },
+    }))
+  }
+  const mission = missionById.get(param)
   const task = tasks.find((t) => t.id === param),
     session = p.history[Number(param ?? 0)],
     section =
-      route === "incident"
+      route === "checkride" || route === "studio" || route === "incident"
         ? "simulator"
         : route === "task"
           ? "manual"
@@ -240,6 +251,25 @@ export default function App() {
             path={p.incident ?? []}
             save={(incident) => setP((prev) => ({ ...prev, incident }))}
           />
+        ) : route === "checkride" ? (
+          <Checkride
+            key={hash}
+            m={mission ?? missions[0]}
+            record={p.studio ?? {}}
+            save={saveTrial}
+          />
+        ) : route === "studio" ? (
+          mission ? (
+            <Studio
+              key={hash}
+              m={mission}
+              v={lesson === "1" ? 1 : 0}
+              record={p.studio ?? {}}
+              save={saveTrial}
+            />
+          ) : (
+            <Atlas record={p.studio ?? {}} />
+          )
         ) : route === "simulator" ? (
           <Simulator />
         ) : route === "logbook" ? (
@@ -265,6 +295,7 @@ export default function App() {
           <Deck p={p} start={start} />
         )}
       </main>
+      <Coach locked={p.active?.mode === "Mock exam"} />
     </>
   )
 }

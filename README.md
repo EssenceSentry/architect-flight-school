@@ -1,10 +1,22 @@
 # Architect Flight School
 
-A personal study app for the AWS Certified Solutions Architect – Professional exam (SAP-C03). The field manual, recall prompts, scored scenarios, and simulations all run locally. The app requires no account or API key.
+A personal study app for the AWS Certified Solutions Architect – Professional exam (SAP-C03). Interview a customer, build an architecture, test it against a workload, and defend the result to an in-page OpenAI examiner. The field manual, practice exams, simulations, and review schedule also work offline.
 
 ## Open the app
 
-Download **architect-flight-school.html** from the [private release](https://github.com/EssenceSentry/architect-flight-school/releases/latest), then open it in a modern browser. Keep the file at a stable path and use the same browser profile. Use **Logbook → Export log** to back up progress or move between devices. AWS references and the linked Waypoint archive need an internet connection.
+Download the **classroom ZIP** from the [private release](https://github.com/EssenceSentry/architect-flight-school/releases/latest), extract the folder, and double-click **Start Flight School.command** on a Mac with Node.js 24 or newer. The launcher opens the classroom in your browser at [127.0.0.1:8743](http://127.0.0.1:8743). Keep the launcher running while you study.
+
+On a new Mac, run `node server/classroom.mjs --connect` from the extracted folder and follow the one-time local enrollment link to store a dedicated OpenAI API key in Keychain. The Responses API needs write permission. On other platforms, provide the dedicated credential to the server via `FLIGHT_OPENAI_API_KEY` and run `node server/classroom.mjs`. Keep credentials out of browser code and version control.
+
+For offline study, open **architect-flight-school.html** directly. Use **Logbook → Export log** and **Import log** to move progress between the offline file, the classroom, or another browser. AWS reference pages require internet access.
+
+## Architecture studio
+
+Start **Begin a client checkride**. Interview one of seven fictional service owners or read the written brief. Record the acceptance criteria, select three architecture decisions and predict the result. Submitting the memo runs a deterministic workload. Replay the animated topology, compare telemetry from two designs, then ask the OpenAI examiner to challenge your reasoning against the measurements.
+
+The seven engines model queue scaling, tenant-aware retrieval, cross-account encrypted objects, edge caching, regional recovery, database change replication, and canary releases. Each has two contracts and 27 possible designs. Every replay exposes its assumptions, measured constraints, and AWS reading. All workload numbers are training inputs. No AWS resources are provisioned.
+
+The in-page instructor uses the OpenAI Responses API with `gpt-5.4-mini`. It receives your message, relevant study excerpts, and applicable simulation evidence. Its feedback is advisory. The engines and answer keys determine the scores. The classroom requests `store: false`, keeps the API key server-side, and reserves a conservative cost estimate before each request against a local $90 UTC calendar-month allowance. The matching provider-side limit and key expiration are configured separately in OpenAI. The local ledger estimates usage for this classroom only.
 
 ## Study route
 
@@ -49,6 +61,6 @@ npm test
 npm run check
 ```
 
-The test checks blueprint IDs, question structure, offline file loading, exact-match grading, remediation links, recall scheduling, simulations, branching incident outcomes, exam composition, expiry, and backup import/export. The layout check captures desktop, laptop, and phone views.
+Verification includes all 378 design combinations, independent engine cases, client checkrides, saved replays, all 14 mobile contracts, a deterministic OpenAI transport fixture, and budget enforcement. The study suite checks blueprint IDs, question structure, offline file loading, exact-match grading, remediation links, recall scheduling, simulations, branching incident outcomes, exam composition, expiry, and backup import/export. The layout check captures desktop, laptop, and phone views.
 
 Built with the [Atelier](https://github.com/EssenceSentry/atelier) review template, React, TypeScript, and Vite. Curriculum data lives in `src/content/`. The offline edition embeds its artwork, fonts, styles, code, and curriculum.

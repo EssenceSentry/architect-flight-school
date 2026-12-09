@@ -34,4 +34,4 @@ pre-push:
     - name: screenshots, charts and phone layout
       run: npm run check
     - name: offline study flows and curriculum coverage
-      run: node scripts/portable.mjs && node scripts/test-school.mjs
+      run: node scripts/portable.mjs && node scripts/test-engines.mjs && node scripts/test-school.mjs && node scripts/test-studio.mjs

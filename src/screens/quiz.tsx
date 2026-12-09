@@ -9,10 +9,13 @@ import {
   PlaneLanding,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { askCoach } from "@/lib/coach"
 import { correct, domainNames, questionFor, type Session, tasks } from "@/lib/school"
+import { missions } from "@/studio/catalog"
 
 export function Evidence({ s, id }: { s: Session; id: string }) {
   const q = questionFor(id)
+  const mission = missions.find((m) => m.task === q.task)
   return (
     <div className="feedback">
       <p className="kicker">
@@ -36,6 +39,11 @@ export function Evidence({ s, id }: { s: Session; id: string }) {
       <a className="lesson-link" href={`#task/${q.task}/${q.lesson}`}>
         Study this decision · {tasks.find((t) => t.id === q.task)?.lessons[q.lesson].title} →
       </a>
+      {mission && (
+        <a className="lesson-link" href={`#studio/${mission.id}/0`}>
+          Test the architecture in {mission.title} →
+        </a>
+      )}
       <a href={q.source} target="_blank" rel="noreferrer">
         AWS reference ↗
       </a>
@@ -205,6 +213,35 @@ export function Quiz({
           ) : (
             <>
               <h3>Find the constraint</h3>
+              <button
+                className="quiet"
+                type="button"
+                onClick={() =>
+                  askCoach({
+                    role: "instructor",
+                    title: locked ? q.title : "Architecture brief",
+                    task: q.task,
+                    source: q.source,
+                    context:
+                      q.prompt +
+                      "\nOptions in presentation order:\n" +
+                      s.orders[id]
+                        .map((j, k) => String.fromCharCode(65 + k) + ". " + q.options[j])
+                        .join("\n") +
+                      (locked
+                        ? "\nRecorded decision: " +
+                          chosen.map((i) => q.options[i]).join(" / ") +
+                          "\nAnswer rationale: " +
+                          q.reasons.join(" ")
+                        : "\nThe learner has not checked this decision. Give a hint without naming the right option."),
+                    starter: locked
+                      ? "Explain the tradeoff in my answer."
+                      : "Give me a hint without revealing the answer.",
+                  })
+                }
+              >
+                {locked ? "Discuss this answer" : "Ask for a hint"}
+              </button>
               <p>
                 What must the design preserve? Look for the time limit, ownership boundary, or cost
                 condition that rules out the closest alternative.

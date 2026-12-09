@@ -1,3 +1,4 @@
+import { type FlightRecord, isRecord } from "@/studio/catalog"
 export type Lesson = {
   recall: string
   title: string
@@ -61,6 +62,7 @@ export type RecordCard = { seen: number; right: number; streak: number; due: num
 export type Profile = {
   version: 1
   cards: Record<string, RecordCard>
+  studio?: FlightRecord
   incident?: number[]
   recalls?: Record<string, RecordCard>
   read: string[]
@@ -225,6 +227,7 @@ export function validProfile(input: unknown): input is Profile {
     })
   return (
     p.version === 1 &&
+    (p.studio === undefined || isRecord(p.studio)) &&
     (p.incident === undefined ||
       (Array.isArray(p.incident) &&
         p.incident.length <= 5 &&

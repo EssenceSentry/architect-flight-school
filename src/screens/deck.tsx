@@ -94,6 +94,9 @@ export function Deck({ p, start }: { p: Profile; start: (mode: Mode) => void }) 
             >
               {action} <ArrowRight size={17} />
             </button>
+            <a className="quiet" href="#studio">
+              Enter design studio <MoveUpRight size={15} />
+            </a>
             <span>
               <Clock3 size={14} />
               {active
@@ -153,13 +156,13 @@ export function Deck({ p, start }: { p: Profile; start: (mode: Mode) => void }) 
             <h2>Practice hangar</h2>
           </div>
           <div className="hangar">
-            <a href="#simulator" className="activity-card">
+            <a href="#studio" className="activity-card">
               <span className="tile-icon">
                 <Boxes size={21} />
               </span>
               <div>
-                <h3>Architecture simulator</h3>
-                <p>Test a design under load, cost, or recovery constraints.</p>
+                <h3>Architecture studio</h3>
+                <p>Build a design and replay its behavior across seven simulation engines.</p>
               </div>
               <MoveUpRight size={17} />
             </a>

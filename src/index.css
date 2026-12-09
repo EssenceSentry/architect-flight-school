@@ -4,3 +4,5 @@
 @import "@atelier/theme/tailwind.css";
 
 @import "./flight.css";
+
+@import "./studio/studio.css";

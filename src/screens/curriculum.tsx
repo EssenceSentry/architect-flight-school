@@ -9,6 +9,7 @@ import {
   Search,
 } from "lucide-react"
 import { useState } from "react"
+import { askCoach } from "@/lib/coach"
 import { domainNames, guide, type Profile, type Task, tasks, weights } from "@/lib/school"
 export function Curriculum({ p, domain }: { p: Profile; domain: number }) {
   const [query, setQuery] = useState("")
@@ -202,6 +203,22 @@ export function TaskReader({
           {l.body.split(/\n\s*\n/).map((line) => (
             <p key={line}>{line}</p>
           ))}
+          <button
+            type="button"
+            className="quiet"
+            onClick={() =>
+              askCoach({
+                role: "instructor",
+                title: l.title,
+                task: t.id,
+                source: l.source,
+                context: l.body,
+                starter: l.recall,
+              })
+            }
+          >
+            Discuss this briefing
+          </button>
           <a href={l.source} target="_blank" rel="noreferrer">
             Read the AWS reference <ExternalLink size={14} />
           </a>

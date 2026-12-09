@@ -12,6 +12,8 @@ import {
   weakest,
 } from "@/lib/school"
 import { caseKey, missions } from "@/studio/catalog"
+import { TowerStats } from "@/tower/dispatch"
+import { StudyWeek } from "@/tower/planner"
 export function Logbook({ p, restore }: { p: Profile; restore: (v: Profile) => void }) {
   const file = useRef<HTMLInputElement>(null),
     [note, setNote] = useState("")
@@ -118,6 +120,8 @@ export function Logbook({ p, restore }: { p: Profile; restore: (v: Profile) => v
           )
         })}
       </section>
+      {p.studyDays && <StudyWeek days={p.studyDays} />}
+      {p.tower && <TowerStats log={p.tower} />}
       {p.studio && Object.keys(p.studio).length > 0 && (
         <section className="paper">
           <p className="kicker">Simulation record</p>

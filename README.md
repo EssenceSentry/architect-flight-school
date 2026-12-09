@@ -18,6 +18,16 @@ The seven engines model queue scaling, tenant-aware retrieval, cross-account enc
 
 The in-page instructor uses the OpenAI Responses API with `gpt-5.4-mini`. It receives your message, relevant study excerpts, and applicable simulation evidence. Its feedback is advisory. The engines and answer keys determine the scores. The classroom requests `store: false`, keeps the API key server-side, and reserves a conservative cost estimate before each request against a local $90 UTC calendar-month allowance. The matching provider-side limit and key expiration are configured separately in OpenAI. The local ledger estimates usage for this classroom only.
 
+## Control tower
+
+**Incident dispatch** gives you a five-minute investigation budget. Across five service desks, 15 hidden faults can produce similar symptoms. Buy observations with simulated minutes, commit to a diagnosis, pick an intervention, and record your confidence. The post-incident review compares the possible fault signatures and shows whether the evidence uniquely identified the cause. The OpenAI instructor sees only the observations you opened until you file your report.
+
+**Wiring bench** lets you edit four directed networks. Exercise SNS and SQS fanout, redundant Direct Connect sites, private ECR image pulls, and stateful inspection. Test reachability, isolation and mandatory checkpoints under component failure. Select a returned path and step through each hop. The scope and assumptions of each simplified topology appear on the board.
+
+**Flight plan** creates a dated itinerary from your exam date, daily time budget and logbook. It balances the five domain weights and mixes readings, incident or topology labs, task drills, and due practice. Reserve a three-hour mock day if it fits. The planner surfaces activities that exceed the available time. Completed activities earn estimated minutes against today's budget, with a seven-day activity chart and up to 90 days of local planning history.
+
+Prior flight logs import into this edition. Incident reports, graph configurations, calendar preferences and estimated daily activity are included in new exports.
+
 ## Study route
 
 1. **Start diagnostic** samples two decisions per domain. Check an answer to see the reasoning for every option, then follow **Study this decision** directly to the matching briefing. Your unfinished session stays on the flight deck.
@@ -61,6 +71,6 @@ npm test
 npm run check
 ```
 
-Verification includes all 378 design combinations, independent engine cases, client checkrides, saved replays, all 14 mobile contracts, a deterministic OpenAI transport fixture, and budget enforcement. The study suite checks blueprint IDs, question structure, offline file loading, exact-match grading, remediation links, recall scheduling, simulations, branching incident outcomes, exam composition, expiry, and backup import/export. The layout check captures desktop, laptop, and phone views.
+Verification includes all 2,112 wiring configurations against an independent reachability oracle, all 15 hidden faults, reload and spending behavior, calendar capacity, all 378 studio design combinations, independent engine cases, client checkrides, saved replays, all 14 mobile contracts, a deterministic OpenAI transport fixture, and budget enforcement. The study suite checks blueprint IDs, question structure, offline file loading, exact-match grading, remediation links, recall scheduling, simulations, branching incident outcomes, exam composition, expiry, and backup import/export. The layout check captures desktop, laptop, and phone views.
 
 Built with the [Atelier](https://github.com/EssenceSentry/atelier) review template, React, TypeScript, and Vite. Curriculum data lives in `src/content/`. The offline edition embeds its artwork, fonts, styles, code, and curriculum.

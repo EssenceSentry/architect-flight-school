@@ -25,6 +25,12 @@ import { Simulator } from "@/screens/simulator"
 import { missionById, missions, rememberTrial, type Trial } from "@/studio/catalog"
 import { Checkride } from "@/studio/checkride"
 import { Atlas, Studio } from "@/studio/console"
+import { activityChange, recordActivity } from "@/tower/activity"
+import { dayCode } from "@/tower/dates"
+import { Investigation, Tower } from "@/tower/dispatch"
+import { Planner } from "@/tower/planner"
+import { emptyTower, type TowerLog } from "@/tower/record"
+import { Wiring } from "@/tower/wiring"
 
 const nav = [
   { id: "deck", title: "Flight deck", icon: LayoutDashboard },
@@ -55,16 +61,25 @@ function loadProfile() {
 }
 export default function App() {
   const [saved] = useState(loadProfile),
-    [p, setP] = useState<Profile>(saved.p),
+    [p, writeProfile] = useState<Profile>(saved.p),
     [warning, setWarning] = useState(saved.error)
   const [hash, setHash] = useState(location.hash.slice(1) || "deck"),
     [now, setNow] = useState(Date.now)
   const [route, param, lesson] = hash.split("/"),
     [confirm, setConfirm] = useState<{ mode: Mode; task?: string } | null>(null)
+  const setP = useCallback((change: (p: Profile) => Profile) => {
+    const date = dayCode(new Date())
+    writeProfile((before) => {
+      const after = change(before)
+      const entries = activityChange(before, after)
+      if (!Object.keys(entries).length) return after
+      return { ...after, studyDays: recordActivity(after.studyDays ?? {}, date, entries) }
+    })
+  }, [])
   const done = useCallback(() => {
     setP(finish)
     location.hash = "debrief/0"
-  }, [])
+  }, [setP])
   useEffect(() => {
     const fn = () => {
       setHash(location.hash.slice(1) || "deck")
@@ -89,7 +104,7 @@ export default function App() {
       if (e.key !== storeKey || !e.newValue) return
       try {
         const v = JSON.parse(e.newValue)
-        if (validProfile(v)) setP(v)
+        if (validProfile(v)) writeProfile(v)
       } catch {
         /* Keep the open log. */
       }
@@ -136,15 +151,22 @@ export default function App() {
       studio: { ...prev.studio, [key]: rememberTrial(key, prev.studio?.[key] ?? [], r) },
     }))
   }
+  function updateTower(fn: (v: TowerLog) => TowerLog) {
+    setP((prev) => ({ ...prev, tower: fn(prev.tower ?? emptyTower()) }))
+  }
+  const towerProps = { log: p.tower ?? emptyTower(), update: updateTower }
   const mission = missionById.get(param)
   const task = tasks.find((t) => t.id === param),
     session = p.history[Number(param ?? 0)],
     section =
-      route === "checkride" || route === "studio" || route === "incident"
+      ["tower", "investigate", "report", "dispatch", "wiring"].includes(route) ||
+      route === "checkride" ||
+      route === "studio" ||
+      route === "incident"
         ? "simulator"
         : route === "task"
           ? "manual"
-          : route === "flight" || route === "recall"
+          : route === "plan" || route === "flight" || route === "recall"
             ? "practice"
             : route === "debrief"
               ? "logbook"
@@ -213,6 +235,14 @@ export default function App() {
               </button>
             </div>
           </section>
+        ) : route === "plan" ? (
+          <Planner p={p} start={start} save={(v) => setP((prev) => ({ ...prev, itinerary: v }))} />
+        ) : route === "tower" || route === "dispatch" ? (
+          <Tower {...towerProps} desk={route === "dispatch" ? param : undefined} />
+        ) : route === "investigate" || route === "report" ? (
+          <Investigation {...towerProps} reportId={route === "report" ? param : undefined} />
+        ) : route === "wiring" ? (
+          <Wiring key={param} {...towerProps} id={param} />
         ) : route === "manual" ? (
           <Curriculum p={p} domain={[1, 2, 3, 4, 5].includes(Number(param)) ? Number(param) : 0} />
         ) : route === "task" && task ? (
@@ -276,7 +306,7 @@ export default function App() {
           <Logbook
             p={p}
             restore={(v) => {
-              setP(v)
+              writeProfile(v)
               setWarning("")
             }}
           />

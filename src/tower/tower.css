@@ -1,0 +1,470 @@
+.tower-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 4vw, 54px);
+  padding: clamp(24px, 5vw, 58px);
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 18px;
+  margin: 20px 0;
+}
+.tower-head .kicker,
+.tower-head p {
+  color: var(--background);
+}
+.tower-head h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.03;
+  margin: 8px 0;
+}
+.scope-radar {
+  width: 112px;
+  aspect-ratio: 1;
+  position: relative;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  overflow: hidden;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 16%,
+    color-mix(in srgb, currentColor 40%, transparent) 17%,
+    transparent 18%
+  );
+}
+.scope-radar i {
+  position: absolute;
+  inset: 0;
+  animation: tower-sweep 7s linear infinite;
+  background: conic-gradient(
+    from 45deg,
+    transparent 70%,
+    color-mix(in srgb, var(--series-3) 65%, transparent) 99%,
+    transparent
+  );
+}
+.scope-radar b,
+.scope-radar span {
+  position: absolute;
+  background: var(--background);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  top: 26%;
+  left: 57%;
+}
+.scope-radar span {
+  top: 70%;
+  left: 30%;
+}
+@keyframes tower-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.tower-grid,
+.wire-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: start;
+  gap: 18px;
+}
+.tower-grid > *,
+.wire-layout > * {
+  min-width: 0;
+}
+.tower-grid .paper,
+.wire-layout .paper {
+  margin-top: 0;
+}
+.tower-head ~ .paper,
+.tower-grid ~ .paper,
+.wire-layout ~ .paper {
+  margin-block: 18px;
+}
+.dispatch-list,
+.probe-list,
+.wire-switches {
+  display: grid;
+  gap: 7px;
+}
+.dispatch-row,
+.network-menu a,
+.probe button,
+.wire-tests button,
+.plan-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dispatch-row {
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--foreground);
+}
+.dispatch-row:hover,
+.network-menu a:hover,
+.probe button:enabled:hover,
+.wire-switches label:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.dispatch-row small,
+.network-menu small,
+.tower-numbers small,
+.plan-row small,
+.plan-row strong {
+  display: block;
+}
+.dispatch-row small,
+.network-menu small,
+.plan-row small {
+  color: var(--muted-foreground);
+}
+.dispatch-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.signal-dot {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: var(--series-3);
+  flex: none;
+}
+.network-menu,
+.wire-tests {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.network-menu a {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.network-menu a > svg {
+  flex: none;
+}
+.network-menu a > svg:last-child {
+  margin-left: auto;
+}
+.tower-numbers {
+  display: flex;
+  gap: clamp(12px, 4vw, 64px);
+  flex-wrap: wrap;
+}
+.tower-numbers strong {
+  font: 600 2rem var(--ff-heading);
+}
+.tower-stats details,
+.wire-console details,
+.tower-grid details {
+  margin-top: 14px;
+}
+.clock-strip,
+.clock-blocks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.clock-strip {
+  padding: 12px 0;
+}
+.clock-blocks {
+  margin-left: auto;
+}
+.clock-blocks i {
+  background: var(--border);
+  width: 10px;
+  height: 18px;
+  border-radius: 2px;
+}
+.clock-blocks .on {
+  background: var(--primary);
+}
+.probe {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.probe button {
+  width: 100%;
+  padding: 13px;
+  text-align: left;
+  color: var(--foreground);
+  background: var(--card);
+}
+.probe button small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.probe button:disabled {
+  color: var(--muted-foreground);
+}
+.reading,
+.trace-reader {
+  padding: 12px;
+  border-left: 3px solid var(--primary);
+  background: var(--primary-soft);
+  color: var(--foreground);
+}
+.probe .reading {
+  margin: 0;
+  font-family: var(--ff-mono);
+  font-size: 0.875rem;
+}
+.tower-form,
+.tower-form label {
+  display: grid;
+  gap: 6px;
+}
+.tower-form {
+  gap: 14px;
+}
+.tower-form select,
+.tower-form input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--foreground);
+  background: var(--card);
+}
+.tower-form select {
+  white-space: normal;
+}
+.tower-form .inline-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tower-coach {
+  margin-top: 12px;
+}
+.tower-verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tower-verdicts span {
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-weight: 650;
+}
+.signature {
+  border-top: 1px solid var(--border);
+  padding-block: 12px;
+}
+.signature p {
+  margin-block: 5px;
+}
+.wire-layout {
+  grid-template-columns: minmax(0, 1.65fr) minmax(255px, 1fr);
+}
+.circuit {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--primary);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.pin {
+  fill: var(--border-strong);
+}
+.idle-wire {
+  stroke: var(--muted-foreground);
+  stroke-width: 2;
+}
+.live-wire {
+  stroke: var(--primary);
+  stroke-width: 4;
+  stroke-dasharray: 7 3;
+}
+.wire-site circle,
+.wire-active circle,
+.wire-off circle {
+  fill: var(--card);
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+.wire-active circle {
+  fill: var(--primary);
+}
+.wire-off circle {
+  stroke: var(--muted-foreground);
+  stroke-dasharray: 4 3;
+}
+.station-num {
+  font: 600 15px var(--ff-mono);
+  fill: var(--foreground);
+}
+.wire-active .station-num {
+  fill: var(--primary-foreground);
+}
+.station-label {
+  font: 600 15px var(--ff-sans);
+  fill: var(--foreground);
+  paint-order: stroke;
+  stroke: var(--muted);
+  stroke-width: 3px;
+}
+.trace-reader {
+  border-radius: 6px;
+}
+.trace-reader p {
+  overflow-wrap: anywhere;
+}
+.wire-switches {
+  border: 0;
+  padding: 0;
+  margin: 10px 0 16px;
+}
+.wire-switches label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.wire-switches input,
+.inline-check input {
+  accent-color: var(--primary);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.wire-tests > div {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+}
+.wire-tests h3 {
+  margin: 0 0 8px;
+}
+.wire-tests button {
+  width: 100%;
+  text-align: left;
+  border-radius: 5px;
+  padding: 7px;
+  flex-wrap: wrap;
+}
+.wire-tests button[aria-pressed="true"] {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+.plan-day {
+  margin-bottom: 12px;
+}
+.plan-row {
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  justify-content: space-between;
+}
+.plan-row .quiet {
+  flex: none;
+}
+.plan-day h3 {
+  margin: 0;
+}
+.plan-day .split {
+  margin-bottom: 12px;
+}
+@media (max-width: 800px) {
+  .tower-grid,
+  .wire-layout {
+    grid-template-columns: 1fr;
+  }
+  .network-menu,
+  .wire-tests {
+    grid-template-columns: 1fr;
+  }
+  .scope-radar {
+    width: 74px;
+  }
+  .dispatch-state {
+    font-size: 0.875rem;
+  }
+  .wire-switches label {
+    min-height: 48px;
+  }
+}
+@media (max-width: 520px) {
+  .tower-head {
+    padding: 16px;
+    gap: 12px;
+  }
+  .scope-radar {
+    width: 47px;
+  }
+  .dispatch-row {
+    padding: 10px;
+    gap: 8px;
+  }
+  .dispatch-state {
+    font-size: 0;
+  }
+  .station-label {
+    font-size: 19px;
+  }
+  .wire-console {
+    padding-inline: 10px;
+  }
+  .clock-blocks {
+    gap: 3px;
+  }
+  .clock-blocks i {
+    width: 6px;
+  }
+  .plan-row {
+    align-items: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scope-radar i {
+    animation: none;
+  }
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+}
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.week-track {
+  height: 50px;
+  display: flex;
+  align-items: end;
+  background: var(--muted);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.week-track span {
+  width: 100%;
+  background: var(--primary);
+}

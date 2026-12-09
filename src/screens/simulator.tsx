@@ -63,6 +63,13 @@ export function Simulator() {
         <h1>Architecture simulator</h1>
         <p>Change a design, run the rehearsal, and inspect the consequence.</p>
       </header>
+      <a href="#tower" className="rowlink paper">
+        <span>
+          <strong>Control tower</strong>
+          <small>Incident dispatch and fault-injection wiring bench</small>
+        </span>
+        <ArrowRight size={17} />
+      </a>
       <a href="#studio" className="rowlink paper">
         <Activity size={22} />
         <span>

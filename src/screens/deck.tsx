@@ -156,6 +156,26 @@ export function Deck({ p, start }: { p: Profile; start: (mode: Mode) => void }) 
             <h2>Practice hangar</h2>
           </div>
           <div className="hangar">
+            <a href="#tower" className="activity-card">
+              <span className="tile-icon">
+                <RadioTower size={21} />
+              </span>
+              <div>
+                <h3>Control tower</h3>
+                <p>Investigate a live case or wire a fault-tolerant network.</p>
+              </div>
+              <MoveUpRight size={17} />
+            </a>
+            <a href="#plan" className="activity-card">
+              <span className="tile-icon">
+                <Compass size={21} />
+              </span>
+              <div>
+                <h3>Flight plan</h3>
+                <p>Fit your next study sessions around your exam date.</p>
+              </div>
+              <MoveUpRight size={17} />
+            </a>
             <a href="#studio" className="activity-card">
               <span className="tile-icon">
                 <Boxes size={21} />
@@ -250,6 +270,13 @@ export function Practice({ p, start }: { p: Profile; start: (mode: Mode) => void
         <h1>Choose a flight</h1>
         <p>Pick a short training session or rehearse the full exam.</p>
       </header>
+      <a className="rowlink paper" href="#plan">
+        <span>
+          <strong>Flight plan</strong>
+          <small>Build a study itinerary from your deadline and performance</small>
+        </span>
+        <ArrowRight size={17} />
+      </a>
       {p.active && (
         <a className="rowlink paper" href="#flight">
           <Gauge size={18} /> Resume {p.active.mode} <ArrowRight size={16} />

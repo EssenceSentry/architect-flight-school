@@ -1,4 +1,7 @@
 import { type FlightRecord, isRecord } from "@/studio/catalog"
+import { type StudyDays, validStudyDays } from "@/tower/activity"
+import { type Preferences, validPreferences } from "@/tower/dates"
+import { isTowerLog, type TowerLog } from "@/tower/record"
 export type Lesson = {
   recall: string
   title: string
@@ -62,6 +65,9 @@ export type RecordCard = { seen: number; right: number; streak: number; due: num
 export type Profile = {
   version: 1
   cards: Record<string, RecordCard>
+  tower?: TowerLog
+  studyDays?: StudyDays
+  itinerary?: Preferences
   studio?: FlightRecord
   incident?: number[]
   recalls?: Record<string, RecordCard>
@@ -227,6 +233,9 @@ export function validProfile(input: unknown): input is Profile {
     })
   return (
     p.version === 1 &&
+    (p.studyDays === undefined || validStudyDays(p.studyDays)) &&
+    (p.tower === undefined || isTowerLog(p.tower)) &&
+    (p.itinerary === undefined || validPreferences(p.itinerary)) &&
     (p.studio === undefined || isRecord(p.studio)) &&
     (p.incident === undefined ||
       (Array.isArray(p.incident) &&

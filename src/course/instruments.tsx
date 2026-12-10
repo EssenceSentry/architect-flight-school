@@ -1,5 +1,6 @@
-import { Activity, Headphones, Play } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { Activity, MessageCircle, Play, Send, Settings2, X } from "lucide-react"
+import { useEffect, useId, useRef, useState } from "react"
+import "./tutor-chat.css"
 import type { RadioLine } from "../minute/model"
 import { units } from "./catalog"
 import {
@@ -219,12 +220,13 @@ export async function requestTutor(
   })
   const data = await response.json()
   if (!response.ok || typeof data.message !== "string")
-    throw Error(data.error || "Radio is unavailable.")
+    throw Error(data.error || "The tutor is unavailable.")
   return data.message.slice(0, 3000)
 }
 export function Radio({
   session,
   foundation,
+  onPath,
   flight,
   reading,
   decision,
@@ -234,6 +236,7 @@ export function Radio({
   memory,
 }: {
   session: string
+  onPath?: boolean
   foundation?: { name: string; body: string; source?: string }
   flight: Flight
   reading: string
@@ -300,15 +303,31 @@ export function Radio({
   const conversation = lines ?? previousLines(session)
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
-  const role = foundation ? "instructor" : (flight.role ?? "instructor")
+  const dialog = useRef<HTMLDialogElement>(null),
+    historyPanel = useRef<HTMLDivElement>(null)
+  const dialogId = useId()
+  const [open, setOpen] = useState(false)
+  const [pendingQuestion, setPendingQuestion] = useState("")
+  useEffect(() => {
+    const close = () => dialog.current?.close()
+    window.addEventListener("hashchange", close)
+    return () => window.removeEventListener("hashchange", close)
+  }, [])
+  useEffect(() => {
+    const panel = historyPanel.current
+    if (open && panel && (conversation.length || pendingQuestion))
+      panel.scrollTop = panel.scrollHeight
+  }, [open, conversation.length, pendingQuestion])
+  const role = onPath || foundation ? "instructor" : (flight.role ?? "instructor")
   async function send() {
-    if (busy || !live) return
+    if (busy || !live || !ask.trim()) return
     const ctrl = new AbortController()
     controller.current = ctrl
     markHelp()
     setBusy(true)
     setReply("")
-    const question = ask.trim() || "Give me a short hint about the deciding constraint."
+    const question = ask.trim()
+    setPendingQuestion(question)
     try {
       const message = await requestTutor(
         token ?? "",
@@ -350,64 +369,127 @@ export function Radio({
       remember(lines)
       setAsk("")
     } catch (e) {
-      if (!ctrl.signal.aborted) setReply(e instanceof Error ? e.message : "Radio is unavailable.")
+      if (!ctrl.signal.aborted)
+        setReply(e instanceof Error ? e.message : "The tutor is unavailable.")
     } finally {
-      if (!ctrl.signal.aborted) setBusy(false)
+      if (!ctrl.signal.aborted) {
+        setBusy(false)
+        setPendingQuestion("")
+      }
     }
   }
   return (
-    <details
-      className="flight-radio"
-      onToggle={(e) => {
-        if (e.currentTarget.open && !live) {
-          markHelp()
-          window.dispatchEvent(new Event("flight-tutor-reconnect"))
-        }
-      }}
-    >
-      <summary>
-        <Headphones size={17} /> {live ? "Ask the OpenAI " + role : "Lesson hint and tutor"}
-      </summary>
-      <div className="radio-history" aria-live="polite">
-        {conversation.map((line) => (
-          <div key={line.id}>
-            <strong>{line.role === "user" ? "You" : role}</strong>
-            <p>{line.content}</p>
+    <>
+      <button
+        type="button"
+        className="tutor-launcher"
+        aria-label="Open tutor chat"
+        title="Open tutor chat"
+        aria-haspopup="dialog"
+        aria-controls={dialogId}
+        onClick={() => {
+          dialog.current?.showModal()
+          setOpen(true)
+          if (!live) window.dispatchEvent(new Event("flight-tutor-reconnect"))
+        }}
+      >
+        <MessageCircle size={26} aria-hidden="true" />
+      </button>
+      <dialog
+        ref={dialog}
+        id={dialogId}
+        className="tutor-chat"
+        data-setup={!live && !conversation.length}
+        aria-label="Tutor chat"
+        onClose={() => setOpen(false)}
+      >
+        <header className="chat-head">
+          <span className="chat-emblem">
+            <MessageCircle size={22} />
+          </span>
+          <div>
+            <h2>Tutor chat</h2>
+            <small>{onPath ? "Your lesson path" : (foundation?.name ?? flight.title)}</small>
           </div>
-        ))}
-      </div>
-      {live ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            void send()
-          }}
-        >
-          <label htmlFor="flight-question">Ask about this decision</label>
-          <input
-            id="flight-question"
-            value={ask}
-            maxLength={1500}
-            onChange={(e) => setAsk(e.target.value)}
-            placeholder="What constraint matters here?"
-          />
-          <button className="quiet" type="submit" disabled={busy}>
-            {busy ? "Calling…" : "Send radio question"}
+          <button type="button" aria-label="Open tutor settings" onClick={openTutorSettings}>
+            <Settings2 size={19} />
           </button>
-          <p role="status">{reply}</p>
-        </form>
-      ) : (
-        <>
-          <p>{foundation?.body ?? teachingParagraph(flight)}</p>
-          {online ? (
-            <button type="button" className="quiet" onClick={openTutorSettings}>
-              Set up the OpenAI tutor
-            </button>
-          ) : (
-            <small>Reconnect to ask the OpenAI {role}.</small>
+          <button
+            type="button"
+            aria-label="Close tutor chat"
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={20} />
+          </button>
+        </header>
+        <div
+          className="chat-log"
+          ref={historyPanel}
+          role="log"
+          aria-label="Conversation"
+          aria-live="polite"
+        >
+          {live && !conversation.length && !pendingQuestion && (
+            <p className="chat-empty">
+              {onPath
+                ? "Ask about your next lesson or a service you’ve studied."
+                : "What would you like to understand about this lesson?"}
+            </p>
           )}
-        </>
-      )}
-    </details>
+          {conversation.map((line) => (
+            <div
+              key={line.id}
+              className={"chat-message " + (line.role === "user" ? "from-you" : "from-tutor")}
+            >
+              <small>{line.role === "user" ? "You" : "OpenAI " + role}</small>
+              <p>{line.content}</p>
+            </div>
+          ))}
+          {pendingQuestion && (
+            <div className="chat-message from-you">
+              <small>You</small>
+              <p>{pendingQuestion}</p>
+            </div>
+          )}
+        </div>
+        {live ? (
+          <form
+            className="chat-compose"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void send()
+            }}
+          >
+            <input
+              aria-label="Message the tutor"
+              value={ask}
+              maxLength={1500}
+              readOnly={busy}
+              onChange={(e) => setAsk(e.target.value)}
+              placeholder="Message the tutor…"
+            />
+            <button type="submit" aria-label="Send message" disabled={busy || !ask.trim()}>
+              <Send size={19} />
+            </button>
+          </form>
+        ) : (
+          <div className="chat-setup">
+            {online ? (
+              <>
+                <p>Enter your OpenAI API key to chat about this lesson.</p>
+                <button type="button" className="primary" onClick={openTutorSettings}>
+                  Set up the OpenAI tutor
+                </button>
+              </>
+            ) : (
+              <p>You’re offline. Reconnect to send a message.</p>
+            )}
+          </div>
+        )}
+        <p className="chat-status" role="status">
+          {busy ? "Tutor is replying…" : reply}
+        </p>
+      </dialog>
+    </>
   )
 }

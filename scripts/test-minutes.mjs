@@ -255,7 +255,7 @@ try {
   const heading = (name) => page.getByRole("heading", { name, exact: true }).first().waitFor()
   const nav = async (hash) => {
     await page.goto(base + "#" + hash)
-    await page.locator("main h1").waitFor()
+    await page.locator("main h1:visible").waitFor()
   }
   const start = async () => {
     await btn("Start minute lesson").click()
@@ -302,6 +302,10 @@ try {
   await nav("simulator")
   await heading("Your lesson path")
   assert.equal(new URL(page.url()).hash, "#path")
+  assert.equal(await page.locator(".trail-current").count(), 1)
+  assert.equal(await page.locator(".trail-locked").count(), 5)
+  await page.getByRole("link", { name: "Later lessons" }).click()
+  await page.getByRole("link", { name: /My place/ }).click()
   await btn("1 lesson").click()
   await page.screenshot({ path: "checks/linear-path.png" })
   await start()
@@ -313,6 +317,12 @@ try {
   assert.equal(await page.locator(".study-question, .bite-options").count(), 0)
   await btn("Continue").click()
   await heading("Amazon SNS")
+  const firstRun = (await state()).minutes.run
+  await page.getByRole("link", { name: "Previous card" }).click()
+  await heading("Amazon SQS")
+  await page.getByRole("link", { name: "Resume learning" }).click()
+  await heading("Amazon SNS")
+  assert.deepEqual((await state()).minutes.run, firstRun)
   await page.reload()
   await heading("Amazon SNS")
   assert.match(
@@ -348,6 +358,20 @@ try {
   await page.reload()
   await heading(course[4].title)
   const afterReading = (await state()).minutes
+  await page.getByRole("link", { name: "Previous lesson" }).click()
+  await heading(course[3].title)
+  await page.getByRole("link", { name: "Back to lesson path" }).click()
+  await page.getByRole("link", { name: /Revisit lesson 2 ·/ }).click()
+  await heading(course[1].title)
+  await page.goBack()
+  await heading("Your lesson path")
+  await page.goForward()
+  await heading(course[1].title)
+  await page.reload()
+  await heading(course[1].title)
+  await page.getByRole("link", { name: "Resume learning" }).click()
+  await heading(course[4].title)
+  assert.deepEqual((await state()).minutes, afterReading)
   assert.equal(frontier(afterReading), 4)
   assert.deepEqual(afterReading.cards, {})
   assert.equal(Object.keys(afterReading.receipts ?? {}).length, 0)

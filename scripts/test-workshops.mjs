@@ -216,7 +216,7 @@ try {
       await slider.fill("5")
       await page.getByText("1 bank charge posted", { exact: true }).waitFor()
       await launch("memory")
-      assert.equal(await btn("Show illustrated hint").count(), 0)
+      assert.equal(await page.locator(".plate-frame img:visible").count(), 0)
       assert.equal(await page.locator(".plate-frame").count(), 0)
       await btn("Hide and rebuild").click()
       await btn(routeNodes[0]).click()

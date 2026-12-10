@@ -97,7 +97,6 @@ try {
       await closed
     } else await context.setOffline(true)
     await page.reload()
-    await page.getByRole("button", { name: "Show illustrated hint" }).click()
     const illustration = page.locator(".plate-frame img")
     await illustration.waitFor()
     assert(
@@ -117,8 +116,8 @@ try {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), device)
     if (engine === webkit) await start("server/classroom.mjs")
     else await context.setOffline(false)
-    await page.locator(".flight-radio summary").click()
-    await page.getByText("Ask the OpenAI instructor", { exact: true }).waitFor()
+    await page.getByRole("button", { name: "Open tutor chat" }).click()
+    await page.getByLabel("Message the tutor").waitFor()
     await context.close()
     // Each device starts the offline-install exercise as a different first-time learner.
     const fixtureDb = new DatabaseSync(join(temp, "classroom.sqlite"))

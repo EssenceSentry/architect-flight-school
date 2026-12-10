@@ -1,22 +1,19 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronRight,
-  Circle,
-  Flag,
-  Flame,
-  RotateCcw,
-  Zap,
-} from "lucide-react"
+import { ArrowRight, Check, ChevronRight, Circle, Flag, Flame, RotateCcw, Zap } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import openingExhibit from "../../public/infographics/1.1--0.webp?inline"
-import { lessonServices, servicesInText } from "../course/service-foundations"
-import { chapterIdea, teachingParagraph } from "../course/teaching"
+import { type Foundation, lessonServices, servicesInText } from "../course/service-foundations"
+import { teachingParagraph } from "../course/teaching"
 import { isReading } from "../course/types"
+import {
+  followingLesson,
+  LessonNavigation,
+  LessonTrail,
+  type ReviewContext,
+  reviewHref,
+} from "./trail"
 import "./reading.css"
 import { dayCode } from "@/tower/dates"
-import { chapterOf, chapters, course, flightIndex } from "../course/catalog"
+import { course, flightIndex } from "../course/catalog"
 import { Instrument, Radio, Readout } from "../course/instruments"
 import { LessonPlate } from "../illustrations/lesson-plate"
 import { evidenceFor, TicketBench } from "../journey/bench"
@@ -37,6 +34,7 @@ import {
   type RadioLine,
   type Run,
   respond,
+  startMinute,
   streak,
   tileOrder,
   totalXP,
@@ -85,74 +83,17 @@ export function MinuteStats({ s }: { s: Minutes }) {
     </div>
   )
 }
-export function MinutePath({ s, update }: Props) {
+export function MinutePath({ s, update, target }: Props & { target?: string }) {
   const at = frontier(s),
-    done = at === course.length,
-    next = course[Math.min(at, course.length - 1)],
-    chapter = chapters.find((c) => c.id === chapterOf(next))!
-  const active = s.run?.lesson === next.id && !s.run.end
-  const nextTerms = lessonServices(
-    active ? flightFor(s.run!) : next,
-    !isReading(next) || !!(active && s.run?.practice)
-  ).filter((term) => !s.introduced?.[term.name])
-  const position = chapter.flights.findIndex((f) => f.id === next.id)
+    next = course[Math.min(at, course.length - 1)]
   return (
     <>
-      <header className="minute-head">
-        <div>
-          <p className="kicker">AWS Solutions Architect · Professional</p>
-          <h1>Your lesson path</h1>
-          <p>
-            Amazon Web Services (AWS) runs tools you can use over a network. Build a ticketing
-            system one decision at a time, starting with the orders waiting to print.
-          </p>
-        </div>
-      </header>
-      <section className="paper study-next">
-        <p className="kicker">
-          {done ? "Path complete" : "Lesson " + (at + 1) + " of " + course.length}
-        </p>
-        <h2>{done ? "You finished the path" : next.title}</h2>
-        <p>{done ? "Return to a decision you want to practice again." : chapterIdea(next)}</p>
-        {!done && nextTerms.length > 0 && (
-          <p>First, meet {new Intl.ListFormat("en").format(nextTerms.map((term) => term.name))}.</p>
-        )}
-        {!done && (
-          <button className="primary" type="button" onClick={() => begin(s, update, next.id)}>
-            {active ? "Resume minute lesson" : "Start minute lesson"} <ArrowRight size={17} />
-          </button>
-        )}
-        {s.run && !s.run.end && s.run.lesson !== next.id && (
-          <button className="quiet" type="button" onClick={navigate}>
-            Resume {biteById.get(s.run.lesson)?.title}
-          </button>
-        )}
-        <progress aria-label="Lessons completed" max={course.length} value={at} />
-        <small>
-          {at} of {course.length} lessons completed
-        </small>
-      </section>
-      <section className="paper study-outline">
-        <p className="kicker">Current chapter · {chapter.id}</p>
-        <h2>{chapter.title}</h2>
-        <ol>
-          {chapter.flights.slice(Math.max(0, position), position + 3).map((f) => (
-            <li key={f.id}>
-              <span>{flightIndex.get(f.id)! + 1}.</span> {f.title}
-            </li>
-          ))}
-        </ol>
-        <details className="course-list">
-          <summary>View the course outline</summary>
-          <ol>
-            {chapters.map((c) => (
-              <li key={c.id}>
-                <strong>{c.title}</strong> <small>{c.flights.length} lessons</small>
-              </li>
-            ))}
-          </ol>
-        </details>
-      </section>
+      <LessonTrail s={s} target={target} start={() => begin(s, update, next.id)} />
+      {s.run && !s.run.end && s.run.lesson !== next.id && (
+        <a className="quiet" href="#minute/play">
+          Resume {biteById.get(s.run.lesson)?.title}
+        </a>
+      )}
       {Object.values(s.cards).some((c) => c.best < 2) && (
         <details className="paper course-backup">
           <summary>Review missed decisions</summary>
@@ -160,8 +101,8 @@ export function MinutePath({ s, update }: Props) {
             .filter((f) => s.cards[f.id] && s.cards[f.id].best < 2)
             .map((f) => (
               <button
-                type="button"
                 className="quiet"
+                type="button"
                 key={f.id}
                 onClick={() => begin(s, update, f.id)}
               >
@@ -184,20 +125,6 @@ export function MinutePath({ s, update }: Props) {
             </button>
           ))}
         </div>
-        {at > 0 && (
-          <details className="course-list">
-            <summary>Revisit a completed lesson</summary>
-            <ol>
-              {course.slice(0, at).map((f) => (
-                <li key={f.id}>
-                  <button type="button" className="quiet" onClick={() => begin(s, update, f.id)}>
-                    {f.title}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </details>
-        )}
       </section>
       <Readiness s={s} />
       <MemoryPanel s={s} update={update} />
@@ -391,7 +318,7 @@ const solution = (r: Run, i: number) => {
       ? e.tiles.join(" → ")
       : e.clues.map((c, j) => c + " → " + e.tiles[j]).join(" · ")
 }
-function Landing({ r, s, update }: { r: Run } & Props) {
+function Landing({ r, s, update, review }: { r: Run; review?: ReviewContext } & Props) {
   const b = flightFor(r),
     score = r.answers.filter((a, i) => correctPick(exercise(r, i), a)).length,
     next = nextBite(s, Date.now())
@@ -401,6 +328,7 @@ function Landing({ r, s, update }: { r: Run } & Props) {
   }, [])
   return (
     <section className="paper minute-player landing">
+      <LessonNavigation s={s} id={r.lesson} review={review} />
       <p className="kicker">Practice complete · {score}/2 correct</p>
       <h1 ref={landingTitle} tabIndex={-1}>
         {score === 2 ? "Lesson complete" : "Review the missed decision"}
@@ -418,15 +346,27 @@ function Landing({ r, s, update }: { r: Run } & Props) {
           type="button"
           className="primary"
           onClick={() => {
-            if (frontier(s) === course.length) location.hash = "path"
+            if (review)
+              location.hash = followingLesson(review.saved, course[flightIndex.get(r.lesson)!])
+            else if (frontier(s) === course.length) location.hash = "path"
             else begin(s, update, next.id)
           }}
         >
-          {frontier(s) === course.length ? "View completed path" : "Next minute lesson"}{" "}
+          {review
+            ? "Continue on path"
+            : frontier(s) === course.length
+              ? "View completed path"
+              : "Next minute lesson"}{" "}
           <ArrowRight size={16} />
         </button>
-        {isUnlocked(s, r.lesson) && (
-          <button className="quiet" type="button" onClick={() => begin(s, update, r.lesson)}>
+        {(review || isUnlocked(s, r.lesson)) && (
+          <button
+            className="quiet"
+            type="button"
+            onClick={() =>
+              review ? update((v) => startMinute(v, r.lesson)) : begin(s, update, r.lesson)
+            }
+          >
             Retry this lesson
           </button>
         )}
@@ -435,11 +375,10 @@ function Landing({ r, s, update }: { r: Run } & Props) {
         </a>
       </div>
       <SequenceLabel r={r} s={s} />
-      <details className="journey-fold">
-        <summary>Revisit the illustrated explanation</summary>
-        <p>{teachingParagraph(b)}</p>
-        <LessonPlate key={r.key} flight={b} reveal />
-      </details>
+      {(score !== 2 || b.rule !== teachingParagraph(b)) && (
+        <p className="study-paragraph">{teachingParagraph(b)}</p>
+      )}
+      <LessonPlate key={r.key} flight={b} />
       <Prediction r={r} />
       {b.category === "Ticketing lab" && <TicketBench r={r} update={update} />}
       {campaignById.get(r.lesson)?.experiment && (
@@ -512,7 +451,34 @@ function Landing({ r, s, update }: { r: Run } & Props) {
     </section>
   )
 }
-export function MinutePlayer({ s, update }: Props) {
+export function RevisitPlayer({
+  saved,
+  id,
+  service,
+}: {
+  saved: Minutes
+  id: string
+  service?: Foundation
+}) {
+  const [copy, update] = useState(() => {
+    const last = Object.values(saved.receipts ?? {})
+      .filter((row) => row.lesson === id)
+      .sort((a, b) => b.at - a.at)[0]
+    const draft = startMinute(saved, id)
+    if (saved.run?.lesson === id && !saved.run.end && service) draft.run = { ...saved.run }
+    else if (last && draft.run)
+      draft.run = {
+        ...draft.run,
+        variant: last.variant,
+        seed: last.seed,
+        alternative: last.alternative,
+        exerciseVersion: last.exerciseVersion,
+      }
+    return draft
+  })
+  return <MinutePlayer s={copy} update={update} review={{ saved, service }} />
+}
+export function MinutePlayer({ s, update, review }: Props & { review?: ReviewContext }) {
   const r = s.run,
     heading = useRef<HTMLHeadingElement>(null),
     activeFlight = r && flightFor(r),
@@ -525,7 +491,7 @@ export function MinutePlayer({ s, update }: Props) {
           )
         : [],
     pending = services.filter((term) => !s.introduced?.[term.name]),
-    foundation = !r?.end && !r?.answers.length ? pending[0] : undefined,
+    foundation = review ? review.service : !r?.end && !r?.answers.length ? pending[0] : undefined,
     phase = foundation
       ? foundation.name
       : r
@@ -534,9 +500,9 @@ export function MinutePlayer({ s, update }: Props) {
         : "none"
   useEffect(() => {
     if (phase === "practice" || phase === "second" || phase === "feedback") {
-      const target = document.getElementById(
-        phase === "feedback" ? "lesson-feedback" : "lesson-question"
-      )
+      const target = heading.current
+        ?.closest("section")
+        ?.querySelector<HTMLElement>(phase === "feedback" ? ".bite-feedback" : ".study-question")
       target?.focus({ preventScroll: true })
       target?.scrollIntoView({ block: "center" })
     } else if (phase === "first" || foundation) {
@@ -545,7 +511,8 @@ export function MinutePlayer({ s, update }: Props) {
     }
   }, [phase, foundation])
   if (!r) return <MinutePath s={s} update={update} />
-  if (r.end) return <Landing key={r.key} r={r} s={s} update={update} />
+  if (r.end && !foundation)
+    return <Landing key={r.key} r={r} s={s} update={update} review={review} />
   const b = flightFor(r),
     step = Number(r.second),
     e = exercise(r, step),
@@ -553,7 +520,25 @@ export function MinutePlayer({ s, update }: Props) {
   const reading = isReading(b) && !r.practice && !r.answers.length
   const paragraph = teachingParagraph(b)
   const parent = biteById.get(b.anchor)
+  const saved = review?.saved ?? s
+  const precedingTerms = foundation ? services.slice(0, services.indexOf(foundation)) : services
+  const previousService = precedingTerms
+    .filter(
+      (term) => saved.introduced?.[term.name] && (review || saved.introduced[term.name] >= r.began)
+    )
+    .at(-1)
+  const nextService =
+    foundation &&
+    services.slice(services.indexOf(foundation) + 1).find((term) => saved.introduced?.[term.name])
+  const returningToCurrent = saved.run?.lesson === r.lesson && !saved.run.end
+  const navigation = (
+    <LessonNavigation s={s} id={r.lesson} previousService={previousService} review={review} />
+  )
   function continueReading() {
+    if (review) {
+      location.hash = followingLesson(review.saved, course[flightIndex.get(r!.lesson)!])
+      return
+    }
     const now = Date.now(),
       key = crypto.randomUUID(),
       seed = crypto.getRandomValues(new Uint32Array(1))[0]
@@ -569,11 +554,7 @@ export function MinutePlayer({ s, update }: Props) {
   if (foundation)
     return (
       <section className="minute-player paper foundation-card">
-        <div className="player-top">
-          <a href="#path" aria-label="Back to lesson path">
-            <ArrowLeft size={19} />
-          </a>
-        </div>
+        <div className="player-top">{navigation}</div>
         <p className="kicker">Service introduction</p>
         <h1 ref={heading} tabIndex={-1}>
           {foundation.name}
@@ -604,6 +585,14 @@ export function MinutePlayer({ s, update }: Props) {
             className="primary"
             type="button"
             onClick={() => {
+              if (review) {
+                location.hash = nextService
+                  ? reviewHref(r.lesson, nextService.name)
+                  : returningToCurrent
+                    ? "#minute/play"
+                    : reviewHref(r.lesson)
+                return
+              }
               const now = Date.now()
               update((v) =>
                 v.run?.key !== r.key || v.introduced?.[foundation.name]
@@ -622,7 +611,11 @@ export function MinutePlayer({ s, update }: Props) {
             Continue <ArrowRight size={16} />
           </button>
         </div>
-        <small className="study-connection">Up next · {pending[1]?.name ?? b.title}</small>
+        <small className="study-connection">
+          Up next ·{" "}
+          {(review ? nextService || (returningToCurrent ? pending[0] : undefined) : pending[1])
+            ?.name ?? b.title}
+        </small>
         <Radio
           {...tutorProps(s, r, update)}
           session={r.key}
@@ -646,13 +639,11 @@ export function MinutePlayer({ s, update }: Props) {
   return (
     <section className="minute-player paper">
       <div className="player-top">
-        <a href="#path" aria-label="Back to lesson path">
-          <ArrowLeft size={19} />
-        </a>
+        {navigation}
         {!reading && <progress aria-label="Decisions answered" max={2} value={r.answers.length} />}
       </div>
       <p className="kicker">
-        Lesson {flightIndex.get(r.lesson)! + 1} ·{" "}
+        {review ? "Revisiting lesson" : "Lesson"} {flightIndex.get(r.lesson)! + 1} ·{" "}
         {reading ? "Read" : b.lab ? "Experiment" : b.category}
       </p>
       {parent && parent.id !== b.id && (
@@ -661,14 +652,7 @@ export function MinutePlayer({ s, update }: Props) {
       <h1 ref={heading} tabIndex={-1}>
         {b.title}
       </h1>
-      {!step && !feedback ? (
-        <p className="study-paragraph">{paragraph}</p>
-      ) : (
-        <details className="journey-fold">
-          <summary>Read the explanation again</summary>
-          <p>{paragraph}</p>
-        </details>
-      )}
+      <p className="study-paragraph">{paragraph}</p>
       {services.length > 0 && (
         <details
           className="journey-fold"
@@ -704,27 +688,14 @@ export function MinutePlayer({ s, update }: Props) {
         </details>
       )}
       {!reading && <SequenceLabel r={r} s={s} />}
-      {r.lesson !== "backstage/memory" && (
-        <LessonPlate
-          flight={b}
-          reveal={reading}
-          onHint={() =>
-            update((v) => {
-              const current = v.run
-              if (!current || current.key !== r.key || current.end) return v
-              const helped = [
-                current.answers.length === 0 || !!current.helped?.[0],
-                current.answers.length < 2 || !!current.helped?.[1],
-              ]
-              return { ...v, run: { ...current, helped } }
-            })
-          }
-        />
-      )}
+      {r.lesson !== "backstage/memory" &&
+        !(b.dossier?.stage === 2 || r.variant?.startsWith("example/")) && (
+          <LessonPlate flight={b} />
+        )}
       {reading && (
         <div className="actions study-controls">
           <button className="primary" type="button" onClick={continueReading}>
-            Continue reading <ArrowRight size={16} />
+            {review ? "Continue on path" : "Continue reading"} <ArrowRight size={16} />
           </button>
           <button
             className="quiet"
@@ -766,12 +737,12 @@ export function MinutePlayer({ s, update }: Props) {
                     ? "Match the pairs"
                     : "Tap in order"}
           </small>
-          <h2 className="study-question" id="lesson-question" tabIndex={-1}>
+          <h2 className="study-question" tabIndex={-1}>
             {e.prompt}
           </h2>
           {b.category === "Ticketing lab" && <TicketBench r={r} update={update} />}
           {feedback ? (
-            <div className="bite-feedback" role="status" id="lesson-feedback" tabIndex={-1}>
+            <div className="bite-feedback" role="status" tabIndex={-1}>
               <div>
                 {correctPick(e, r.answers[step]) ? <Check /> : <RotateCcw />}
                 <strong>{correctPick(e, r.answers[step]) ? "Correct" : "Remember this"}</strong>

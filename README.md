@@ -4,7 +4,7 @@ Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **683 
 
 ## Study online
 
-[Open Architect Flight School](https://essencesentry.github.io/architect-flight-school/). The public edition includes every lesson, exhibit and simulator. Progress stays in your browser. Open **Tutor settings**, enter your own OpenAI API key, and select **Use this key** to enable the lesson tutor and customer interviews. Your browser sends questions and lesson context directly to the OpenAI Responses API using your account. Reloading or closing the tab clears the key. **Remove key** clears it immediately.
+[Open Architect Flight School](https://essencesentry.github.io/architect-flight-school/). The public edition includes every lesson, exhibit and simulator. Progress stays in your browser. Tap the floating chat bubble, open **Tutor settings**, enter your own OpenAI API key, and select **Use this key** to enable the lesson tutor and customer interviews. Your browser sends questions and lesson context directly to the OpenAI Responses API using your account. Reloading or closing the tab clears the key. **Remove key** clears it immediately.
 
 ## Open the classroom
 
@@ -28,7 +28,9 @@ Every lesson and adaptive example has an individually generated engineering exhi
 
 ![Two cobalt machines illustrate SQS work distribution and SNS fanout.](public/infographics/1.1--0.webp)
 
-Concepts, field lessons and walkthroughs display their illustrations as you study. In practice lessons, **Show illustrated hint** reveals the exhibit and records help for the remaining decisions. The memory exercise reveals its drawing in the debrief. The installed app saves the full gallery for offline study, and the portable HTML carries it inside the file. Image viewing uses no tutor credit.
+Follow the visual lesson path to see what you have finished and what comes next. Select a completed stop to revisit it. **Previous lesson** and **Previous card** take you back as you study, and **Resume learning** returns to your active attempt.
+
+Each card explains its concept in the main text. Most exhibits appear alongside the explanation. The memory exercise, fresh exam cases and adaptive challenge examples reveal their drawings in the debrief. The installed app saves the full gallery for offline study, and the portable HTML carries it inside the file. Image viewing uses no tutor credit.
 
 ## The path
 
@@ -76,7 +78,7 @@ The approach draws on AWS’s customer-conversation and build format. Flight Sch
 
 ## Ask the in-page OpenAI tutor
 
-During a connected lesson or its debrief, expand **Ask the OpenAI instructor**, **customer**, or **examiner**. The role follows the lesson. Your recent conversation stays with the current attempt when you reload. Ask about a design constraint, a tradeoff, or a measurement from your run. The classroom sends the question, recent follow-up context, lesson evidence and applicable observed result to the OpenAI Responses API. The answer key and simulator determine progression.
+Tap the floating chat bubble in the lower-right corner to open the OpenAI tutor. Close it to keep reading in the same place. The role follows the lesson. Your recent conversation stays with the current attempt when you reload. Ask about a design constraint, a tradeoff, or a measurement from your run. The classroom sends the question, recent follow-up context, lesson evidence and applicable observed result to the OpenAI Responses API. The answer key and simulator determine progression.
 
 The server binds to loopback and requests `store: false`. On this Mac, the dedicated credential is stored in Keychain. The classroom reserves a conservative token-cost estimate before sending each request and stops at **$90 per UTC calendar month**. It stops making API calls at **00:00 UTC on March 9, 2027**. The offline course continues after that date. Its ledger covers calls through this classroom. [OpenAI model pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 

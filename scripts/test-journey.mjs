@@ -163,10 +163,11 @@ try {
   await p.getByRole("button", { name: "Check my understanding" }).click()
   await p.getByText("Explain your reasoning", { exact: true }).click()
   await p.getByLabel("Which constraint decided it?").fill("I thought each worker got its own copy.")
-  await p.getByText("Ask the OpenAI instructor", { exact: true }).click()
-  await p.getByLabel("Ask about this decision").fill("Does a queue give each subscriber a copy?")
-  await p.getByRole("button", { name: "Send radio question" }).click()
+  await p.getByRole("button", { name: "Open tutor chat" }).click()
+  await p.getByLabel("Message the tutor").fill("Does a queue give each subscriber a copy?")
+  await p.getByRole("button", { name: "Send message" }).click()
   await p.getByText("Instructor heard your question.", { exact: true }).waitFor()
+  await p.getByRole("button", { name: "Close tutor chat" }).click()
   const e = exercise(start(blankMinutes(), "1.1/0").run, 0)
   await p.getByRole("button", { name: e.tiles[1], exact: true }).click()
   await until(async () => {
@@ -182,15 +183,16 @@ try {
   m.setDefaultTimeout(10000)
   await m.goto(base)
   await m.getByRole("button", { name: "Next decision" }).waitFor()
-  await m.getByText("Ask the OpenAI instructor", { exact: true }).click()
+  await m.getByRole("button", { name: "Open tutor chat" }).click()
   await m.getByText("Does a queue give each subscriber a copy?", { exact: true }).waitFor()
-  await m.getByLabel("Ask about this decision").fill("Why is that requirement decisive?")
-  await m.getByRole("button", { name: "Send radio question" }).click()
+  await m.getByLabel("Message the tutor").fill("Why is that requirement decisive?")
+  await m.getByRole("button", { name: "Send message" }).click()
   await until(async () =>
     (await readFile(join(temp, "context"), "utf8")).includes(
       "I thought each worker got its own copy."
     )
   )
+  await m.getByRole("button", { name: "Close tutor chat" }).click()
   await m.getByRole("button", { name: "Next decision" }).click()
   await m.getByLabel("Shared work backlog").selectOption({ label: "SQS" })
   await m.getByLabel("Independent copies").selectOption({ label: "SNS fanout" })
@@ -265,7 +267,14 @@ try {
     .first()
     .waitFor()
   assert.equal(await o.locator(".plate-frame").count(), 0)
-  await o.getByRole("button", { name: "Show illustrated hint" }).click()
+  const currentRun = () => o.evaluate((k) => JSON.parse(localStorage.getItem(k)).minutes.run, key)
+  const attempt = await currentRun()
+  for (const i of [0, 1]) {
+    const decision = exercise(attempt, i)
+    assert.equal(decision.kind, "pick")
+    await o.getByRole("button", { name: decision.tiles[0], exact: true }).click()
+    if (i === 0) await o.getByRole("button", { name: "Next decision" }).click()
+  }
   const illustrated = o.locator(".lesson-plate")
   assert.match(await illustrated.getAttribute("aria-label"), /Keep the museum lights on/)
   await illustrated.locator(".plate-frame img").evaluate(async (image) => {
@@ -274,7 +283,7 @@ try {
   })
   assert.deepEqual(
     await o.evaluate((k) => JSON.parse(localStorage.getItem(k)).minutes.run.helped, key),
-    [true, true]
+    attempt.helped
   )
   const freshId = "dossier/continuity/2",
     cold = finish(start(prefix(freshId), freshId))

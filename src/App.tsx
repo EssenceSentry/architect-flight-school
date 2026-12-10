@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AppIcon } from "./app-icon"
 import { Installation } from "./course/installation"
-import { previousLines } from "./course/instruments"
+import { previousLines, Radio } from "./course/instruments"
 import { TutorSettings } from "./course/tutor-settings"
 import { useHandoff } from "./journey/use-handoff"
 import { empty, type Profile, storeKey, validProfile } from "./lib/school"
-import { blankMinutes, type Minutes, resumeLegacy } from "./minute/model"
-import { MinutePath, MinutePlayer } from "./minute/school"
+import { blankMinutes, type Minutes, nextBite, type RadioLine, resumeLegacy } from "./minute/model"
+import { MinutePath, MinutePlayer, RevisitPlayer } from "./minute/school"
+import { reviewDestination } from "./minute/trail"
 import { activityChange, recordActivity } from "./tower/activity"
 import { dayCode } from "./tower/dates"
 
@@ -45,7 +46,8 @@ export default function App() {
     [p, writeProfile] = useState<Profile>(saved.p),
     [warning, setWarning] = useState(saved.error),
     [hash, setHash] = useState(location.hash),
-    [note, setNote] = useState("")
+    [note, setNote] = useState(""),
+    [pathChat, setPathChat] = useState<RadioLine[]>([])
   const handoff = useHandoff(p, writeProfile)
   const file = useRef<HTMLInputElement>(null)
   const setP = useCallback((change: (p: Profile) => Profile) => {
@@ -123,7 +125,9 @@ export default function App() {
     [setP]
   )
   const s = p.minutes ?? blankMinutes(),
-    player = hash === "#minute/play" && !!s.run
+    player = hash === "#minute/play" && !!s.run,
+    revisit = reviewDestination(hash, s),
+    path = hash === "#path" || hash.startsWith("#path?")
   useEffect(() => {
     const listen = () => {
       setHash(location.hash)
@@ -136,11 +140,11 @@ export default function App() {
     return () => window.removeEventListener("hashchange", listen)
   }, [])
   useEffect(() => {
-    if (!player && hash !== "#path" && hash === location.hash) {
+    if (!player && !revisit && !path && hash === location.hash) {
       history.replaceState(null, "", "#path")
       setHash("#path")
     }
-  }, [player, hash])
+  }, [player, revisit, path, hash])
   return (
     <>
       <button
@@ -158,49 +162,69 @@ export default function App() {
               Architect <b>Flight School</b>
             </span>
           </a>
-          <div className="mast-tools">
-            <span className="course-code">SAP-C03</span>
-            <TutorSettings />
-          </div>
+          <span className="course-code">SAP-C03</span>
         </div>
       </header>
+      <TutorSettings />
       <main id="content" tabIndex={-1}>
         {warning && (
           <p className="alert" role="alert">
             {warning}
           </p>
         )}
-        {player ? (
-          <MinutePlayer key={s.run?.key} s={s} update={update} />
+        {s.run && (
+          <div hidden={!player} inert={!player}>
+            <MinutePlayer key={s.run.key} s={s} update={update} />
+          </div>
+        )}
+        {revisit ? (
+          <RevisitPlayer key={hash} id={revisit.id} service={revisit.service} saved={s} />
         ) : (
-          <>
-            <MinutePath s={s} update={update} />
-            <Installation />
-            <p className="handoff-status" role="status">
-              {handoff}
-            </p>
-            <details className="paper course-backup">
-              <summary>Back up or restore progress</summary>
-              <p>Move your flight log between browsers or the offline edition.</p>
-              <div className="actions">
-                <button type="button" className="quiet" onClick={download}>
-                  Export log
-                </button>
-                <button type="button" className="quiet" onClick={() => file.current?.click()}>
-                  Import log
-                </button>
-                <input
-                  type="file"
-                  aria-label="Flight log backup"
-                  accept=".json,application/json"
-                  ref={file}
-                  hidden
-                  onChange={(e) => void upload(e.target.files?.[0])}
-                />
-              </div>
-              <p role="status">{note}</p>
-            </details>
-          </>
+          !player && (
+            <>
+              <MinutePath
+                s={s}
+                update={update}
+                target={new URLSearchParams(hash.split("?")[1]).get("lesson") ?? undefined}
+              />
+              <Radio
+                session="course-map"
+                onPath
+                flight={nextBite(s, Date.now())}
+                lines={pathChat}
+                remember={setPathChat}
+                markHelp={() => {}}
+                memory=""
+                reading=""
+                decision="The learner is looking at the lesson path. Help with the current topic or the study sequence."
+              />
+              <Installation />
+              <p className="handoff-status" role="status">
+                {handoff}
+              </p>
+              <details className="paper course-backup">
+                <summary>Back up or restore progress</summary>
+                <p>Move your flight log between browsers or the offline edition.</p>
+                <div className="actions">
+                  <button type="button" className="quiet" onClick={download}>
+                    Export log
+                  </button>
+                  <button type="button" className="quiet" onClick={() => file.current?.click()}>
+                    Import log
+                  </button>
+                  <input
+                    type="file"
+                    aria-label="Flight log backup"
+                    accept=".json,application/json"
+                    ref={file}
+                    hidden
+                    onChange={(e) => void upload(e.target.files?.[0])}
+                  />
+                </div>
+                <p role="status">{note}</p>
+              </details>
+            </>
+          )
         )}
       </main>
     </>

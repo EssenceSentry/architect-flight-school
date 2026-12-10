@@ -1,4 +1,4 @@
-import { Expand, Image as ImageIcon, X } from "lucide-react"
+import { Expand, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { Flight } from "../course/types"
 import { plateSource } from "./library"
@@ -13,23 +13,12 @@ const exhibitCaptions: Record<string, string> = {
     "The upper track carries S3 traffic through the NAT gateway. The lower track reaches S3 through its gateway endpoint, bypassing NAT processing.",
 }
 
-export function LessonPlate({
-  flight,
-  reveal,
-  onHint,
-}: {
-  flight: Flight
-  reveal: boolean
-  onHint?: () => void
-}) {
-  const [opened, setOpened] = useState(false)
+export function LessonPlate({ flight }: { flight: Flight }) {
   const [source, setSource] = useState("")
   const [error, setError] = useState(false)
   const [attempt, retry] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
-  const visible = reveal || opened
   useEffect(() => {
-    if (!visible) return
     let alive = true,
       objectUrl = ""
     setSource("")
@@ -47,22 +36,8 @@ export function LessonPlate({
       alive = false
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [flight.id, visible, attempt])
+  }, [flight.id, attempt])
   const description = exhibitCaptions[flight.id] ?? flight.checks[0].why
-  if (!visible)
-    return (
-      <button
-        className="plate-hint quiet"
-        type="button"
-        onClick={() => {
-          onHint?.()
-          setOpened(true)
-        }}
-      >
-        <ImageIcon size={17} />
-        Show illustrated hint
-      </button>
-    )
   return (
     <figure className="lesson-plate" aria-label={"Illustrated lesson: " + flight.title}>
       <div className="plate-frame">

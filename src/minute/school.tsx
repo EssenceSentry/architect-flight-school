@@ -4,6 +4,7 @@ import openingExhibit from "../../public/infographics/1.1--0.webp?inline"
 import { type Foundation, lessonServices, servicesInText } from "../course/service-foundations"
 import { teachingParagraph } from "../course/teaching"
 import { isReading } from "../course/types"
+import { Demonstration } from "./demonstration"
 import {
   followingLesson,
   LessonNavigation,
@@ -34,6 +35,7 @@ import {
   type RadioLine,
   type Run,
   respond,
+  showDemonstration,
   startMinute,
   streak,
   tileOrder,
@@ -44,20 +46,28 @@ type Props = { s: Minutes; update: (fn: (s: Minutes) => Minutes) => void }
 function navigate() {
   location.hash = "minute/play"
 }
-function begin(s: Minutes, update: Props["update"], id: string) {
+function begin(s: Minutes, update: Props["update"], id: string, practice = false) {
   if (s.run && !s.run.end) {
     if (s.run.lesson === id) {
       navigate()
       return
     }
-    if (!window.confirm("Start a different lesson? Your current unfinished attempt will end."))
+    if (
+      !s.run.demonstrating &&
+      !window.confirm("Start a different lesson? Your current unfinished attempt will end.")
+    )
       return
   }
   if (!isUnlocked(s, id)) return
   const began = Date.now(),
     key = crypto.randomUUID(),
     seed = crypto.getRandomValues(new Uint32Array(1))[0]
-  update((v) => launchFlight(v, id, began, key, seed))
+  update((v) => {
+    const started = launchFlight(v, id, began, key, seed)
+    return practice && started.run?.key === key
+      ? { ...started, run: { ...started.run, practice: true } }
+      : started
+  })
   navigate()
 }
 export function MinuteStats({ s }: { s: Minutes }) {
@@ -364,7 +374,12 @@ function Landing({ r, s, update, review }: { r: Run; review?: ReviewContext } & 
             className="quiet"
             type="button"
             onClick={() =>
-              review ? update((v) => startMinute(v, r.lesson)) : begin(s, update, r.lesson)
+              review
+                ? update((v) => {
+                    const started = startMinute(v, r.lesson)
+                    return { ...started, run: { ...started.run!, practice: true } }
+                  })
+                : begin(s, update, r.lesson, true)
             }
           >
             Retry this lesson
@@ -455,7 +470,9 @@ export function RevisitPlayer({
   saved,
   id,
   service,
+  save,
 }: {
+  save: Props["update"]
   saved: Minutes
   id: string
   service?: Foundation
@@ -464,9 +481,25 @@ export function RevisitPlayer({
     const last = Object.values(saved.receipts ?? {})
       .filter((row) => row.lesson === id)
       .sort((a, b) => b.at - a.at)[0]
-    const draft = startMinute(saved, id)
+    const draft = startMinute(
+      saved,
+      id,
+      undefined,
+      undefined,
+      saved.demonstrations?.[id]?.seed,
+      saved.demonstrations?.[id]?.variant ?? last?.variant
+    )
     if (saved.run?.lesson === id && !saved.run.end && service) draft.run = { ...saved.run }
-    else if (last && draft.run)
+    else if (saved.demonstrations?.[id] && draft.run) {
+      const demo = saved.demonstrations[id]
+      draft.run = {
+        ...draft.run,
+        variant: demo.variant,
+        seed: demo.seed,
+        demonstrating: true,
+        fresh: false,
+      }
+    } else if (last && draft.run)
       draft.run = {
         ...draft.run,
         variant: last.variant,
@@ -476,9 +509,69 @@ export function RevisitPlayer({
       }
     return draft
   })
-  return <MinutePlayer s={copy} update={update} review={{ saved, service }} />
+  function viewAgain() {
+    const run = copy.run
+    if (!run) return
+    const now = Date.now()
+    update((v) => showDemonstration(v, run.key, now))
+    save((v) => {
+      const viewed = showDemonstration({ ...v, run }, run.key, now)
+      const current = v.run
+      const sameCase = current && !current.end && flightFor(current).id === flightFor(run).id
+      return {
+        ...viewed,
+        run: sameCase ? { ...current, fresh: false, helped: [true, true] } : current,
+      }
+    })
+  }
+  function practiceViewed() {
+    if (!copy.run) return
+    if (
+      saved.run &&
+      saved.run.lesson !== id &&
+      !saved.run.end &&
+      (saved.run.practice || saved.run.answers.length || saved.run.bench) &&
+      !window.confirm("Start this practice? Your current unfinished practice will end.")
+    )
+      return
+    const example = copy.run
+    const now = Date.now(),
+      key = crypto.randomUUID()
+    save((v) => {
+      if (v.run?.lesson === id && !v.run.end && v.run.practice && !v.run.demonstrating) return v
+      const started = startMinute(v, id, now, key, example.seed, example.variant)
+      return {
+        ...started,
+        run: {
+          ...started.run!,
+          variant: example.variant,
+          alternative: example.alternative,
+          exerciseVersion: example.exerciseVersion,
+          cutover: example.cutover,
+          practice: true,
+          fresh: false,
+        },
+      }
+    })
+    navigate()
+  }
+  return (
+    <MinutePlayer
+      s={copy}
+      update={update}
+      review={{ saved, service }}
+      onPracticeViewed={saved.demonstrations?.[id] ? practiceViewed : undefined}
+      onView={viewAgain}
+    />
+  )
 }
-export function MinutePlayer({ s, update, review }: Props & { review?: ReviewContext }) {
+export function MinutePlayer({
+  s,
+  update,
+  review,
+  onPracticeViewed,
+  onView,
+}: Props & { review?: ReviewContext; onPracticeViewed?: () => void; onView?: () => void }) {
   const r = s.run,
     heading = useRef<HTMLHeadingElement>(null),
     activeFlight = r && flightFor(r),
@@ -491,20 +584,42 @@ export function MinutePlayer({ s, update, review }: Props & { review?: ReviewCon
           )
         : [],
     pending = services.filter((term) => !s.introduced?.[term.name]),
-    foundation = review ? review.service : !r?.end && !r?.answers.length ? pending[0] : undefined,
+    foundation = review
+      ? review.service
+      : r &&
+          !r.end &&
+          !r.answers.length &&
+          !r.demonstrating &&
+          (isReading(biteById.get(r.lesson)!) || r.practice || r.bench)
+        ? pending[0]
+        : undefined,
     phase = foundation
       ? foundation.name
       : r
         ? (r.end ??
-          (r.second ? "second" : r.answers.length ? "feedback" : r.practice ? "practice" : "first"))
+          (r.second
+            ? "second"
+            : r.answers.length
+              ? "feedback"
+              : r.demonstrating
+                ? "demo"
+                : r.practice
+                  ? "practice"
+                  : "first"))
         : "none"
   useEffect(() => {
-    if (phase === "practice" || phase === "second" || phase === "feedback") {
+    if (phase === "practice" || phase === "second" || phase === "feedback" || phase === "demo") {
       const target = heading.current
         ?.closest("section")
-        ?.querySelector<HTMLElement>(phase === "feedback" ? ".bite-feedback" : ".study-question")
+        ?.querySelector<HTMLElement>(
+          phase === "feedback"
+            ? ".bite-feedback"
+            : phase === "demo"
+              ? ".worked-example"
+              : ".study-question"
+        )
       target?.focus({ preventScroll: true })
-      target?.scrollIntoView({ block: "center" })
+      target?.scrollIntoView({ block: phase === "demo" ? "start" : "center" })
     } else if (phase === "first" || foundation) {
       window.scrollTo(0, 0)
       heading.current?.focus({ preventScroll: true })
@@ -517,8 +632,28 @@ export function MinutePlayer({ s, update, review }: Props & { review?: ReviewCon
     step = Number(r.second),
     e = exercise(r, step),
     feedback = r.answers.length > step
-  const reading = isReading(b) && !r.practice && !r.answers.length
-  const paragraph = teachingParagraph(b)
+  const applied = !isReading(biteById.get(r.lesson)!)
+  const practicing = !!(r.practice || r.answers.length || r.bench || r.forecast)
+  const reading = !applied && !practicing
+  const chooseMode = applied && !practicing && !r.demonstrating
+  const questions = !reading && !chooseMode && !r.demonstrating
+  const paragraph =
+    !questions && b.id === "wire/fanout/0"
+      ? "One ticket sale starts two jobs. Billing records the sale and admissions issues the ticket. Either team can pause its worker."
+      : applied
+        ? b.rule
+        : teachingParagraph(b)
+  function watch() {
+    if (onView) return onView()
+    const now = Date.now()
+    update((v) => showDemonstration(v, r!.key, now))
+  }
+  function practice() {
+    if (onPracticeViewed) return onPracticeViewed()
+    update((v) =>
+      v.run?.key === r!.key ? { ...v, run: { ...v.run, practice: true, demonstrating: false } } : v
+    )
+  }
   const parent = biteById.get(b.anchor)
   const saved = review?.saved ?? s
   const precedingTerms = foundation ? services.slice(0, services.indexOf(foundation)) : services
@@ -640,7 +775,7 @@ export function MinutePlayer({ s, update, review }: Props & { review?: ReviewCon
     <section className="minute-player paper">
       <div className="player-top">
         {navigation}
-        {!reading && <progress aria-label="Decisions answered" max={2} value={r.answers.length} />}
+        {questions && <progress aria-label="Decisions answered" max={2} value={r.answers.length} />}
       </div>
       <p className="kicker">
         {review ? "Revisiting lesson" : "Lesson"} {flightIndex.get(r.lesson)! + 1} ·{" "}
@@ -653,6 +788,35 @@ export function MinutePlayer({ s, update, review }: Props & { review?: ReviewCon
         {b.title}
       </h1>
       <p className="study-paragraph">{paragraph}</p>
+      {chooseMode && (
+        <div className="actions study-controls">
+          <button className="primary" type="button" onClick={watch}>
+            Show me what happens
+          </button>
+          <button className="quiet" type="button" onClick={practice}>
+            Try it myself
+          </button>
+        </div>
+      )}
+      {r.demonstrating && (
+        <>
+          <Demonstration r={r} revisiting={!!review} />
+          <div className="actions study-controls">
+            <button className="primary" type="button" onClick={continueReading}>
+              {review ? "Continue on path" : "Continue reading"} <ArrowRight size={16} />
+            </button>
+            <button className="quiet" type="button" onClick={practice}>
+              Try it myself
+            </button>
+          </div>
+          <small className="study-connection">Demonstration viewed · Ungraded</small>
+        </>
+      )}
+      {questions && applied && !r.answers.length && (
+        <button className="quiet" type="button" onClick={watch}>
+          Show me what happens
+        </button>
+      )}
       {services.length > 0 && (
         <details
           className="journey-fold"
@@ -687,11 +851,20 @@ export function MinutePlayer({ s, update, review }: Props & { review?: ReviewCon
           <p>{b.rule}</p>
         </details>
       )}
-      {!reading && <SequenceLabel r={r} s={s} />}
-      {r.lesson !== "backstage/memory" &&
-        !(b.dossier?.stage === 2 || r.variant?.startsWith("example/")) && (
-          <LessonPlate flight={b} />
-        )}
+      {questions && <SequenceLabel r={r} s={s} />}
+      {(!applied || r.demonstrating) && <LessonPlate flight={b} />}
+      {r.demonstrating && (
+        <div className="minute-resources">
+          <a href={b.source} target="_blank" rel="noreferrer">
+            {b.secondSource ? "First decision · AWS ↗" : "AWS reference ↗"}
+          </a>
+          {b.secondSource && (
+            <a href={b.secondSource} target="_blank" rel="noreferrer">
+              Second decision · AWS ↗
+            </a>
+          )}
+        </div>
+      )}
       {reading && (
         <div className="actions study-controls">
           <button className="primary" type="button" onClick={continueReading}>
@@ -710,7 +883,7 @@ export function MinutePlayer({ s, update, review }: Props & { review?: ReviewCon
           </button>
         </div>
       )}
-      {!reading && (
+      {questions && (
         <>
           {r.answers[0] && campaignById.get(r.lesson)?.experiment && (
             <div className="journey-strip">

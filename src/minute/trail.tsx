@@ -127,7 +127,9 @@ export function LessonTrail({
             const x = bends[bend],
               y = bends[(bend + 1) % bends.length]
             const label = finished
-              ? "Completed · Revisit"
+              ? s.demonstrations?.[f.id] && !s.cards[f.id]
+                ? "Demonstration viewed · Revisit"
+                : "Completed · Revisit"
               : here
                 ? "Your next lesson"
                 : "Upcoming · Locked"

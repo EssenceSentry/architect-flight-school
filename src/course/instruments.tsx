@@ -13,7 +13,15 @@ import { teachingParagraph } from "./teaching"
 import { openTutorSettings } from "./tutor-settings"
 import type { Circuit, Flight, Lab, Observation } from "./types"
 
-function WiringDiagram({ circuit: c, choice }: { circuit: Circuit; choice: string }) {
+export function WiringDiagram({
+  circuit: c,
+  choice,
+  worked = false,
+}: {
+  circuit: Circuit
+  choice: string
+  worked?: boolean
+}) {
   const at = (id: string) => c.nodes.find((n) => n.id === id)!
   return (
     <figure className="wiring-diagram">
@@ -77,7 +85,9 @@ function WiringDiagram({ circuit: c, choice }: { circuit: Circuit; choice: strin
         ))}
       </svg>
       <figcaption>
-        Arrows show traffic direction. The highlighted link is yours to change.
+        {worked
+          ? "Arrows show traffic direction. The highlighted link shows the setting in the second test."
+          : "Arrows show traffic direction. The highlighted link is yours to change."}
       </figcaption>
     </figure>
   )

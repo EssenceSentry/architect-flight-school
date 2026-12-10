@@ -36,6 +36,7 @@ function bestRun(x: Run, y: Run) {
   )
   return {
     ...canonical,
+    fresh: x.fresh === true && y.fresh === true,
     modified: Math.max(x.modified ?? 0, y.modified ?? 0),
     lines: sorted.slice(-16),
     helped: [0, 1].map((i) => !!(x.helped?.[i] || y.helped?.[i])),
@@ -50,8 +51,22 @@ export function mergeMinutes(a: Minutes, b: Minutes): Minutes {
           ? x
           : y
         : recent(x, y, (v) => v.at)
-    return { ...preferred, helped: [0, 1].map((i) => !!(x.helped[i] || y.helped[i])) }
+    return {
+      ...preferred,
+      fresh: x.fresh && y.fresh,
+      helped: [0, 1].map((i) => !!(x.helped[i] || y.helped[i])),
+    }
   })
+  const demonstrations = union(a.demonstrations, b.demonstrations, (x, y) =>
+    recent(x, y, (d) => d.at)
+  )
+  for (const d of [
+    ...Object.values(a.demonstrations ?? {}),
+    ...Object.values(b.demonstrations ?? {}),
+  ]) {
+    const logged = receipts[d.key]
+    if (logged && logged.fresh) receipts[d.key] = { ...logged, fresh: false, helped: [true, true] }
+  }
   // Keep a divergent offline answer as a separate repeat for the evidence report.
   for (const k of Object.keys(a.receipts ?? {})) {
     const x = a.receipts![k],
@@ -88,6 +103,7 @@ export function mergeMinutes(a: Minutes, b: Minutes): Minutes {
     dailyGoal: chosen.g,
     goalAt: chosen.t,
     introduced: union(a.introduced, b.introduced, Math.min),
+    demonstrations,
     studied: union(a.studied, b.studied, Math.max),
     cards,
     exposures: union(a.exposures, b.exposures, (x, y) => recent(x, y, (v) => -v.at)),

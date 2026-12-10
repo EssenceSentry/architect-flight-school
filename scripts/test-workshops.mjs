@@ -168,6 +168,7 @@ try {
         await page.goto(base + "/#path")
         await page.reload()
         await btn("Start minute lesson").click()
+        await btn("Try it myself").click()
         await readServiceCards(page)
         await page.getByRole("region", { name: "Ticketing lab" }).waitFor()
       }
@@ -183,6 +184,12 @@ try {
           "overflow on " + device
         )
       await btn("Start minute lesson").click()
+      await btn("Show me what happens").click()
+      await page.getByRole("region", { name: "Worked example" }).waitFor()
+      const viewed = await state()
+      assert.equal(viewed.run.answers.length, 0)
+      assert.equal(viewed.receipts?.[viewed.run.key], undefined)
+      await btn("Try it myself").click()
       await readServiceCards(page)
       const count = requests.length
       await btn(interviewQuestions[0]).click()

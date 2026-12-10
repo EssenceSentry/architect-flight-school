@@ -54,6 +54,7 @@ export type Receipt = {
 export type Bench = { cursor?: number; hidden?: boolean; tiles?: number[]; voice?: string }
 export type Run = {
   exerciseVersion?: 2
+  demonstrating?: boolean
   practice?: boolean
   bench?: Bench
   cutover?: Cutover
@@ -80,6 +81,7 @@ export type Card = { attempts: number; best: number; level: number; last: number
 export type Minutes = {
   introduced?: Record<string, number>
   studied?: Record<string, number>
+  demonstrations?: Record<string, { key: string; variant?: string; seed: number; at: number }>
   exposures?: Record<string, { key: string; at: number }>
   goalAt?: number
   receipts?: Record<string, Receipt>
@@ -187,7 +189,8 @@ export function startMinute(
   id: string,
   now = Date.now(),
   key = crypto.randomUUID(),
-  seed = crypto.getRandomValues(new Uint32Array(1))[0]
+  seed = crypto.getRandomValues(new Uint32Array(1))[0],
+  reviewedVariant?: string
 ): Minutes {
   if (!biteById.has(id)) return s
   const retry =
@@ -195,7 +198,7 @@ export function startMinute(
     s.run.end === "complete" &&
     s.run.answers.some((a, i) => !correctPick(exercise(s.run!, i), a))
   const variant = id.startsWith("review/")
-    ? ((retry ? s.run?.variant : undefined) ?? chooseExample(s, id, now))
+    ? (reviewedVariant ?? (retry ? s.run?.variant : undefined) ?? chooseExample(s, id, now))
     : undefined
   const stage = cutoverStage(id)
   let cutover: Cutover | undefined
@@ -257,6 +260,7 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
     !r ||
     r.key !== key ||
     r.end ||
+    r.demonstrating ||
     step !== Number(r.second) ||
     r.answers.length !== step ||
     !validPick(exercise(r, step), a)
@@ -346,9 +350,34 @@ export function finishReading(s: Minutes, key: string, now: number): Minutes {
     run.end ||
     run.practice ||
     run.answers.length ||
-    !isReading(flightFor(run))
+    !isReading(biteById.get(run.lesson)!)
   )
     return s
+  return markStudied(s, run, now)
+}
+export function showDemonstration(s: Minutes, key: string, now: number): Minutes {
+  const run = s.run
+  if (
+    !run ||
+    run.key !== key ||
+    run.end ||
+    run.answers.length ||
+    run.demonstrating ||
+    isReading(biteById.get(run.lesson)!)
+  )
+    return s
+  const actual = run.variant ?? run.lesson
+  return {
+    ...markStudied(s, run, now),
+    exposures: { ...s.exposures, [actual]: s.exposures?.[actual] ?? { key, at: now } },
+    demonstrations: {
+      ...s.demonstrations,
+      [run.lesson]: { key, at: now, seed: run.seed, variant: run.variant },
+    },
+    run: { ...run, demonstrating: true, practice: false, fresh: false, helped: [true, true] },
+  }
+}
+function markStudied(s: Minutes, run: Run, now: number): Minutes {
   const date = dayCode(new Date(now)),
     today = s.days[date] ?? {}
   return {
@@ -413,6 +442,28 @@ export function validMinutes(v: unknown): v is Minutes {
     v.studied !== undefined &&
     (!obj(v.studied) ||
       !Object.entries(v.studied).every(([id, at]) => biteById.has(id) && nat(at) && at > 0))
+  )
+    return false
+  if (
+    v.demonstrations !== undefined &&
+    (!obj(v.demonstrations) ||
+      !Object.entries(v.demonstrations).every(([id, d]) => {
+        const f = biteById.get(id)
+        return (
+          f &&
+          !isReading(f) &&
+          obj(d) &&
+          typeof d.key === "string" &&
+          d.key.length > 0 &&
+          d.key.length <= 80 &&
+          (d.variant === undefined ||
+            (typeof d.variant === "string" && !!variantById(d.variant))) &&
+          nat(d.seed) &&
+          d.seed <= 4294967295 &&
+          nat(d.at) &&
+          d.at > 0
+        )
+      }))
   )
     return false
   if (
@@ -526,6 +577,7 @@ export function validMinutes(v: unknown): v is Minutes {
     !obj(r) ||
     (r.exerciseVersion !== undefined && r.exerciseVersion !== 2) ||
     !validCutover(r.cutover, r.lesson) ||
+    (r.demonstrating !== undefined && typeof r.demonstrating !== "boolean") ||
     (r.practice !== undefined && typeof r.practice !== "boolean") ||
     (r.bench !== undefined &&
       (!obj(r.bench) ||
@@ -574,6 +626,11 @@ export function validMinutes(v: unknown): v is Minutes {
     !Array.isArray(r.answers) ||
     r.answers.length > 2 ||
     !r.answers.every((a, i) => validPick(exercise(r, i), a))
+  )
+    return false
+  if (
+    r.demonstrating &&
+    (r.practice || r.end || r.answers.length || isReading(biteById.get(r.lesson)!))
   )
     return false
   if (r.second && r.answers.length < 1) return false

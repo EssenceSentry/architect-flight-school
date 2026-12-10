@@ -243,6 +243,7 @@ try {
   for (const id of ["marquee/sold-out", "marquee/merger", "marquee/blackout"]) {
     await seed(prefix(id))
     await o.getByRole("button", { name: "Start minute lesson" }).click()
+    await o.getByRole("button", { name: "Try it myself", exact: true }).click()
     await readServiceCards(o)
     const f = course[flightIndex.get(id)]
     await o.getByRole("button", { name: f.checks[0].foil, exact: true }).click()
@@ -261,6 +262,7 @@ try {
   }
   await seed({ ...prefix("review/1.1"), memory: miss.memory })
   await o.getByRole("button", { name: "Start minute lesson" }).click()
+  await o.getByRole("button", { name: "Try it myself", exact: true }).click()
   await readServiceCards(o)
   await o
     .getByText(/Keep the museum lights on/)

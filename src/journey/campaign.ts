@@ -234,6 +234,15 @@ export const contracts: Record<Experiment, [string, string]> = {
   routes: ["Private booking API in distinct CIDRs", "Private booking API in overlapping CIDRs"],
   recovery: ["RPO 30 minutes · RTO 30 minutes", "RPO 2 minutes · RTO 8 minutes"],
 }
+export function ticketOrders(volume: number, revised: boolean, changed: boolean) {
+  const issuance: number[] = [],
+    billing: number[] = []
+  for (let order = 1; order <= volume; order++) {
+    issuance.push(order)
+    if (revised && changed) billing.push(order)
+  }
+  return { issuance, billing }
+}
 export function simulate(
   kind: Experiment,
   revised: boolean,
@@ -241,12 +250,7 @@ export function simulate(
   changed = true
 ): { meets: boolean; beats: Beat[] } {
   if (kind === "queues") {
-    const issuance: number[] = [],
-      billing: number[] = []
-    for (let order = 1; order <= volume; order++) {
-      issuance.push(order)
-      if (revised && changed) billing.push(order)
-    }
+    const { issuance, billing } = ticketOrders(volume, revised, changed)
     return {
       meets: issuance.length === volume && (!changed || billing.length === volume),
       beats: [

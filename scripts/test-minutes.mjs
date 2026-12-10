@@ -21,6 +21,8 @@ const {
   nextBite,
   frontier,
   finishReading,
+  flightFor,
+  showDemonstration,
   isUnlocked,
   launchFlight,
   streak,
@@ -160,6 +162,37 @@ assert.equal(mergeMinutes(blankMinutes(), read).studied[course[0].id], boot + 10
 assert(!validMinutes({ ...read, run: { ...reading.run, practice: "yes" } }))
 const instrument = startMinute(blankMinutes(), course[wirePositions[0]].id, boot, "lab", 0)
 assert.equal(finishReading(instrument, "lab", boot + 10), instrument)
+const { isReading } = await import("../src/course/types.ts")
+let passive = blankMinutes()
+let demoCount = 0
+for (const [index, f] of course.entries()) {
+  const time = boot + index + 1,
+    key = "read-" + index
+  passive = launchFlight(passive, f.id, time, key, index)
+  if (isReading(f)) passive = finishReading(passive, key, time)
+  else {
+    passive = showDemonstration(passive, key, time)
+    assert(passive.run.demonstrating, f.id)
+    assert.equal(respond(passive, key, 0, [0], time), passive)
+    assert.equal(showDemonstration(passive, key, time), passive)
+    demoCount++
+  }
+  assert.equal(frontier(passive), index + 1)
+}
+assert(validMinutes(passive))
+assert.equal(totalXP(passive), 0)
+assert.deepEqual(passive.cards, {})
+assert.equal(Object.keys(passive.receipts ?? {}).length, 0)
+assert.equal(Object.keys(passive.demonstrations).length, demoCount)
+assert.equal(showDemonstration(reading, "reading", boot), reading)
+assert.equal(showDemonstration(instrument, "stale", boot), instrument)
+const watched = showDemonstration(instrument, "lab", boot + 1)
+const answered = respond(instrument, "lab", 0, [0], boot + 2)
+const merged = mergeMinutes(watched, answered)
+assert(validMinutes(merged))
+assert.equal(merged.receipts.lab.fresh, false)
+assert.equal(merged.run.fresh, false)
+console.log("Verified the full ungraded path including " + demoCount + " worked demonstrations.")
 console.log(
   "Verified " +
     paragraphs.length +
@@ -275,6 +308,7 @@ try {
   }
   async function step(f, i, wrong = false) {
     await readServiceCards(page)
+    if (i === 0 && (await btn("Try it myself").isVisible())) await btn("Try it myself").click()
     if (i === 0 && (await btn("Check my understanding").count()))
       await btn("Check my understanding").click()
     await readServiceCards(page)
@@ -423,6 +457,42 @@ try {
     assert.equal(new URL(page.url()).hash, "#path")
   }
   await page.setViewportSize({ width: 390, height: 844 })
+  await setProgress(prefixes[firstWire])
+  await start()
+  assert(await btn("Show me what happens").isVisible())
+  assert(await btn("Try it myself").isVisible())
+  await btn("Show me what happens").click()
+  await heading("What happens when billing pauses?")
+  await page.getByText("1 order waiting", { exact: true }).waitFor()
+  await page.getByText("1 ticket issued", { exact: true }).waitFor()
+  const viewed = (await state()).minutes
+  assert.equal(viewed.run.answers.length, 0)
+  assert.equal(frontier(viewed), firstWire + 1)
+  assert.equal(viewed.receipts?.[viewed.run.key], undefined)
+  assert.equal(totalXP(viewed), totalXP(prefixes[firstWire]))
+  await page.reload()
+  await heading("What happens when billing pauses?")
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page
+    .locator(".worked-example:visible")
+    .screenshot({ path: "checks/worked-fanout-phone.png" })
+  await btn("Continue reading").click()
+  assert.equal((await state()).minutes.run.lesson, course[firstWire + 1].id)
+  await nav("path?lesson=" + encodeURIComponent(course[firstWire].id))
+  await page.locator(".trail-row", { hasText: "Demonstration viewed" }).click()
+  await heading("What happens when billing pauses?")
+  await page.getByText("What if admissions pauses too?").click()
+  await btn("Try it myself").click()
+  await page.waitForURL((url) => url.hash === "#minute/play")
+  await page.locator("main > div:not([hidden]) > .minute-player").waitFor()
+  await step(course[firstWire], 0)
+  await btn("Next decision").click()
+  await step(course[firstWire], 1)
+  const practiced = (await state()).minutes
+  assert.equal(practiced.cards[course[firstWire].id].best, 2)
+  assert.equal(practiced.receipts[practiced.run.key].fresh, false)
+  assert.equal(frontier(practiced), firstWire + 1)
+  await nav("path")
   const samples = [
     ...new Set(course.filter((f) => f.lab).map((f) => f.id.split("/").slice(0, 2).join("/"))),
   ]
@@ -433,6 +503,8 @@ try {
       f = course[idx]
     await setProgress(prefixes[idx])
     await start()
+    await readServiceCards(page)
+    await btn("Try it myself").click()
     await readServiceCards(page)
     if (f.lab.circuit) await page.getByRole("img", { name: /Network diagram/ }).waitFor()
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), f.id)
@@ -465,6 +537,35 @@ try {
   await step(course[0], 1)
   await heading("Lesson complete")
   assert.equal(await page.locator(".minute-clock").count(), 0)
+  // Restore each standalone example through the same validated storage event as a second tab.
+  for (const f of course.filter((f) => !isReading(f))) {
+    const current = startMinute(blankMinutes(), f.id, boot, "restore-" + f.id, 14)
+    const restored = showDemonstration(current, current.run.key, boot + 1)
+    const profile = {
+      version: 1,
+      cards: {},
+      read: [],
+      history: [],
+      active: null,
+      minutes: restored,
+    }
+    await page.evaluate(
+      ([key, profile]) => {
+        const newValue = JSON.stringify(profile)
+        localStorage.setItem(key, newValue)
+        window.dispatchEvent(new StorageEvent("storage", { key, newValue }))
+      },
+      [key, profile]
+    )
+    const example = page.getByRole("region", { name: "Worked example" })
+    await page
+      .getByRole("heading", { name: flightFor(restored.run).title, exact: true, level: 1 })
+      .waitFor()
+    await example.waitFor()
+    assert((await example.innerText()).trim().length > 50, f.id)
+    assert.equal(await btn("Continue reading").count(), 1, f.id)
+  }
+  console.log("Rendered each of the " + demoCount + " worked examples in the offline application.")
   assert.deepEqual(errors, [])
   console.log(
     "Verified linear browser progression, guided instruments, both scoring outcomes, graduation, backup, phone sizing and multi-day resume."

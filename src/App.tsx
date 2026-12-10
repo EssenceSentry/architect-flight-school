@@ -178,7 +178,13 @@ export default function App() {
           </div>
         )}
         {revisit ? (
-          <RevisitPlayer key={hash} id={revisit.id} service={revisit.service} saved={s} />
+          <RevisitPlayer
+            key={hash}
+            id={revisit.id}
+            service={revisit.service}
+            saved={s}
+            save={update}
+          />
         ) : (
           !player && (
             <>

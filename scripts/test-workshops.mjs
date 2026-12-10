@@ -3,6 +3,7 @@ import { once } from "node:events"
 import { mkdir, readFile } from "node:fs/promises"
 import { createServer } from "node:http"
 import { chromium, devices, webkit } from "playwright"
+import { readServiceCards } from "./read-service-cards.mjs"
 import "./course-loader.mjs"
 
 const { course, flightIndex } = await import("../src/course/catalog.ts")
@@ -167,6 +168,7 @@ try {
         await page.goto(base + "/#path")
         await page.reload()
         await btn("Start minute lesson").click()
+        await readServiceCards(page)
         await page.getByRole("region", { name: "Ticketing lab" }).waitFor()
       }
       const second = async (wrong = false) => {
@@ -181,6 +183,7 @@ try {
           "overflow on " + device
         )
       await btn("Start minute lesson").click()
+      await readServiceCards(page)
       const count = requests.length
       await btn(interviewQuestions[0]).click()
       await page.getByText("OpenAI customer", { exact: true }).waitFor()

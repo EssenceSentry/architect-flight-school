@@ -224,6 +224,7 @@ export async function requestTutor(
 }
 export function Radio({
   session,
+  foundation,
   flight,
   reading,
   decision,
@@ -233,6 +234,7 @@ export function Radio({
   memory,
 }: {
   session: string
+  foundation?: { name: string; body: string; source?: string }
   flight: Flight
   reading: string
   decision: string
@@ -298,7 +300,7 @@ export function Radio({
   const conversation = lines ?? previousLines(session)
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
-  const role = flight.role ?? "instructor"
+  const role = foundation ? "instructor" : (flight.role ?? "instructor")
   async function send() {
     if (busy || !live) return
     const ctrl = new AbortController()
@@ -313,16 +315,16 @@ export function Radio({
         {
           role,
           context: [
-            flight.title,
-            teachingParagraph(flight),
+            foundation?.name ?? flight.title,
+            foundation?.body ?? teachingParagraph(flight),
             decision,
             reading,
-            role === "customer"
+            foundation || role === "customer"
               ? ""
               : units.find((t) => t.id === flight.anchor.split("/")[0])?.lessons[
                   Number(flight.anchor.split("/")[1])
                 ]?.body,
-            flight.source,
+            foundation ? foundation.source : flight.source,
             memory,
             "The learner has unlimited time. For a hint, be concise and preserve the decision. Explain in depth and work through examples when asked.",
           ]
@@ -396,7 +398,7 @@ export function Radio({
         </form>
       ) : (
         <>
-          <p>{flight.rule}</p>
+          <p>{foundation?.body ?? teachingParagraph(flight)}</p>
           {online ? (
             <button type="button" className="quiet" onClick={openTutorSettings}>
               Set up the OpenAI tutor

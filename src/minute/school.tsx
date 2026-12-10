@@ -10,6 +10,8 @@ import {
   Zap,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import openingExhibit from "../../public/infographics/1.1--0.webp?inline"
+import { lessonServices, servicesInText } from "../course/service-foundations"
 import { chapterIdea, teachingParagraph } from "../course/teaching"
 import { isReading } from "../course/types"
 import "./reading.css"
@@ -89,6 +91,10 @@ export function MinutePath({ s, update }: Props) {
     next = course[Math.min(at, course.length - 1)],
     chapter = chapters.find((c) => c.id === chapterOf(next))!
   const active = s.run?.lesson === next.id && !s.run.end
+  const nextTerms = lessonServices(
+    active ? flightFor(s.run!) : next,
+    !isReading(next) || !!(active && s.run?.practice)
+  ).filter((term) => !s.introduced?.[term.name])
   const position = chapter.flights.findIndex((f) => f.id === next.id)
   return (
     <>
@@ -96,7 +102,10 @@ export function MinutePath({ s, update }: Props) {
         <div>
           <p className="kicker">AWS Solutions Architect · Professional</p>
           <h1>Your lesson path</h1>
-          <p>Read a short explanation, explore its example, then apply it. Go at your own pace.</p>
+          <p>
+            Amazon Web Services (AWS) runs tools you can use over a network. Build a ticketing
+            system one decision at a time, starting with the orders waiting to print.
+          </p>
         </div>
       </header>
       <section className="paper study-next">
@@ -105,6 +114,9 @@ export function MinutePath({ s, update }: Props) {
         </p>
         <h2>{done ? "You finished the path" : next.title}</h2>
         <p>{done ? "Return to a decision you want to practice again." : chapterIdea(next)}</p>
+        {!done && nextTerms.length > 0 && (
+          <p>First, meet {new Intl.ListFormat("en").format(nextTerms.map((term) => term.name))}.</p>
+        )}
         {!done && (
           <button className="primary" type="button" onClick={() => begin(s, update, next.id)}>
             {active ? "Resume minute lesson" : "Start minute lesson"} <ArrowRight size={17} />
@@ -503,10 +515,23 @@ function Landing({ r, s, update }: { r: Run } & Props) {
 export function MinutePlayer({ s, update }: Props) {
   const r = s.run,
     heading = useRef<HTMLHeadingElement>(null),
-    phase = r
-      ? (r.end ??
-        (r.second ? "second" : r.answers.length ? "feedback" : r.practice ? "practice" : "first"))
-      : "none"
+    activeFlight = r && flightFor(r),
+    services =
+      activeFlight && r
+        ? lessonServices(
+            activeFlight,
+            !isReading(activeFlight) || !!r.practice || !!r.answers.length,
+            r.alternative && !r.exerciseVersion
+          )
+        : [],
+    pending = services.filter((term) => !s.introduced?.[term.name]),
+    foundation = !r?.end && !r?.answers.length ? pending[0] : undefined,
+    phase = foundation
+      ? foundation.name
+      : r
+        ? (r.end ??
+          (r.second ? "second" : r.answers.length ? "feedback" : r.practice ? "practice" : "first"))
+        : "none"
   useEffect(() => {
     if (phase === "practice" || phase === "second" || phase === "feedback") {
       const target = document.getElementById(
@@ -514,11 +539,11 @@ export function MinutePlayer({ s, update }: Props) {
       )
       target?.focus({ preventScroll: true })
       target?.scrollIntoView({ block: "center" })
-    } else if (phase === "first") {
+    } else if (phase === "first" || foundation) {
       window.scrollTo(0, 0)
       heading.current?.focus({ preventScroll: true })
     }
-  }, [phase])
+  }, [phase, foundation])
   if (!r) return <MinutePath s={s} update={update} />
   if (r.end) return <Landing key={r.key} r={r} s={s} update={update} />
   const b = flightFor(r),
@@ -541,6 +566,83 @@ export function MinutePlayer({ s, update }: Props) {
     })
     if (done) location.hash = "path"
   }
+  if (foundation)
+    return (
+      <section className="minute-player paper foundation-card">
+        <div className="player-top">
+          <a href="#path" aria-label="Back to lesson path">
+            <ArrowLeft size={19} />
+          </a>
+        </div>
+        <p className="kicker">Service introduction</p>
+        <h1 ref={heading} tabIndex={-1}>
+          {foundation.name}
+        </h1>
+        <p className="study-paragraph">{foundation.body}</p>
+        {(foundation.name === "Amazon SQS" || foundation.name === "Amazon SNS") && (
+          <div
+            className="foundation-exhibit"
+            data-machine={foundation.name === "Amazon SQS" ? "queue" : "topic"}
+          >
+            <img
+              src={openingExhibit}
+              alt={
+                foundation.name === "Amazon SQS"
+                  ? "A feeder passes the next waiting ticket to a single tray."
+                  : "A press delivers matching tickets into separate subscriber trays."
+              }
+            />
+          </div>
+        )}
+        <figure className="foundation-flow" aria-label="Worked example">
+          <span>{foundation.input}</span>
+          <ArrowRight aria-hidden="true" size={18} />
+          <strong>{foundation.output}</strong>
+        </figure>
+        <div className="study-controls">
+          <button
+            className="primary"
+            type="button"
+            onClick={() => {
+              const now = Date.now()
+              update((v) =>
+                v.run?.key !== r.key || v.introduced?.[foundation.name]
+                  ? v
+                  : {
+                      ...v,
+                      introduced: { ...v.introduced, [foundation.name]: now },
+                      run:
+                        b.dossier?.stage === 2 || r.variant?.startsWith("example/")
+                          ? { ...v.run, helped: [true, true] }
+                          : v.run,
+                    }
+              )
+            }}
+          >
+            Continue <ArrowRight size={16} />
+          </button>
+        </div>
+        <small className="study-connection">Up next · {pending[1]?.name ?? b.title}</small>
+        <Radio
+          {...tutorProps(s, r, update)}
+          session={r.key}
+          flight={b}
+          foundation={foundation}
+          reading=""
+          decision="Introduce this service from first principles. The learner has not reached the application exercise."
+        />
+        {foundation.source && (
+          <a
+            className="foundation-source"
+            href={foundation.source}
+            target="_blank"
+            rel="noreferrer"
+          >
+            AWS reference ↗
+          </a>
+        )}
+      </section>
+    )
   return (
     <section className="minute-player paper">
       <div className="player-top">
@@ -567,9 +669,37 @@ export function MinutePlayer({ s, update }: Props) {
           <p>{paragraph}</p>
         </details>
       )}
+      {services.length > 0 && (
+        <details
+          className="journey-fold"
+          onToggle={(event) => {
+            if (
+              event.currentTarget.open &&
+              (b.dossier?.stage === 2 || r.variant?.startsWith("example/"))
+            )
+              tutorProps(s, r, update).markHelp()
+          }}
+        >
+          <summary>Review the services in this card</summary>
+          {services.map((term) => (
+            <div key={term.name}>
+              <h3>{term.name}</h3>
+              <p>{term.body}</p>
+            </div>
+          ))}
+        </details>
+      )}
       {reading && b.category === "Field lesson" && paragraph !== b.rule && (
         <details className="journey-fold">
           <summary>Technical detail</summary>
+          {servicesInText(b.rule)
+            .filter((term) => !s.introduced?.[term.name])
+            .map((term) => (
+              <div key={term.name}>
+                <h3>{term.name}</h3>
+                <p>{term.body}</p>
+              </div>
+            ))}
           <p>{b.rule}</p>
         </details>
       )}

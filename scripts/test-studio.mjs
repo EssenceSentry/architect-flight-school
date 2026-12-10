@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { chromium } from "playwright"
+import { readServiceCards } from "./read-service-cards.mjs"
 
 const tmp = await mkdtemp(join(tmpdir(), "flight-school-test-"))
 const mock = join(tmp, "upstream.mjs")
@@ -63,6 +64,7 @@ try {
   await page.getByLabel("Ask about this decision").fill("A follow-up after two hours")
   await page.getByRole("button", { name: "Send radio question" }).click()
   await page.getByText("Test reply for A follow-up after two hours", { exact: true }).waitFor()
+  await readServiceCards(page)
   await page.getByRole("button", { name: "Check my understanding" }).click()
   await page.getByRole("button", { name: "SQS queue", exact: true }).click()
   for (const role of ["customer", "examiner"]) {

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { chromium } from "playwright"
+import { readServiceCards } from "./read-service-cards.mjs"
 
 import "./course-loader.mjs"
 
@@ -273,8 +274,10 @@ try {
     await heading("Your lesson path")
   }
   async function step(f, i, wrong = false) {
+    await readServiceCards(page)
     if (i === 0 && (await btn("Check my understanding").count()))
       await btn("Check my understanding").click()
+    await readServiceCards(page)
     const p = await state(),
       r = p.minutes.run,
       e = exercise(r, i)
@@ -302,7 +305,41 @@ try {
   await btn("1 lesson").click()
   await page.screenshot({ path: "checks/linear-path.png" })
   await start()
+  await heading("Amazon SQS")
+  assert.match(
+    await page.locator(".foundation-card .study-paragraph").innerText(),
+    /waiting line for work/
+  )
+  assert.equal(await page.locator(".study-question, .bite-options").count(), 0)
+  await btn("Continue").click()
+  await heading("Amazon SNS")
+  await page.reload()
+  await heading("Amazon SNS")
+  assert.match(
+    await page.locator(".foundation-card .study-paragraph").innerText(),
+    /subscriber is a destination/
+  )
+  await btn("Continue").click()
+  await heading("One copy or many?")
+  const introduced = (await state()).minutes
+  assert.deepEqual(Object.keys(introduced.introduced), ["Amazon SQS", "Amazon SNS"])
+  assert.equal(frontier(introduced), 0)
+  assert.equal(totalXP(introduced), 0)
+  assert.deepEqual(Object.keys(mergeMinutes(blankMinutes(), introduced).introduced).sort(), [
+    "Amazon SNS",
+    "Amazon SQS",
+  ])
+  assert(!validMinutes({ ...introduced, introduced: { "Unknown service": 1 } }))
+  assert.match(exercise({ ...introduced.run, exerciseVersion: undefined }, 1).tiles[2], /^ECR$/)
+  assert.match(exercise(introduced.run, 1).tiles[2], /Direct call/)
   for (const f of course.slice(0, 4)) {
+    const newServices = await readServiceCards(page)
+    if (f.id === "field/1.1/0/0") {
+      assert.deepEqual(newServices, [])
+      await page.getByText("Technical detail", { exact: true }).click()
+      await heading("Amazon EventBridge")
+      await page.getByText("Technical detail", { exact: true }).click()
+    }
     await heading(f.title)
     assert.equal(await page.locator(".study-paragraph").innerText(), teachingParagraph(f))
     assert.equal(await page.locator(".bite-options").count(), 0)
@@ -372,6 +409,7 @@ try {
       f = course[idx]
     await setProgress(prefixes[idx])
     await start()
+    await readServiceCards(page)
     if (f.lab.circuit) await page.getByRole("img", { name: /Network diagram/ }).waitFor()
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), f.id)
     await step(f, 0)

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { chromium, devices, webkit } from "playwright"
+import { readServiceCards } from "./read-service-cards.mjs"
 
 const temp = await mkdtemp(join(tmpdir(), "flight-pwa-"))
 const port = "48743",
@@ -86,6 +87,7 @@ try {
     assert(!/<meta name="flight-session"/.test(cached.portable))
     assert(cached.urls.includes("/icons/flight-512.png"))
     await page.getByRole("button", { name: "Start minute lesson", exact: true }).click()
+    await readServiceCards(page)
     await page.getByRole("button", { name: "Check my understanding" }).click()
     await page.getByRole("button", { name: "SQS queue", exact: true }).click()
     if (engine === webkit) {

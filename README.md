@@ -1,6 +1,6 @@
 # Architect Flight School
 
-Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **683 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Each card opens with a paragraph that explains the concept. Reading cards let you continue immediately or check your understanding. Applied lessons let you continue after working through the decisions, with missed answers available for review.
+Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **683 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Before a lesson uses a new AWS service, the path gives it a separate introductory card with its purpose, a concrete example and an input-to-outcome diagram. The opening sequence introduces the waiting line in Amazon SQS, then topics and subscribers in Amazon SNS, then compares them. Your progress remembers which introductions you have read. **Review the services in this card** reopens their definitions. Each lesson opens with a paragraph that explains the concept. Reading cards let you continue immediately or check your understanding. Applied lessons let you continue after working through the decisions, with missed answers available for review.
 
 ## Study online
 

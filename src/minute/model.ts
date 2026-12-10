@@ -1,4 +1,5 @@
 import { course, examples, flightById, flightIndex, variantById } from "../course/catalog"
+import { foundationByName } from "../course/service-foundations"
 import { isReading } from "../course/types"
 import {
   type Cutover,
@@ -37,6 +38,7 @@ export type Memo = {
   why: string
 }
 export type Receipt = {
+  exerciseVersion?: 2
   cutover?: Cutover
   key: string
   lesson: string
@@ -51,6 +53,7 @@ export type Receipt = {
 }
 export type Bench = { cursor?: number; hidden?: boolean; tiles?: number[]; voice?: string }
 export type Run = {
+  exerciseVersion?: 2
   practice?: boolean
   bench?: Bench
   cutover?: Cutover
@@ -75,6 +78,7 @@ export type Run = {
 }
 export type Card = { attempts: number; best: number; level: number; last: number; due: number }
 export type Minutes = {
+  introduced?: Record<string, number>
   studied?: Record<string, number>
   exposures?: Record<string, { key: string; at: number }>
   goalAt?: number
@@ -87,12 +91,23 @@ export type Minutes = {
   run?: Run
 }
 export const blankMinutes = (): Minutes => ({ dailyGoal: 3, cards: {}, days: {} })
-type PickRun = { lesson: string; variant?: string; alternative: boolean; answers: number[][] }
+type PickRun = {
+  exerciseVersion?: 2
+  lesson: string
+  variant?: string
+  alternative: boolean
+  answers: number[][]
+}
 export const flightFor = (r: { lesson: string; variant?: string }) =>
   (r.variant && variantById(r.variant)) || biteById.get(r.lesson)!
 export function exercise(r: PickRun, step: number): Exercise {
   const b = flightFor(r)
-  if (step === 1 && r.alternative && activities[b.id]) return activities[b.id]
+  if (step === 1 && r.alternative && activities[b.id]) {
+    const activity = activities[b.id]
+    if (b.id === "1.1/0" && activity.kind === "match" && !r.exerciseVersion)
+      return { ...activity, tiles: [activity.tiles[0], activity.tiles[1], "ECR"] }
+    return activity
+  }
   if (step === 1 && b.lab) {
     const o = b.lab.observe(r.answers[0]?.[0] ?? 0)
     return { kind: "pick", prompt: o.question, tiles: [o.answer, o.foil], why: o.why }
@@ -209,6 +224,7 @@ export function startMinute(
     ...s,
     exposures: { ...s.exposures, [actual]: s.exposures?.[actual] ?? { key, at: now } },
     run: {
+      exerciseVersion: 2,
       key,
       cutover,
       seed,
@@ -251,6 +267,7 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
     f = flightFor(r),
     e = exercise(r, step)
   const receipt: Receipt = {
+    exerciseVersion: r.exerciseVersion,
     cutover: r.cutover,
     key: r.key,
     lesson: r.lesson,
@@ -385,6 +402,14 @@ export function validMinutes(v: unknown): v is Minutes {
   )
     return false
   if (
+    v.introduced !== undefined &&
+    (!obj(v.introduced) ||
+      !Object.entries(v.introduced).every(
+        ([name, at]) => foundationByName.has(name) && nat(at) && at > 0
+      ))
+  )
+    return false
+  if (
     v.studied !== undefined &&
     (!obj(v.studied) ||
       !Object.entries(v.studied).every(([id, at]) => biteById.has(id) && nat(at) && at > 0))
@@ -471,6 +496,7 @@ export function validMinutes(v: unknown): v is Minutes {
       !Object.entries(v.receipts).every(([k, x]) => {
         if (
           !obj(x) ||
+          (x.exerciseVersion !== undefined && x.exerciseVersion !== 2) ||
           !validCutover(x.cutover, x.lesson) ||
           x.key !== k ||
           !text(k, 80) ||
@@ -498,6 +524,7 @@ export function validMinutes(v: unknown): v is Minutes {
   const r = v.run as Run
   if (
     !obj(r) ||
+    (r.exerciseVersion !== undefined && r.exerciseVersion !== 2) ||
     !validCutover(r.cutover, r.lesson) ||
     (r.practice !== undefined && typeof r.practice !== "boolean") ||
     (r.bench !== undefined &&

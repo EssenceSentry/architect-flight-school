@@ -51,3 +51,40 @@
 .study-goal .goal-buttons {
   margin-top: 0.75rem;
 }
+.foundation-flow {
+  margin: 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.foundation-flow svg {
+  flex: none;
+}
+.foundation-flow > span,
+.foundation-flow > strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.foundation-source {
+  display: inline-block;
+  margin-block: 1rem;
+}
+.foundation-exhibit {
+  width: min(100%, 18rem);
+  aspect-ratio: 1;
+  margin: 1rem auto;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.foundation-exhibit img {
+  width: 200%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+.foundation-exhibit[data-machine="topic"] img {
+  transform: translateX(-50%);
+}

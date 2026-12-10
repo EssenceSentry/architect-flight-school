@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { chromium, devices } from "playwright"
+import { readServiceCards } from "./read-service-cards.mjs"
 import "./course-loader.mjs"
 
 const { course, flightIndex, examples } = await import("../src/course/catalog.ts")
@@ -158,6 +159,7 @@ try {
     .fill((await readFile(join(temp, "pairing-code.txt"), "utf8")).trim())
   await p.getByRole("button", { name: "Open classroom" }).click()
   await p.getByRole("button", { name: "Start minute lesson" }).click()
+  await readServiceCards(p)
   await p.getByRole("button", { name: "Check my understanding" }).click()
   await p.getByText("Explain your reasoning", { exact: true }).click()
   await p.getByLabel("Which constraint decided it?").fill("I thought each worker got its own copy.")
@@ -239,6 +241,7 @@ try {
   for (const id of ["marquee/sold-out", "marquee/merger", "marquee/blackout"]) {
     await seed(prefix(id))
     await o.getByRole("button", { name: "Start minute lesson" }).click()
+    await readServiceCards(o)
     const f = course[flightIndex.get(id)]
     await o.getByRole("button", { name: f.checks[0].foil, exact: true }).click()
     await o.getByText("Prediction differed", { exact: true }).waitFor()
@@ -256,6 +259,7 @@ try {
   }
   await seed({ ...prefix("review/1.1"), memory: miss.memory })
   await o.getByRole("button", { name: "Start minute lesson" }).click()
+  await readServiceCards(o)
   await o
     .getByText(/Keep the museum lights on/)
     .first()

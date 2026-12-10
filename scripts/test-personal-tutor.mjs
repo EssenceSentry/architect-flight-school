@@ -84,7 +84,7 @@ for (const [browserType, device] of [
     assert.equal(sent[0].authorization, "Bearer " + testKey + "-old")
     assert.equal(sent[1].authorization, "Bearer " + testKey)
     assert.equal(sent[1].body.store, false)
-    assert.match(sent[1].body.input[0].content, /queue/i)
+    assert.match(sent[1].body.input[0].content, /Simple Queue Service/)
     assert.equal(sent[1].body.input.at(-1).content, "Why does fanout help?")
     assert(!JSON.stringify(sent[1].body).includes(testKey))
     assert(

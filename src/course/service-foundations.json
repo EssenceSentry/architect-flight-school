@@ -1,0 +1,1045 @@
+[
+  {
+    "name": "Amazon AppFlow",
+    "aliases": ["AppFlow"],
+    "input": "CRM sales records",
+    "output": "Scheduled data copy",
+    "body": "A business application often holds data that another team needs. AppFlow connects supported applications and moves selected records between them. For example, each night it can copy the day’s sales from a customer-management system into cloud storage for reporting.",
+    "source": "https://aws.amazon.com/appflow/"
+  },
+  {
+    "name": "Amazon Athena",
+    "aliases": ["Athena"],
+    "input": "Files and a SQL question",
+    "output": "Matching rows",
+    "body": "Athena lets an analyst ask questions about stored files using SQL, a language for querying tables. Suppose each venue uploads yesterday’s sales. Describe the columns once, then ask for the total per venue. AWS runs the query on demand and returns the results.",
+    "source": "https://aws.amazon.com/athena/"
+  },
+  {
+    "name": "Amazon EMR",
+    "aliases": ["EMR"],
+    "input": "Large processing job",
+    "output": "Distributed results",
+    "body": "EMR runs data-processing software such as Apache Spark across a group of computers. Imagine joining years of ticket scans to sales records. The workers split the input, process different pieces at the same time, and combine their results. The team chooses the software and computing resources.",
+    "source": "https://aws.amazon.com/emr/"
+  },
+  {
+    "name": "Amazon Kinesis Data Streams",
+    "aliases": ["Kinesis Data Streams", "Kinesis"],
+    "input": "Sequence of sales events",
+    "output": "Replayable records",
+    "body": "A stream is a running record of events. Kinesis Data Streams keeps those records for a configured period. A fraud detector can read sales as they arrive while an analyst later reads the same sales again. A partition key groups related records so they travel through the same part of the stream.",
+    "source": "https://aws.amazon.com/kinesis/data-streams/"
+  },
+  {
+    "name": "Amazon Managed Streaming for Apache Kafka (Amazon MSK)",
+    "aliases": ["MSK", "Managed Streaming for Apache Kafka"],
+    "input": "Published records",
+    "output": "Replayable Kafka topic",
+    "body": "Apache Kafka stores events in named streams called topics. Readers track a position so they can stop, resume, or read older events again. With Amazon Managed Streaming for Apache Kafka, AWS manages the broker infrastructure. A team can keep its existing Kafka clients when moving a sales stream to AWS.",
+    "source": "https://aws.amazon.com/msk/"
+  },
+  {
+    "name": "Amazon OpenSearch Service",
+    "aliases": ["OpenSearch"],
+    "input": "Indexed event descriptions",
+    "output": "Ranked search results",
+    "body": "OpenSearch builds a searchable index of text and other fields. When a fan searches for an artist, it can rank relevant events and group the results by city. The application sends documents to the index ahead of time so the search engine can retrieve matches quickly.",
+    "source": "https://aws.amazon.com/opensearch-service/"
+  },
+  {
+    "name": "Amazon QuickSight",
+    "aliases": ["QuickSight"],
+    "input": "Sales dataset",
+    "output": "Interactive dashboard",
+    "body": "QuickSight turns datasets into charts and interactive dashboards. A finance analyst can define revenue once, plot it by month, and let venue managers filter by city. The people reading the dashboard can explore those views without having to write a database query for each question.",
+    "source": "https://aws.amazon.com/quicksight/"
+  },
+  {
+    "name": "Amazon Redshift",
+    "aliases": ["Redshift"],
+    "input": "Historical sales tables",
+    "output": "Aggregated revenue",
+    "body": "Redshift is a data warehouse, a database organized for analysis across large amounts of data. A report can scan selected columns from years of ticket sales to compare revenue by venue. Keeping that work in the warehouse leaves the live checkout database free to handle purchases.",
+    "source": "https://aws.amazon.com/redshift/"
+  },
+  {
+    "name": "AWS Clean Rooms",
+    "aliases": ["Clean Rooms"],
+    "input": "Two partners’ datasets",
+    "output": "Permitted joint result",
+    "body": "Clean Rooms lets organizations analyze their data together under agreed rules. A venue and a promoter might allow a count of shared customers while restricting access to individual customer records. Each partner configures what analyses are permitted and who may receive the results.",
+    "source": "https://aws.amazon.com/clean-rooms/"
+  },
+  {
+    "name": "AWS Glue",
+    "aliases": ["Glue"],
+    "input": "Raw data files",
+    "output": "Cataloged or transformed data",
+    "body": "Glue helps teams discover, describe and transform data. A crawler can inspect sales files and record their columns and locations in a shared catalog. A processing job can then clean the records for reporting. The catalog stores descriptions that other tools can use to find the underlying files.",
+    "source": "https://aws.amazon.com/glue/"
+  },
+  {
+    "name": "AWS Lake Formation",
+    "aliases": ["Lake Formation"],
+    "input": "Data access rules",
+    "output": "Authorized table reads",
+    "body": "A data lake stores files from many teams in one place. Lake Formation supplies governance controls for access through supported analytics tools. Finance might read every sales column while a marketing analyst sees only dates and totals. The policy follows the governed table and the identity requesting it.",
+    "source": "https://aws.amazon.com/lake-formation/"
+  },
+  {
+    "name": "Amazon EventBridge",
+    "aliases": ["EventBridge", "Custom Event Bus"],
+    "input": "Published event",
+    "output": "Matching destination",
+    "body": "EventBridge routes events, which are messages describing something that happened. A ticket system publishes a sale to an event bus. A rule can match events with a refund amount and deliver just those to finance. The publisher does not need to know which teams have configured matching rules.",
+    "source": "https://aws.amazon.com/eventbridge/"
+  },
+  {
+    "name": "Amazon MQ",
+    "aliases": ["Amazon MQ"],
+    "input": "Broker message",
+    "output": "Delivery to an application",
+    "body": "A message broker accepts messages from one application and delivers them to another using a shared protocol. Amazon MQ operates supported ActiveMQ or RabbitMQ brokers for you. A venue with existing booking software can keep its compatible messaging clients while AWS handles much of the broker maintenance.",
+    "source": "https://aws.amazon.com/amazon-mq/"
+  },
+  {
+    "name": "Amazon SNS",
+    "aliases": ["SNS", "Simple Notification Service"],
+    "input": "One sale announcement",
+    "output": "A copy for each subscriber",
+    "body": "Amazon Simple Notification Service (SNS) delivers announcements. A topic is a named channel, and a subscriber is a destination signed up to receive its messages. When checkout publishes “order 24 sold” to the sales topic, billing and admissions can each receive a copy through their own subscription.",
+    "source": "https://aws.amazon.com/sns/"
+  },
+  {
+    "name": "Amazon SQS",
+    "aliases": ["SQS", "Simple Queue Service"],
+    "input": "Order waiting to print",
+    "output": "Work picked up by a printer",
+    "body": "A queue is a waiting line for work. Amazon Simple Queue Service (SQS) holds messages in that line until a worker can process them. Checkout puts “print order 24” in the queue and moves on. A printer picks up the message, prints the ticket, and deletes the message after it succeeds.",
+    "source": "https://aws.amazon.com/sqs/"
+  },
+  {
+    "name": "AWS Step Functions",
+    "aliases": ["Step Functions"],
+    "input": "Steps and decision rules",
+    "output": "Coordinated workflow",
+    "body": "Step Functions coordinates a workflow, a series of steps with a defined order. A refund can start with a check, wait for a supervisor, and then issue payment. The service tracks which step is active and can retry or take a different branch when a step fails.",
+    "source": "https://aws.amazon.com/step-functions/"
+  },
+  {
+    "name": "AWS Budgets",
+    "aliases": ["AWS Budgets", "Budgets"],
+    "input": "Spend and a threshold",
+    "output": "Budget notification",
+    "body": "AWS Budgets tracks cost or usage against a target you set. Give the ticketing team a monthly budget and notify its owner if forecast spend exceeds that amount. An alert gives the owner time to investigate. Stopping resources requires a separately configured action.",
+    "source": "https://aws.amazon.com/aws-cost-management/aws-budgets/"
+  },
+  {
+    "name": "AWS Cost and Usage Report",
+    "aliases": ["Cost and Usage Report", "CUR", "Data Exports", "CUR 2.0"],
+    "input": "Itemized billing records",
+    "output": "Detailed cost dataset",
+    "body": "The Cost and Usage Report provides detailed records behind an AWS bill. An analyst can trace a charge to its account, usage type and time period. For example, group the records for data transfer to find which venue account contributed most to an increase.",
+    "source": "https://aws.amazon.com/aws-cost-management/aws-cost-and-usage-reporting/"
+  },
+  {
+    "name": "AWS Cost Categories",
+    "aliases": ["Cost Categories"],
+    "input": "Accounts, tags and rules",
+    "output": "Business cost groups",
+    "body": "Cost Categories let finance define how AWS charges map to its own organization. A rule might assign the ticketing account and resources tagged BoxOffice to the Sales category. The same rules can then classify eligible charges each month, making comparisons between departments more consistent.",
+    "source": "https://aws.amazon.com/aws-cost-management/aws-cost-categories/"
+  },
+  {
+    "name": "AWS Cost Explorer",
+    "aliases": ["Cost Explorer"],
+    "input": "Billing period and filters",
+    "output": "Cost breakdown",
+    "body": "Cost Explorer lets you explore AWS spending over time. Start with last month’s bill, group it by service, then filter to the account with the largest increase. This interactive breakdown helps an analyst find where to investigate before opening more detailed billing records.",
+    "source": "https://aws.amazon.com/aws-cost-management/aws-cost-explorer/"
+  },
+  {
+    "name": "Reserved Instances",
+    "aliases": ["Reserved Instances", "Reserved Instance", "RIs", "RI"],
+    "input": "Matching instance usage",
+    "output": "Term pricing benefit",
+    "body": "A Reserved Instance is a billing commitment for matching instance usage over a term. A ticket database running around the clock may use enough of that commitment to save money. For virtual servers, a matching zonal reservation can also reserve capacity in the chosen location. The exact match matters.",
+    "source": "https://aws.amazon.com/ec2/pricing/reserved-instances/"
+  },
+  {
+    "name": "Savings Plans",
+    "aliases": ["Savings Plans", "Savings Plan"],
+    "input": "Committed spend per hour",
+    "output": "Discount on eligible usage",
+    "body": "A Savings Plan trades a commitment to spend a fixed amount per hour for discounts on eligible usage. If the ticket service commits to its steady baseline, bursts above the commitment can still run at other applicable rates. Idle hours matter because the hourly commitment continues even when demand falls.",
+    "source": "https://aws.amazon.com/savingsplans/"
+  },
+  {
+    "name": "Amazon EC2",
+    "aliases": ["EC2", "Elastic Compute Cloud", "Auto Scaling group"],
+    "input": "Machine configuration",
+    "output": "Running virtual server",
+    "body": "Amazon Elastic Compute Cloud (EC2) supplies virtual computers called instances. Choose memory, processors and an operating system, then run your application on the instance. A team can install its own ticket-printer driver because it controls the operating system. The team also takes responsibility for maintaining that system.",
+    "source": "https://aws.amazon.com/ec2/"
+  },
+  {
+    "name": "AWS Application Auto Scaling",
+    "aliases": ["Application Auto Scaling"],
+    "input": "Demand metric and target",
+    "output": "Adjusted capacity",
+    "body": "Application Auto Scaling adjusts the capacity of supported resources according to policies. A team might ask it to maintain a target utilization by adding or removing running workers. The metric must reflect the bottleneck. Increasing worker count helps only when more workers can actually process additional jobs.",
+    "source": "https://aws.amazon.com/autoscaling/"
+  },
+  {
+    "name": "AWS Elastic Beanstalk",
+    "aliases": ["Elastic Beanstalk"],
+    "input": "Application version",
+    "output": "Managed runtime environment",
+    "body": "Elastic Beanstalk deploys application code into a managed environment. Give it a supported web application and it provisions the resources needed to run it, monitors health, and manages deployments. A ticketing team can still configure the underlying environment when its runtime needs specific settings.",
+    "source": "https://aws.amazon.com/elasticbeanstalk/"
+  },
+  {
+    "name": "AWS Fargate",
+    "aliases": ["Fargate"],
+    "input": "Container and resource request",
+    "output": "Running container",
+    "body": "A container packages an application with the files it needs to run. Fargate provides the compute for those containers. A developer specifies resources such as memory and starts the workload through a supported scheduler. AWS operates the underlying machines, so the team can deploy workers without maintaining a fleet of hosts.",
+    "source": "https://aws.amazon.com/fargate/"
+  },
+  {
+    "name": "AWS Lambda",
+    "aliases": ["Lambda", "Lambda@Edge"],
+    "input": "Event and function code",
+    "output": "One invocation",
+    "body": "Lambda runs a function, a piece of code invoked to handle a particular task. For example, uploading a new seating chart can trigger a function that creates a thumbnail. AWS supplies the execution environment. Each invocation is time-limited, so the application should store lasting results outside it.",
+    "source": "https://aws.amazon.com/lambda/"
+  },
+  {
+    "name": "AWS Local Zones",
+    "aliases": ["Local Zones", "Local Zone"],
+    "input": "Workload near a city",
+    "output": "Nearby compute",
+    "body": "A Local Zone places selected AWS resources near a particular metropolitan area. A live production application can run its delay-sensitive processing closer to a venue in a supported city. The team still checks which services are available there and which dependencies remain in the parent Region.",
+    "source": "https://aws.amazon.com/about-aws/global-infrastructure/localzones/"
+  },
+  {
+    "name": "AWS Outposts",
+    "aliases": ["Outposts"],
+    "input": "Workload at a facility",
+    "output": "On-site AWS infrastructure",
+    "body": "Outposts brings supported AWS infrastructure into a customer’s own facility. A factory can process readings beside its machinery while using familiar AWS management tools. Physical placement is part of the design, so the team must also plan for local power, space, networking and connectivity to the Region.",
+    "source": "https://aws.amazon.com/outposts/"
+  },
+  {
+    "name": "Amazon ECR",
+    "aliases": ["ECR", "Elastic Container Registry"],
+    "input": "Built container image",
+    "output": "Versioned image to deploy",
+    "body": "Amazon Elastic Container Registry (ECR) stores container images, the packaged code and files needed to start an application. After testing the ticket printer software, the team uploads its image. A deployment can fetch that exact version using its digest, a fingerprint of the image contents.",
+    "source": "https://aws.amazon.com/ecr/"
+  },
+  {
+    "name": "Amazon ECS",
+    "aliases": ["ECS", "Elastic Container Service"],
+    "input": "Container task definition",
+    "output": "Scheduled tasks",
+    "body": "Amazon Elastic Container Service (ECS) schedules containers, which are packaged applications. A task definition describes what to run. A service can keep three copies of a ticketing application running and replace a copy that stops. The scheduler needs computing capacity on which to place the tasks.",
+    "source": "https://aws.amazon.com/ecs/"
+  },
+  {
+    "name": "Amazon EKS",
+    "aliases": ["EKS", "Elastic Kubernetes Service"],
+    "input": "Kubernetes workload specification",
+    "output": "Scheduled application",
+    "body": "Kubernetes coordinates containers using a control plane that works toward the desired state you specify. Amazon Elastic Kubernetes Service (EKS) manages the Kubernetes control plane. A team already using Kubernetes tools can submit its application definition and have its containers scheduled on the cluster’s available compute.",
+    "source": "https://aws.amazon.com/eks/"
+  },
+  {
+    "name": "Amazon Aurora",
+    "aliases": ["Aurora"],
+    "input": "Relational queries and writes",
+    "output": "Database records",
+    "body": "Aurora is a managed relational database compatible with supported MySQL or PostgreSQL workloads. A ticket sale can update several related tables in a transaction so the changes succeed together. The database separates compute from shared cluster storage, and readers can serve suitable queries apart from the writer.",
+    "source": "https://aws.amazon.com/rds/aurora/"
+  },
+  {
+    "name": "Amazon DocumentDB",
+    "aliases": ["DocumentDB"],
+    "input": "Document query",
+    "output": "Matching documents",
+    "body": "DocumentDB stores records as documents with fields that can vary between records. An event could have a venue and date, while a festival also has a list of stages. Its supported MongoDB-compatible operations can fit an existing client. Check the operations the application uses when evaluating compatibility.",
+    "source": "https://aws.amazon.com/documentdb/"
+  },
+  {
+    "name": "Amazon DynamoDB",
+    "aliases": ["DynamoDB", "DynamoDB table"],
+    "input": "Item key",
+    "output": "Stored item",
+    "body": "DynamoDB is a managed database that looks up items by key. Store a shopping cart under its cart ID, and any checkout server can retrieve it after the shopper returns. A conditional write can update an item only when its current state matches the condition, such as a seat still being available.",
+    "source": "https://aws.amazon.com/dynamodb/"
+  },
+  {
+    "name": "Amazon ElastiCache",
+    "aliases": ["ElastiCache"],
+    "input": "Frequently requested value",
+    "output": "Fast in-memory read",
+    "body": "ElastiCache keeps data in memory for fast access using supported engines. Store a popular venue’s seating plan in the cache so many readers can fetch it quickly. If the cached copy expires, the application can read the authoritative version and put a fresh copy back.",
+    "source": "https://aws.amazon.com/elasticache/"
+  },
+  {
+    "name": "Amazon Keyspaces",
+    "aliases": ["Keyspaces"],
+    "input": "Partition key and query",
+    "output": "Wide-column records",
+    "body": "Keyspaces provides a managed database compatible with supported Cassandra Query Language operations. A team can group ticket scans by venue and day, then read that group efficiently. Choosing the partition key around expected queries matters because it determines how related rows are stored and accessed.",
+    "source": "https://aws.amazon.com/keyspaces/"
+  },
+  {
+    "name": "Amazon MemoryDB",
+    "aliases": ["MemoryDB"],
+    "input": "In-memory database write",
+    "output": "Durable record",
+    "body": "MemoryDB is a managed in-memory database that supports low-latency access and a durable transaction log across Availability Zones. A service can keep authoritative application state there. If a node fails, the recorded writes support recovery of data the application depends on.",
+    "source": "https://aws.amazon.com/memorydb/"
+  },
+  {
+    "name": "Amazon Neptune",
+    "aliases": ["Neptune"],
+    "input": "Connected entities",
+    "output": "Relationship paths",
+    "body": "Neptune is a graph database. It stores entities and their relationships, such as buyers, cards, devices and the purchases connecting them. A fraud investigator can follow those links across several steps to find accounts sharing a device without designing a separate table join for each step.",
+    "source": "https://aws.amazon.com/neptune/"
+  },
+  {
+    "name": "Amazon RDS",
+    "aliases": ["RDS", "Relational Database Service"],
+    "input": "Database engine and settings",
+    "output": "Managed relational database",
+    "body": "Amazon Relational Database Service (RDS) runs supported relational database engines and manages tasks such as backups and patching. An existing application that requires Oracle features can use a compatible managed Oracle deployment. The team still owns schema design, queries, access policies and its recovery requirements.",
+    "source": "https://aws.amazon.com/rds/"
+  },
+  {
+    "name": "Amazon Timestream",
+    "aliases": ["Timestream"],
+    "input": "Timestamped measurements",
+    "output": "Time-window query",
+    "body": "Timestream is a family of time-series database offerings for measurements associated with time. A venue can record a temperature reading from each sensor every minute. Engineers then ask how conditions changed during a concert or compare measurements from the same window across several locations.",
+    "source": "https://aws.amazon.com/timestream/"
+  },
+  {
+    "name": "AWS CDK",
+    "aliases": ["CDK", "Cloud Development Kit"],
+    "input": "Infrastructure code",
+    "output": "Deployment template",
+    "body": "The AWS Cloud Development Kit (CDK) lets developers describe infrastructure in supported programming languages. A reusable construct might describe the resources for one venue. Synthesizing the program produces a deployment template the team can inspect and use to create consistent environments.",
+    "source": "https://aws.amazon.com/cdk/"
+  },
+  {
+    "name": "AWS CloudFormation",
+    "aliases": ["CloudFormation", "StackSets", "StackSet"],
+    "input": "Infrastructure template",
+    "output": "Managed stack",
+    "body": "CloudFormation takes a template describing desired AWS resources and manages them together as a stack. A team can create the same ticketing environment for testing and production. Before applying a change, it can inspect a change set to see which resources may be updated or replaced.",
+    "source": "https://aws.amazon.com/cloudformation/"
+  },
+  {
+    "name": "AWS CodeBuild",
+    "aliases": ["CodeBuild"],
+    "input": "Code and build instructions",
+    "output": "Tested build artifact",
+    "body": "CodeBuild provides an environment to compile code, run tests and produce an artifact. A build specification tells it which commands to run. When a developer changes checkout, the build can test that revision and package the resulting application version for deployment.",
+    "source": "https://aws.amazon.com/codebuild/"
+  },
+  {
+    "name": "AWS CodeCommit",
+    "aliases": ["CodeCommit"],
+    "input": "Source changes",
+    "output": "Versioned Git repository",
+    "body": "CodeCommit hosts private Git repositories. A repository records the history of changes to a project so developers can review code, work on branches and identify a specific revision. A release team can use the revision identifier to trace which source files went into a build.",
+    "source": "https://aws.amazon.com/codecommit/"
+  },
+  {
+    "name": "AWS CodeDeploy",
+    "aliases": ["CodeDeploy"],
+    "input": "Release and rollout plan",
+    "output": "Updated application",
+    "body": "CodeDeploy automates application rollouts to supported compute environments. A team can expose a small fraction of real requests to a new release before shifting the rest. If a monitored alarm indicates customers are having trouble, the deployment can stop and roll back according to its configuration.",
+    "source": "https://aws.amazon.com/codedeploy/"
+  },
+  {
+    "name": "AWS CodePipeline",
+    "aliases": ["CodePipeline"],
+    "input": "Change ready for release",
+    "output": "Sequenced release stages",
+    "body": "CodePipeline coordinates the stages of a software release. For example, a change can move from source to build to approval and then deployment. Each stage has a defined input and outcome, so a failed test can stop a ticketing release before it receives customer traffic.",
+    "source": "https://aws.amazon.com/codepipeline/"
+  },
+  {
+    "name": "AWS Distro for OpenTelemetry",
+    "aliases": ["Distro for OpenTelemetry", "ADOT"],
+    "input": "Application telemetry",
+    "output": "Exported observations",
+    "body": "OpenTelemetry is a standard for recording observations about software. The AWS Distro for OpenTelemetry provides supported components to collect and export that data. A checkout request can produce a span for each operation. Those linked measurements can be sent to a backend for analysis.",
+    "source": "https://aws-otel.github.io/docs/introduction"
+  },
+  {
+    "name": "AWS X-Ray",
+    "aliases": ["X-Ray"],
+    "input": "Linked request spans",
+    "output": "Request trace",
+    "body": "X-Ray helps trace one request as it passes through distributed components. A checkout that takes two seconds might spend most of that time waiting for a pricing call. Recording the operations with a shared trace identity lets the operator see the slow segment within the request.",
+    "source": "https://aws.amazon.com/xray/"
+  },
+  {
+    "name": "Amazon Bedrock",
+    "aliases": ["Bedrock", "AgentCore"],
+    "input": "Prompt and model selection",
+    "output": "Generated response",
+    "body": "Bedrock gives applications access to supported foundation models through managed interfaces. A foundation model is a pretrained model that can perform tasks such as generating or summarizing text. A help desk can send a customer’s question to a model and receive a draft response without running the model’s servers.",
+    "source": "https://aws.amazon.com/bedrock/"
+  },
+  {
+    "name": "Amazon SageMaker AI",
+    "aliases": ["SageMaker AI", "SageMaker"],
+    "input": "Training data or model",
+    "output": "Trained or hosted model",
+    "body": "SageMaker AI provides tools to build, train and serve machine-learning models. A ticketing team might train its own demand forecast using past sales, then deploy the trained model so applications can request predictions. The team chooses the model, evaluates it and selects how it will serve requests.",
+    "source": "https://aws.amazon.com/sagemaker/ai/"
+  },
+  {
+    "name": "Amazon CloudWatch",
+    "aliases": ["CloudWatch"],
+    "input": "Metrics and logs",
+    "output": "Graph or alarm",
+    "body": "CloudWatch collects measurements and logs from applications and AWS resources. A checkout service can publish how long purchases take and create an alarm when that time stays high. The graph shows when customers experienced a slowdown, while application logs can help explain what happened during those requests.",
+    "source": "https://aws.amazon.com/cloudwatch/"
+  },
+  {
+    "name": "AWS CloudTrail",
+    "aliases": ["CloudTrail"],
+    "input": "Account API activity",
+    "output": "Audit events",
+    "body": "CloudTrail records supported actions taken in an AWS account. An event can show the identity that made a call, what operation it requested and when it happened. After a policy change interrupts ticket sales, an auditor can look for the recorded management event to trace the change.",
+    "source": "https://aws.amazon.com/cloudtrail/"
+  },
+  {
+    "name": "AWS Compute Optimizer",
+    "aliases": ["Compute Optimizer"],
+    "input": "Utilization history",
+    "output": "Sizing recommendations",
+    "body": "Compute Optimizer examines usage measurements for supported resources and recommends configurations to consider. If a server rarely uses its allocated processor capacity, the service may suggest a smaller size. The application owner still checks traffic peaks and tests performance before changing production.",
+    "source": "https://aws.amazon.com/compute-optimizer/"
+  },
+  {
+    "name": "AWS Config",
+    "aliases": [
+      "AWS Config",
+      "Config rule",
+      "Config required-tags",
+      "Config aggregator",
+      "Config recorder",
+      "Config"
+    ],
+    "input": "Recorded resource settings",
+    "output": "Compliance evaluation",
+    "body": "AWS Config records supported resource configurations and can evaluate them against rules. A rule might require certain storage resources to have an owner tag. The team can identify missing tags and examine configuration history. A separate remediation action can then correct the resource.",
+    "source": "https://aws.amazon.com/config/"
+  },
+  {
+    "name": "AWS Control Tower",
+    "aliases": ["Control Tower", "Account Factory", "AFT"],
+    "input": "Account enrollment",
+    "output": "Governed account environment",
+    "body": "Control Tower helps organizations set up and govern a multi-account AWS environment called a landing zone. When a new venue team joins, account enrollment can establish common controls and logging arrangements. Central governance gives teams a consistent starting point while they build workloads in their own accounts.",
+    "source": "https://aws.amazon.com/controltower/"
+  },
+  {
+    "name": "AWS Organizations",
+    "aliases": [
+      "AWS Organizations",
+      "Organizations",
+      "organizational unit",
+      "SCP",
+      "SCPs",
+      "RCP",
+      "RCPs",
+      "OU",
+      "OUs"
+    ],
+    "input": "Member accounts and policies",
+    "output": "Organization-wide controls",
+    "body": "AWS Organizations groups AWS accounts under central management. Accounts can be placed in organizational units so common policies apply to a group, such as all production accounts. A service control policy sets a ceiling on available permissions. Each workload still needs its own grants to perform permitted actions.",
+    "source": "https://aws.amazon.com/organizations/"
+  },
+  {
+    "name": "AWS Resilience Hub",
+    "aliases": ["Resilience Hub"],
+    "input": "Application and recovery targets",
+    "output": "Resilience assessment",
+    "body": "Resilience Hub assesses an application against recovery objectives you define. It can identify components that may prevent timely recovery and recommend improvements or experiments. For a ticketing system, the assessment helps decide what to test. An actual recovery drill supplies evidence that the design works.",
+    "source": "https://aws.amazon.com/resilience-hub/"
+  },
+  {
+    "name": "AWS Resource Access Manager (AWS RAM)",
+    "aliases": ["Resource Access Manager", "AWS RAM", "RAM share", "RAM"],
+    "input": "Owned resource and recipients",
+    "output": "Resource share",
+    "body": "AWS Resource Access Manager (RAM) lets an owner share supported AWS resources with other accounts. A central network team can own a shared resource while venue teams use it with appropriate permissions. Sharing changes who can use the resource without transferring ownership to each consumer.",
+    "source": "https://aws.amazon.com/ram/"
+  },
+  {
+    "name": "Service Quotas",
+    "aliases": ["Service Quotas"],
+    "input": "Resource limit",
+    "output": "Quota value or increase request",
+    "body": "Service Quotas shows limits on resources and operations for supported AWS services. A venue account may have enough money to launch more servers but already be at its regional server capacity limit. Check the applicable quota and request an increase for adjustable limits before the planned event.",
+    "source": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+  },
+  {
+    "name": "AWS Systems Manager",
+    "aliases": ["Systems Manager", "SSM", "Parameter Store", "Patch Manager", "Session Manager"],
+    "input": "Managed resources and task",
+    "output": "Operational action",
+    "body": "Systems Manager helps operators manage fleets and automate operational tasks. A runbook is a sequence of approved steps, such as checking a server and applying a repair. The team can target the affected resources and use a limited-permission role to carry out the action consistently.",
+    "source": "https://aws.amazon.com/systems-manager/"
+  },
+  {
+    "name": "AWS Transform MGN (previously known as AWS Application Migration Service)",
+    "aliases": ["Transform MGN", "MGN", "Application Migration Service"],
+    "input": "Source server disks",
+    "output": "Test or cutover server",
+    "body": "AWS Transform MGN helps rehost existing servers on AWS. It copies disk changes from a source server and can launch a test machine from the replicated data. A team can check that its ticketing application starts and works correctly before moving production traffic.",
+    "source": "https://aws.amazon.com/application-migration-service/"
+  },
+  {
+    "name": "AWS Data Transfer Terminal",
+    "aliases": ["Data Transfer Terminal"],
+    "input": "Storage device at a facility",
+    "output": "Uploaded dataset",
+    "body": "A Data Transfer Terminal is a physical location where a customer can connect storage devices to high-speed AWS network connectivity. A production crew can bring drives containing concert footage to an available facility and upload them when its venue internet link would take too long.",
+    "source": "https://aws.amazon.com/data-transfer-terminal/"
+  },
+  {
+    "name": "AWS DMS",
+    "aliases": ["DMS", "Database Migration Service"],
+    "input": "Source database records",
+    "output": "Replicated target data",
+    "body": "AWS Database Migration Service (DMS) moves data between supported databases. It can copy existing rows and capture later changes while the original application keeps running. Before switching checkout to the target, the team checks that pending changes have caught up and validates the migrated data.",
+    "source": "https://aws.amazon.com/dms/"
+  },
+  {
+    "name": "AWS DataSync",
+    "aliases": ["DataSync"],
+    "input": "Source files",
+    "output": "Transferred and verified data",
+    "body": "DataSync automates data transfers between supported storage locations. A venue can schedule a job to copy changed files from its local shared drive into cloud storage and verify the transfer. The job moves the data in batches while the source and destination remain separate storage systems.",
+    "source": "https://aws.amazon.com/datasync/"
+  },
+  {
+    "name": "AWS SCT",
+    "aliases": ["SCT", "Schema Conversion Tool"],
+    "input": "Source database schema",
+    "output": "Converted objects and findings",
+    "body": "The AWS Schema Conversion Tool (SCT) helps assess and convert supported database schemas when changing engines. A schema describes structures such as tables and procedures. The tool can flag procedures that need manual rewriting, helping the team identify conversion work before moving production data.",
+    "source": "https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Welcome.html"
+  },
+  {
+    "name": "AWS Storage Gateway",
+    "aliases": ["Storage Gateway", "File Gateway", "Volume Gateway", "Tape Gateway"],
+    "input": "Local storage requests",
+    "output": "Cloud-backed storage",
+    "body": "Storage Gateway connects familiar on-premises storage interfaces to AWS storage. A file gateway, for example, can present a shared folder to a local application, cache frequently used data nearby and keep the underlying objects in the cloud. The application can continue using its existing file protocol.",
+    "source": "https://aws.amazon.com/storagegateway/"
+  },
+  {
+    "name": "AWS Transfer Family",
+    "aliases": ["Transfer Family"],
+    "input": "Partner file upload",
+    "output": "File in AWS storage",
+    "body": "Transfer Family provides managed endpoints for supported file-transfer protocols. A partner can connect using its existing secure file-transfer client and upload a nightly settlement file. AWS places the file in the configured storage location, so the receiving team can process it without operating its own transfer server.",
+    "source": "https://aws.amazon.com/aws-transfer-family/"
+  },
+  {
+    "name": "AWS Transform",
+    "aliases": ["AWS Transform"],
+    "input": "Existing application or system",
+    "output": "Migration or modernization work",
+    "body": "AWS Transform provides agent-assisted workflows for supported migration and modernization tasks. A team can analyze an existing workload and plan changes needed to run it in a new environment. Define what the application must preserve and verify the proposed changes against representative behavior before cutover.",
+    "source": "https://aws.amazon.com/transform/"
+  },
+  {
+    "name": "Amazon API Gateway",
+    "aliases": ["API Gateway"],
+    "input": "Client request",
+    "output": "Routed application call",
+    "body": "An application programming interface, or API, defines how software asks another component to do something. API Gateway provides a managed entry point for these requests. A ticket app can send a booking request to a published address, and the gateway routes it to the component responsible for booking.",
+    "source": "https://aws.amazon.com/api-gateway/"
+  },
+  {
+    "name": "Amazon CloudFront",
+    "aliases": ["CloudFront", "Lambda@Edge"],
+    "input": "Viewer request",
+    "output": "Nearby content delivery",
+    "body": "CloudFront is a content delivery network. It receives a viewer’s request at a nearby edge location and can serve a saved copy, called a cache entry. If the entry is missing, it fetches the content from its source. Many fans can therefore load one poster without repeatedly contacting the venue’s server.",
+    "source": "https://aws.amazon.com/cloudfront/"
+  },
+  {
+    "name": "Amazon Route 53",
+    "aliases": ["Route 53", "Route53"],
+    "input": "Name lookup",
+    "output": "DNS answer",
+    "body": "Route 53 is a managed Domain Name System (DNS) service. DNS turns a name such as tickets.example into information a client uses to connect. A venue can publish records for its site and use supported routing policies and health checks to influence which destination a lookup returns.",
+    "source": "https://aws.amazon.com/route53/"
+  },
+  {
+    "name": "Amazon VPC",
+    "aliases": ["VPC", "VPCs", "virtual private cloud"],
+    "input": "Network addresses and routes",
+    "output": "Isolated virtual network",
+    "body": "A Virtual Private Cloud (VPC) is a network you define inside AWS. You choose its address space and divide it into smaller networks called subnets. Route tables decide where traffic goes. For example, an application server and a private database can communicate inside the network under your access rules.",
+    "source": "https://aws.amazon.com/vpc/"
+  },
+  {
+    "name": "Amazon VPC Lattice",
+    "aliases": ["VPC Lattice", "Lattice"],
+    "input": "Request for a named service",
+    "output": "Authorized service connection",
+    "body": "VPC Lattice connects application services through a managed service network. One team can publish pricing and another can call it through a named endpoint. The teams can apply policies to those calls across accounts or networks without giving every machine general access to the other team’s network.",
+    "source": "https://aws.amazon.com/vpc/lattice/"
+  },
+  {
+    "name": "AWS Cloud WAN",
+    "aliases": ["Cloud WAN"],
+    "input": "Network policy and attachments",
+    "output": "Global network segments",
+    "body": "A wide area network connects networks across locations. Cloud WAN provides a managed global network controlled by a central policy. A company can attach venues and cloud environments, then put production and development into separate segments so connectivity follows its business rules.",
+    "source": "https://aws.amazon.com/cloud-wan/"
+  },
+  {
+    "name": "AWS Direct Connect",
+    "aliases": ["Direct Connect", "DX"],
+    "input": "Customer network traffic",
+    "output": "Dedicated AWS connection",
+    "body": "Direct Connect links a customer network to AWS through dedicated connectivity at a supported location. A venue can use it for predictable private connectivity to cloud resources. The physical path is a dependency to consider when planning a backup, and encryption requirements need their own design.",
+    "source": "https://aws.amazon.com/directconnect/"
+  },
+  {
+    "name": "AWS Global Accelerator",
+    "aliases": ["Global Accelerator"],
+    "input": "Connection to a fixed address",
+    "output": "Healthy regional endpoint",
+    "body": "Global Accelerator gives applications static entry addresses and routes supported traffic over the AWS global network to healthy endpoints. A game client can keep connecting to the same address while traffic shifts between Regions. The service accelerates connections and does not store cached copies of application content.",
+    "source": "https://aws.amazon.com/global-accelerator/"
+  },
+  {
+    "name": "AWS Network Firewall",
+    "aliases": ["Network Firewall"],
+    "input": "Routed network traffic",
+    "output": "Inspected packets",
+    "body": "Network Firewall is a managed network traffic inspection service. Rules can examine traffic flowing through its endpoints and allow or block it. A central security team might inspect outbound connections from several applications. Route tables must steer the relevant paths through the firewall for those rules to take effect.",
+    "source": "https://aws.amazon.com/network-firewall/"
+  },
+  {
+    "name": "AWS PrivateLink",
+    "aliases": ["PrivateLink", "interface endpoint"],
+    "input": "Private request for a service",
+    "output": "Connection to the provider",
+    "body": "PrivateLink lets a consumer reach a specific service through an endpoint in its own private network. A partner can publish a ticket-validation service and permit a venue to connect. The venue gets access to that service without opening general connectivity between the companies’ networks.",
+    "source": "https://aws.amazon.com/privatelink/"
+  },
+  {
+    "name": "AWS Transit Gateway",
+    "aliases": ["Transit Gateway", "TGW", "transit gateway"],
+    "input": "Attached networks",
+    "output": "Routed traffic between them",
+    "body": "A transit gateway acts as a routing hub. Instead of individually linking every pair of networks, attach each network to the hub and configure its route tables. A central team can connect venue networks to shared services while keeping networks that should stay isolated on separate routes.",
+    "source": "https://aws.amazon.com/transit-gateway/"
+  },
+  {
+    "name": "AWS VPN",
+    "aliases": ["AWS VPN", "VPN", "VPNs", "Site-to-Site VPN", "Client VPN"],
+    "input": "Traffic from a remote network or user",
+    "output": "Encrypted connection",
+    "body": "A virtual private network (VPN) carries traffic through an encrypted tunnel. AWS Site-to-Site VPN links networks, such as a venue and AWS, while Client VPN supports individual remote users. The tunnel protects traffic in transit. Routes and access rules still decide which resources can be reached.",
+    "source": "https://aws.amazon.com/vpn/"
+  },
+  {
+    "name": "Elastic Load Balancing (ELB)",
+    "aliases": [
+      "Elastic Load Balancing",
+      "ELB",
+      "ALB",
+      "ALBs",
+      "NLB",
+      "NLBs",
+      "Application Load Balancer",
+      "Network Load Balancer",
+      "Gateway Load Balancer",
+      "load balancer"
+    ],
+    "input": "Incoming connections",
+    "output": "Traffic distributed to targets",
+    "body": "Elastic Load Balancing (ELB) distributes incoming traffic among healthy application targets. An Application Load Balancer (ALB) can route web requests by path, such as sending /tickets to the booking service. A Network Load Balancer (NLB) handles connections at the network transport layer for workloads with different protocol needs.",
+    "source": "https://aws.amazon.com/elasticloadbalancing/"
+  },
+  {
+    "name": "Amazon Cognito",
+    "aliases": ["Cognito"],
+    "input": "Customer sign-in",
+    "output": "Application identity token",
+    "body": "Cognito helps applications register and sign in users. A ticket buyer can authenticate through a user pool and receive a signed token representing the session. The application uses trusted identity information from that token when deciding what the buyer is allowed to do.",
+    "source": "https://aws.amazon.com/cognito/"
+  },
+  {
+    "name": "Amazon GuardDuty",
+    "aliases": ["GuardDuty"],
+    "input": "Security signals",
+    "output": "Threat finding",
+    "body": "GuardDuty analyzes supported AWS activity and network signals for signs of threats. If an account shows suspicious behavior, the service generates a finding for investigation. The finding identifies the observed activity so an operator can assess its impact and decide how to respond.",
+    "source": "https://aws.amazon.com/guardduty/"
+  },
+  {
+    "name": "Amazon Inspector",
+    "aliases": ["Amazon Inspector", "Inspector"],
+    "input": "Supported workloads or images",
+    "output": "Vulnerability findings",
+    "body": "Inspector examines supported workloads for issues such as vulnerable software packages. A ticketing team can use a finding to identify an affected deployment, prioritize a repair and rebuild the application with an updated dependency. The finding describes an exposure that the team still needs to address.",
+    "source": "https://aws.amazon.com/inspector/"
+  },
+  {
+    "name": "Amazon Security Lake",
+    "aliases": ["Security Lake"],
+    "input": "Security records from many sources",
+    "output": "Normalized security data",
+    "body": "Security Lake collects supported security data and organizes it in a common format. An investigator can analyze records from several accounts and tools together, such as comparing application activity with network observations during an incident. The lake provides a shared dataset for investigation and reporting.",
+    "source": "https://aws.amazon.com/security-lake/"
+  },
+  {
+    "name": "Amazon Verified Permissions",
+    "aliases": ["Verified Permissions", "Cedar"],
+    "input": "Principal, action and resource",
+    "output": "Authorization decision",
+    "body": "Verified Permissions evaluates application authorization policies written in Cedar. A request identifies who is acting, what they want to do and which resource is involved. A ticketing application can ask whether this buyer may edit this booking, then enforce the service’s decision before changing it.",
+    "source": "https://aws.amazon.com/verified-permissions/"
+  },
+  {
+    "name": "AWS Certificate Manager (ACM)",
+    "aliases": ["Certificate Manager", "ACM"],
+    "input": "Domain verification",
+    "output": "Managed TLS certificate",
+    "body": "AWS Certificate Manager (ACM) provisions and manages certificates for supported uses. A TLS certificate helps a browser authenticate the server during an encrypted connection. A venue can attach an eligible managed certificate to a supported web entry point and use managed renewal when the validation requirements are met.",
+    "source": "https://aws.amazon.com/certificate-manager/"
+  },
+  {
+    "name": "AWS CloudHSM",
+    "aliases": ["CloudHSM"],
+    "input": "Application cryptographic request",
+    "output": "Hardware-protected operation",
+    "body": "A hardware security module (HSM) is a device that protects cryptographic keys and performs operations with them. CloudHSM supplies dedicated modules managed as a cluster. A team with strict key-control requirements can administer its cryptographic users while applications request operations such as signing.",
+    "source": "https://aws.amazon.com/cloudhsm/"
+  },
+  {
+    "name": "AWS Directory Service",
+    "aliases": ["Directory Service", "Managed Microsoft AD", "AD Connector"],
+    "input": "Domain identity request",
+    "output": "Directory authentication",
+    "body": "Directory Service provides ways to use enterprise directories with AWS workloads. For example, AWS Managed Microsoft AD can supply a Windows domain so a venue’s servers can join it and use directory identities. Those domain identities support application access independently of permissions to call AWS management APIs.",
+    "source": "https://aws.amazon.com/directoryservice/"
+  },
+  {
+    "name": "IAM",
+    "aliases": ["IAM", "Identity and Access Management"],
+    "input": "Identity and requested action",
+    "output": "Access decision",
+    "body": "AWS Identity and Access Management (IAM) controls who may perform actions on AWS resources. An identity can be a person or a role assumed by software. A policy can allow the ticket printer to read orders while withholding permission to change billing records. AWS evaluates applicable policies when the request arrives.",
+    "source": "https://aws.amazon.com/iam/"
+  },
+  {
+    "name": "AWS KMS",
+    "aliases": ["KMS", "Key Management Service", "SSE-KMS"],
+    "input": "Authorized cryptographic request",
+    "output": "Protected key operation",
+    "body": "AWS Key Management Service (KMS) manages encryption keys and performs cryptographic operations with them. A team can protect an archived sales report and control who may use its key. Permission to retrieve the stored report and permission to decrypt it can be separate requirements.",
+    "source": "https://aws.amazon.com/kms/"
+  },
+  {
+    "name": "AWS Secrets Manager",
+    "aliases": ["Secrets Manager"],
+    "input": "Request for a credential",
+    "output": "Current secret value",
+    "body": "Secrets Manager stores sensitive values such as database passwords and controls access to them. Checkout can request its current database credential when it needs a connection. A configured rotation workflow updates the credential over time so applications can retrieve a new value without embedding it in their code.",
+    "source": "https://aws.amazon.com/secrets-manager/"
+  },
+  {
+    "name": "AWS Security Hub",
+    "aliases": ["Security Hub"],
+    "input": "Security checks and findings",
+    "output": "Central posture view",
+    "body": "Security Hub brings together security posture information and supported findings across AWS accounts. A security team can use a central view to identify nonconforming resources and prioritize investigations. The finding tells the responsible team where to look and what condition needs attention.",
+    "source": "https://aws.amazon.com/security-hub/"
+  },
+  {
+    "name": "AWS Shield",
+    "aliases": ["AWS Shield", "Shield"],
+    "input": "Flood of unwanted traffic",
+    "output": "DDoS protection",
+    "body": "A distributed denial-of-service attack overwhelms availability by sending excessive traffic from many sources. AWS Shield provides DDoS protection for supported AWS resources. A public ticket sale might need that protection at its entry point so a traffic flood is less likely to prevent legitimate buyers from connecting.",
+    "source": "https://aws.amazon.com/shield/"
+  },
+  {
+    "name": "AWS Verified Access",
+    "aliases": ["Verified Access"],
+    "input": "Private application request",
+    "output": "Policy-checked access",
+    "body": "Verified Access controls access to private applications using configured trust information. An employee’s identity and device condition can inform whether a laptop may reach a finance application. Each access decision applies the organization’s policy at the application boundary before traffic is forwarded.",
+    "source": "https://aws.amazon.com/verified-access/"
+  },
+  {
+    "name": "AWS WAF",
+    "aliases": ["WAF", "web application firewall"],
+    "input": "Web request",
+    "output": "Rule-based filtering",
+    "body": "AWS WAF is a web application firewall. It inspects web requests at supported entry points and uses rules to allow, block or count matching requests. For example, a ticket site can rate-limit repeated requests to a sensitive route while keeping other pages available.",
+    "source": "https://aws.amazon.com/waf/"
+  },
+  {
+    "name": "Amazon Data Lifecycle Manager",
+    "aliases": ["Data Lifecycle Manager", "DLM"],
+    "input": "Snapshot retention policy",
+    "output": "Scheduled storage snapshots",
+    "body": "Data Lifecycle Manager automates supported storage snapshot and machine-image lifecycles. A team can set a policy to create recovery copies on a schedule and retire old copies. This reduces repetitive operations while the team remains responsible for choosing the retention window and testing a restore.",
+    "source": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html"
+  },
+  {
+    "name": "Amazon EBS",
+    "aliases": ["EBS", "Elastic Block Store", "EBS-backed"],
+    "input": "Virtual disk requests",
+    "output": "Persistent data blocks",
+    "body": "Amazon Elastic Block Store (EBS) supplies disk-like volumes for virtual servers. A database can format a volume and read or write blocks as it would on a disk. The volume is associated with an Availability Zone. Snapshots can provide independent recovery points when configured and tested.",
+    "source": "https://aws.amazon.com/ebs/"
+  },
+  {
+    "name": "Amazon EFS",
+    "aliases": ["EFS", "Elastic File System"],
+    "input": "File requests from several workers",
+    "output": "Shared filesystem",
+    "body": "Amazon Elastic File System (EFS) provides shared file storage that supported clients mount over a network. Several Linux workers can open files in the same directory. A regional filesystem can serve clients in multiple Availability Zones, which is useful when those workers run in different zones.",
+    "source": "https://aws.amazon.com/efs/"
+  },
+  {
+    "name": "Amazon FSx",
+    "aliases": ["FSx"],
+    "input": "Application file operations",
+    "output": "Managed filesystem",
+    "body": "FSx is a family of managed file systems for workloads needing particular file interfaces and features. For example, a Windows ticketing application might require shared folders and directory-based permissions. Choosing the appropriate FSx filesystem lets the application retain those access patterns without the team running its own file servers.",
+    "source": "https://aws.amazon.com/fsx/"
+  },
+  {
+    "name": "Amazon S3",
+    "aliases": ["S3", "Simple Storage Service", "s3:", "SSE-S3"],
+    "input": "Ticket PDF and a key",
+    "output": "Retrievable stored object",
+    "body": "Amazon Simple Storage Service (S3) stores objects. An object is a set of bytes, such as a ticket PDF, stored in a named bucket under a key. Checkout can save the PDF and later fetch it by that key. Access policies determine who can retrieve or change it.",
+    "source": "https://aws.amazon.com/s3/"
+  },
+  {
+    "name": "AWS Backup",
+    "aliases": ["AWS Backup", "Backup Vault Lock", "Backup plans", "Backup vault", "Backup plan"],
+    "input": "Backup plan and resources",
+    "output": "Managed recovery points",
+    "body": "AWS Backup centralizes backup plans for supported resource types. A team defines what to protect, how often to copy it and how long to retain recovery points. Backups can be organized in vaults. Restoring one and checking the recovered application shows whether it can serve its intended purpose.",
+    "source": "https://aws.amazon.com/backup/"
+  },
+  {
+    "name": "AWS Elastic Disaster Recovery",
+    "aliases": ["Elastic Disaster Recovery", "DRS"],
+    "input": "Replicated server data",
+    "output": "Recovery instance",
+    "body": "Elastic Disaster Recovery replicates supported servers so they can be launched in AWS after a disruption. A team can run an isolated drill using replicated data and measure how long it takes for checkout to work. A successful replication status alone does not establish application recovery time.",
+    "source": "https://aws.amazon.com/disaster-recovery/"
+  },
+  {
+    "name": "AWS Fault Injection Service",
+    "aliases": ["Fault Injection Service", "FIS"],
+    "input": "Scoped disruption experiment",
+    "output": "Observed failure response",
+    "body": "AWS Fault Injection Service (FIS) runs controlled disruption experiments on supported resources. To test a recovery design, specify the target, the action and conditions that stop the experiment. Observe whether real application operations still meet the recovery target when the selected component is disrupted.",
+    "source": "https://aws.amazon.com/fis/"
+  },
+  {
+    "name": "IAM Identity Center",
+    "aliases": ["Identity Center"],
+    "input": "Employee group",
+    "output": "Account access",
+    "body": "IAM Identity Center connects a workforce identity source to access across AWS accounts and applications. Assign a group a permission set, such as read-only access to finance. When a member signs in, they can select the accounts and roles the organization assigned to them."
+  },
+  {
+    "name": "IAM Access Analyzer",
+    "aliases": ["Access Analyzer"],
+    "input": "Resource permissions",
+    "output": "Access finding",
+    "body": "IAM Access Analyzer examines policies to identify access relationships such as a resource being shared outside a trusted boundary. A finding might reveal that a venue account allows an external account to read a report. The owner can review whether the sharing was intended."
+  },
+  {
+    "name": "AWS Security Token Service",
+    "aliases": ["STS", "AssumeRole", "Security Token Service"],
+    "input": "Approved role request",
+    "output": "Temporary credentials",
+    "body": "AWS Security Token Service (STS) issues temporary credentials. When a trusted application assumes a role, it receives credentials that expire and are limited by the permissions of the resulting session. A venue can use this to read a report in another account without distributing a permanent password."
+  },
+  {
+    "name": "Amazon Data Firehose",
+    "aliases": ["Data Firehose", "Firehose"],
+    "input": "Incoming records",
+    "output": "Batched deliveries",
+    "body": "Data Firehose receives streaming records and delivers batches to configured destinations. A venue can send individual ticket scans as they occur and have the delivery stream accumulate them into larger files for analysis. The batching interval affects how soon records appear at the destination."
+  },
+  {
+    "name": "AWS Artifact",
+    "aliases": ["AWS Artifact", "Artifact reports"],
+    "input": "Request for compliance documents",
+    "output": "AWS assurance reports",
+    "body": "AWS Artifact provides access to AWS compliance reports and agreements. An auditor may use a provider report as evidence of AWS-operated controls. The venue must collect its own records to show how it configured access and handled data in the application it operates."
+  },
+  {
+    "name": "AWS Audit Manager",
+    "aliases": ["Audit Manager"],
+    "input": "Control framework and evidence",
+    "output": "Assessment evidence",
+    "body": "Audit Manager organizes evidence against assessment controls. Automated collection can gather supported records while a control owner adds manual evidence such as an approval. The resulting assessment helps reviewers inspect what evidence exists. People still judge whether the control achieved the intended outcome."
+  },
+  {
+    "name": "AWS Private CA",
+    "aliases": ["Private CA", "Private Certificate Authority"],
+    "input": "Internal certificate request",
+    "output": "Signed private certificate",
+    "body": "AWS Private Certificate Authority operates private certificate authorities for an organization. A company can issue certificates that its own devices trust to identify internal services. It must distribute trust in the issuing authority to the clients that need to verify those certificates."
+  },
+  {
+    "name": "AWS Signer",
+    "aliases": ["AWS Signer"],
+    "input": "Release artifact and signing profile",
+    "output": "Digital signature",
+    "body": "AWS Signer creates digital signatures for supported software artifacts. A deployment system can verify the signature to check that an artifact came through an approved signing process and has not been changed since signing. Separate checks establish whether its contents are safe to deploy."
+  },
+  {
+    "name": "AWS Cost Anomaly Detection",
+    "aliases": ["Cost Anomaly Detection"],
+    "input": "Historical spending patterns",
+    "output": "Unusual cost alert",
+    "body": "Cost Anomaly Detection monitors AWS costs for unusual changes relative to learned spending patterns. An unexpectedly large jump in a venue’s network charges can trigger an alert even if a monthly budget has yet to be crossed. An owner then investigates the usage behind the change."
+  },
+  {
+    "name": "AWS Health",
+    "aliases": ["AWS Health"],
+    "input": "AWS operational event",
+    "output": "Account-relevant notice",
+    "body": "AWS Health reports AWS service events and, for supported events, information about affected resources in an account. An operator can check a scheduled maintenance notice for a ticketing server and plan around it. Application monitoring is still needed to measure what customers experience."
+  },
+  {
+    "name": "Amazon Application Recovery Controller",
+    "aliases": ["Application Recovery Controller", "ARC routing", "ARC"],
+    "input": "Recovery control change",
+    "output": "Coordinated routing or recovery",
+    "body": "Application Recovery Controller helps teams coordinate recovery actions. For example, routing controls and safety rules can govern which destination receives traffic during failover. The team must also make the application and its data ready at that destination before routing customers there."
+  },
+  {
+    "name": "AWS Cloud Map",
+    "aliases": ["Cloud Map"],
+    "input": "Service instance registration",
+    "output": "Discoverable service address",
+    "body": "Cloud Map is a service registry. An application instance registers its location under a service name, and a client looks up the name to find an available endpoint. If pricing moves to a new address, callers can discover its new location instead of carrying a hard-coded address."
+  },
+  {
+    "name": "Amazon EC2 Auto Scaling",
+    "aliases": ["EC2 Auto Scaling", "Auto Scaling group", "ASG"],
+    "input": "Group size or scaling signal",
+    "output": "Running server fleet",
+    "body": "EC2 Auto Scaling operates a group of virtual servers and works to maintain a desired capacity. A group can replace failed instances or grow under a scaling policy. The minimum and maximum sizes bound that behavior, so a maximum set too low can leave a ticket backlog growing."
+  },
+  {
+    "name": "VPC NAT gateway",
+    "aliases": ["NAT gateway", "NAT gateways", "NAT64"],
+    "input": "Private outbound connection",
+    "output": "Translated network traffic",
+    "body": "Network address translation (NAT) changes addresses as traffic crosses networks. A public NAT gateway lets resources in a private subnet initiate outbound connections through a public address. Return traffic follows the connection. The gateway’s placement and the amount of data it processes affect cost and resilience."
+  },
+  {
+    "name": "Amazon Route 53 Resolver",
+    "aliases": ["Route 53 Resolver", "Resolver endpoint", "inbound Resolver", "outbound Resolver"],
+    "input": "Name query across networks",
+    "output": "Forwarded DNS lookup",
+    "body": "Route 53 Resolver helps workloads resolve names and can bridge name resolution between AWS and an organization’s network. An inbound endpoint accepts queries coming into AWS. An outbound endpoint and a forwarding rule send selected queries toward another resolver, such as the venue’s internal directory."
+  },
+  {
+    "name": "Amazon DynamoDB Accelerator",
+    "aliases": ["DAX", "DynamoDB Accelerator"],
+    "input": "Repeated database reads",
+    "output": "Cached result",
+    "body": "DynamoDB Accelerator (DAX) keeps a fast in-memory copy of data for supported reads of a DynamoDB database. Repeated lookups of a popular seating chart can avoid a trip to the table. The team must consider whether its request can use a cached value that might briefly lag a write."
+  },
+  {
+    "name": "Amazon Bedrock Guardrails",
+    "aliases": ["Bedrock Guardrails", "Guardrails"],
+    "input": "Model input or output",
+    "output": "Content policy evaluation",
+    "body": "Bedrock Guardrails applies configured safeguards to content, such as checking a request or model response for restricted material. A help desk can block disallowed responses before returning them to buyers. The application still needs access controls for operations such as reading a booking or issuing a refund."
+  },
+  {
+    "name": "Amazon Bedrock AgentCore Identity",
+    "aliases": ["AgentCore Identity"],
+    "input": "Agent and user identity",
+    "output": "Scoped access to a tool",
+    "body": "AgentCore Identity helps an AI agent authenticate and access resources or tools using configured identities and credentials. A booking assistant might need to act on behalf of the signed-in buyer. Scope that authority to the buyer’s permitted operations before allowing the agent to call a tool."
+  },
+  {
+    "name": "AWS Load Balancer Controller",
+    "aliases": ["AWS Load Balancer Controller"],
+    "input": "Kubernetes traffic specification",
+    "output": "Configured load balancer",
+    "body": "The AWS Load Balancer Controller watches supported networking resources declared in Kubernetes and configures AWS load balancers to implement them. A team can declare how web traffic reaches its ticket application, and the controller reconciles that declaration with the required load-balancing resources."
+  },
+  {
+    "name": "Amazon ECS Service Connect",
+    "aliases": ["Service Connect"],
+    "input": "Named service request",
+    "output": "Proxied connection",
+    "body": "ECS Service Connect supplies service names and managed proxies for communication between configured container services. Checkout can call pricing by a short name while the proxy helps route the connection. The underlying networks must still have a working path and allow the traffic."
+  },
+  {
+    "name": "Amazon CloudWatch Synthetics",
+    "aliases": ["CloudWatch Synthetics", "Synthetics canary"],
+    "input": "Scheduled scripted journey",
+    "output": "Availability signal",
+    "body": "CloudWatch Synthetics runs automated scripts called canaries that act like customers. A canary might open the box office and check that a seat search succeeds every few minutes. This can detect an outage even when few real customers are visiting and ordinary traffic produces little evidence."
+  },
+  {
+    "name": "Amazon CloudWatch RUM",
+    "aliases": ["CloudWatch RUM", "real user monitoring"],
+    "input": "Actual browser sessions",
+    "output": "Observed user experience",
+    "body": "CloudWatch real user monitoring (RUM) captures supported performance and error data from actual application sessions. A team can see whether buyers on particular browsers experience slow pages. The observations depend on real visits, so a quiet period can provide little evidence."
+  },
+  {
+    "name": "Amazon S3 Glacier storage classes",
+    "aliases": ["S3 Glacier", "Glacier"],
+    "input": "Infrequently used object",
+    "output": "Archived data",
+    "body": "The S3 Glacier storage classes are object storage options for data accessed infrequently. Depending on the class, retrieval may be immediate or require a restore that takes time. Select the class based on how quickly archived settlement records must be available and how often they will be read."
+  },
+  {
+    "name": "AWS Backup Vault Lock",
+    "aliases": ["Backup Vault Lock", "Vault Lock"],
+    "input": "Vault retention policy",
+    "output": "Protected recovery points",
+    "body": "Backup Vault Lock enforces retention settings on recovery points in a backup vault. In compliance mode after its grace period, the lock can prevent changes that would shorten required retention. Test recovery as well as retention so protected copies can actually serve the workload when needed."
+  },
+  {
+    "name": "AWS CLI",
+    "aliases": ["AWS CLI", "command line interface"],
+    "input": "Terminal command",
+    "output": "AWS service request",
+    "body": "The AWS Command Line Interface (CLI) lets a person or script call AWS services through commands in a terminal. For example, an operator can list stored files or inspect a running resource. Each command uses credentials, and the permissions of that identity still determine whether the request succeeds."
+  }
+]

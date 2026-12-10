@@ -34,7 +34,7 @@ export const activities: Record<string, Activity> = {
     "SQS",
     "Independent copies",
     "SNS fanout",
-    "ECR",
+    "Direct call to one worker",
     "A queue distributes work; a topic fans out."
   ),
   "1.1/2": order(

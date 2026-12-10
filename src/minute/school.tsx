@@ -576,7 +576,6 @@ export function MinutePlayer({ s, update }: Props) {
       {!reading && <SequenceLabel r={r} s={s} />}
       {r.lesson !== "backstage/memory" && (
         <LessonPlate
-          key={r.key}
           flight={b}
           reveal={reading}
           onHint={() =>
@@ -706,7 +705,6 @@ export function MinutePlayer({ s, update }: Props) {
       )}
       <Radio
         {...tutorProps(s, r, update)}
-        key={r.key}
         session={r.key}
         flight={b}
         decision={[

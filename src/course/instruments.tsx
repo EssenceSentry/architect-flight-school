@@ -364,7 +364,7 @@ export function Radio({
       }}
     >
       <summary>
-        <Headphones size={17} /> {live ? "Ask the OpenAI " + role : "Lesson hint"}
+        <Headphones size={17} /> {live ? "Ask the OpenAI " + role : "Lesson hint and tutor"}
       </summary>
       <div className="radio-history" aria-live="polite">
         {conversation.map((line) => (

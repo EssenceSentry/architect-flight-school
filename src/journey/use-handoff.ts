@@ -1,4 +1,5 @@
 import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from "react"
+import { hasClassroomBackend } from "../course/personal-tutor"
 import type { Profile } from "../lib/school"
 import { blankMinutes, validMinutes } from "../minute/model"
 import { hasStudy, mergeMinutes } from "./handoff"
@@ -10,7 +11,7 @@ export function useHandoff(p: Profile, write: Dispatch<SetStateAction<Profile>>)
     [status, setStatus] = useState("Progress saved on this device.")
   current.current = p
   useEffect(() => {
-    if (!["http:", "https:"].includes(location.protocol)) return
+    if (!hasClassroomBackend()) return
     let closed = false,
       busy = false,
       again = false,

@@ -19,6 +19,7 @@ const {
   tileOrder,
   nextBite,
   frontier,
+  finishReading,
   isUnlocked,
   launchFlight,
   streak,
@@ -99,11 +100,14 @@ for (const b of bites) {
   }
 }
 for (const id of Object.keys(activities)) assert(biteById.has(id))
+const { course, chapters, units, flightById, examples } = await import("../src/course/catalog.ts")
+const { teachingParagraph } = await import("../src/course/teaching.ts")
+const { mergeMinutes } = await import("../src/journey/handoff.ts")
 let s = complete(blankMinutes(), keys[0], boot, true)
 assert.equal(s.run.earned, 7)
 assert.equal(s.cards[keys[0]].due, s.run.ended + 600000)
-assert.equal(nextBite(s, s.cards[keys[0]].due).id, keys[0])
-assert.equal(nextBite(s, s.cards[keys[0]].due - 1).id, keys[0])
+assert.equal(nextBite(s, s.cards[keys[0]].due).id, course[1].id)
+assert.equal(nextBite(s, s.cards[keys[0]].due - 1).id, course[1].id)
 s = complete(s, keys[0], boot + 20000)
 assert.equal(s.run.earned, 8)
 assert.equal(totalXP(s), 15)
@@ -129,7 +133,37 @@ legacy.run.answers = [[0]]
 assert(validMinutes(legacy))
 assert.deepEqual(resumeLegacy(legacy).run.answers, [[0]])
 assert.equal(resumeLegacy(legacy).run.end, null)
-const { course, chapters, units, flightById } = await import("../src/course/catalog.ts")
+const paragraphs = [...course, ...examples.values()].map((f) => {
+  const paragraph = teachingParagraph(f)
+  assert(paragraph && !/[\n\r]|undefined/.test(paragraph), f.id)
+  const words = paragraph.split(/\s+/).length
+  assert(words >= 25 && words <= 105, f.id + " teaching paragraph: " + words)
+  return paragraph
+})
+assert.equal(new Set(paragraphs).size, paragraphs.length)
+assert.deepEqual(
+  course.slice(0, 4).map((f) => f.id),
+  ["1.1/0", "field/1.1/0/0", "field/1.1/0/1", "case/1.1-q01"]
+)
+const wirePositions = course.flatMap((f, i) => (f.id.startsWith("wire/fanout/") ? [i] : []))
+assert(wirePositions.every((n, i) => !i || n - wirePositions[i - 1] > 1))
+const reading = launchFlight(blankMinutes(), course[0].id, boot, "reading", 0)
+assert.equal(finishReading(reading, "stale", boot + 10), reading)
+const read = finishReading(reading, "reading", boot + 10)
+assert(validMinutes(read))
+assert.equal(frontier(read), 1)
+assert.equal(totalXP(read), 0)
+assert.deepEqual(read.cards, {})
+assert.equal(Object.keys(read.receipts ?? {}).length, 0)
+assert.equal(mergeMinutes(blankMinutes(), read).studied[course[0].id], boot + 10)
+assert(!validMinutes({ ...read, run: { ...reading.run, practice: "yes" } }))
+const instrument = startMinute(blankMinutes(), course[wirePositions[0]].id, boot, "lab", 0)
+assert.equal(finishReading(instrument, "lab", boot + 10), instrument)
+console.log(
+  "Verified " +
+    paragraphs.length +
+    " individual teaching paragraphs, reading records, delayed wiring practice and earlier progress compatibility."
+)
 assert.equal(course.length, flightById.size)
 assert.equal(chapters.length, 22)
 assert(course.length >= 400)
@@ -189,7 +223,7 @@ for (const [i, f] of course.entries()) {
     maxWords = Math.max(words, maxWords)
     trial = respond(trial, trial.run.key, 1, solution(e), time + 8000)
     assert(validMinutes(trial), f.id)
-    assert.equal(frontier(trial), choice ? i : i + 1)
+    assert.equal(frontier(trial), i + 1)
   }
   prefixes.push(linear)
   linear = complete(linear, f.id, time)
@@ -201,7 +235,7 @@ assert(!isUnlocked(orphan, course.at(-1).id))
 console.log(
   "Traversed " +
     course.length +
-    " consecutive lessons and both outcome branches. Longest lesson: " +
+    " consecutive lessons and both outcome branches. Longest practice script: " +
     maxWords +
     " words."
 )
@@ -239,6 +273,8 @@ try {
     await heading("Your lesson path")
   }
   async function step(f, i, wrong = false) {
+    if (i === 0 && (await btn("Check my understanding").count()))
+      await btn("Check my understanding").click()
     const p = await state(),
       r = p.minutes.run,
       e = exercise(r, i)
@@ -266,12 +302,27 @@ try {
   await btn("1 lesson").click()
   await page.screenshot({ path: "checks/linear-path.png" })
   await start()
+  for (const f of course.slice(0, 4)) {
+    await heading(f.title)
+    assert.equal(await page.locator(".study-paragraph").innerText(), teachingParagraph(f))
+    assert.equal(await page.locator(".bite-options").count(), 0)
+    await btn("Continue reading").click()
+  }
+  await page.reload()
+  await heading(course[4].title)
+  const afterReading = (await state()).minutes
+  assert.equal(frontier(afterReading), 4)
+  assert.deepEqual(afterReading.cards, {})
+  assert.equal(Object.keys(afterReading.receipts ?? {}).length, 0)
+  await nav("path")
+  await setProgress(blankMinutes())
+  await start()
   await step(course[0], 0, true)
   await page.reload()
   await btn("Next decision").click()
   await step(course[0], 1)
-  await heading("Try this flight again")
-  assert.equal(frontier((await state()).minutes), 0)
+  await heading("Review the missed decision")
+  assert.equal(frontier((await state()).minutes), 1)
   await btn("Retry this lesson").click()
   const firstWire = course.findIndex((f) => f.lab?.kind === "wiring")
   for (let i = 0; i <= firstWire; i++) {
@@ -279,7 +330,7 @@ try {
     await step(f, 0)
     await btn("Next decision").click()
     await step(f, 1)
-    await heading("Perfect flight")
+    await heading("Lesson complete")
     if (i < firstWire) await btn("Next minute lesson").click()
   }
   await nav("practice")
@@ -328,7 +379,7 @@ try {
     if (f.id.startsWith("sim/dispatch"))
       await page.screenshot({ path: "checks/mobile-simulation.png" })
     await step(f, 1)
-    await heading("Perfect flight")
+    await heading("Lesson complete")
     await nav("path")
   }
   await setProgress(prefixes[course.length - 1])
@@ -336,8 +387,8 @@ try {
   await step(course.at(-1), 0)
   await btn("Next decision").click()
   await step(course.at(-1), 1)
-  await btn("View earned wings").click()
-  await heading("Wings earned")
+  await btn("View completed path").click()
+  await heading("You finished the path")
   await setProgress(blankMinutes())
   await start()
   await step(course[0], 0)
@@ -350,7 +401,7 @@ try {
   await btn("Resume minute lesson").click()
   await btn("Next decision").click()
   await step(course[0], 1)
-  await heading("Perfect flight")
+  await heading("Lesson complete")
   assert.equal(await page.locator(".minute-clock").count(), 0)
   assert.deepEqual(errors, [])
   console.log(

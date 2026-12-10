@@ -87,6 +87,7 @@ export function mergeMinutes(a: Minutes, b: Minutes): Minutes {
   return {
     dailyGoal: chosen.g,
     goalAt: chosen.t,
+    studied: union(a.studied, b.studied, Math.max),
     cards,
     exposures: union(a.exposures, b.exposures, (x, y) => recent(x, y, (v) => -v.at)),
     days: union(a.days, b.days, (x, y) => union(x, y, Math.max)),
@@ -99,6 +100,7 @@ export function mergeMinutes(a: Minutes, b: Minutes): Minutes {
 export const hasStudy = (s: Minutes) =>
   !!(
     s.run ||
+    Object.keys(s.studied ?? {}).length ||
     Object.keys(s.cards).length ||
     s.goalAt ||
     s.forgotten ||

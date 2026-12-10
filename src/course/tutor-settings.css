@@ -1,0 +1,63 @@
+.tutor-setting-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+.mast-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.personal-tutor-dialog {
+  margin: auto;
+  width: min(30rem, 94vw);
+  max-height: 90dvh;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  background: var(--card);
+}
+.personal-tutor-dialog::backdrop {
+  background: color-mix(in srgb, var(--foreground) 58%, transparent);
+}
+.personal-tutor-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.personal-tutor-dialog form {
+  display: grid;
+  gap: 0.65rem;
+}
+.personal-tutor-dialog input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.personal-tutor-dialog input:user-invalid {
+  outline: 2px solid var(--destructive);
+}
+.personal-tutor-dialog button {
+  min-height: 44px;
+}
+@media (max-width: 36rem) {
+  .mast-tools .course-code {
+    display: none;
+  }
+  .tutor-setting-button {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .tutor-setting-button span {
+    display: none;
+  }
+}

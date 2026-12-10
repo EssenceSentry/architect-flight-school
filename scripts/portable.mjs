@@ -40,6 +40,10 @@ const plates = await buildIllustrations(base)
 const web = output.replace("</head>", () => plates.manifest + "</head>")
 const standalone = web.replace("</body>", () => plates.inline + "</body>")
 await writeFile(resolve(base, "classroom.html"), web)
+await writeFile(
+  resolve(base, "pages.html"),
+  web.replace("<head>", '<head><meta name="flight-static" content="true">')
+)
 await writeFile(resolve(base, "architect-flight-school.html"), standalone)
 console.log(`Portable application: ${(Buffer.byteLength(standalone) / 1024 / 1024).toFixed(2)} MiB`)
 

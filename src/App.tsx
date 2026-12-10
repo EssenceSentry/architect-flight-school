@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { AppIcon } from "./app-icon"
 import { Installation } from "./course/installation"
 import { previousLines } from "./course/instruments"
+import { TutorSettings } from "./course/tutor-settings"
 import { useHandoff } from "./journey/use-handoff"
 import { empty, type Profile, storeKey, validProfile } from "./lib/school"
 import { blankMinutes, type Minutes, resumeLegacy } from "./minute/model"
@@ -157,7 +158,10 @@ export default function App() {
               Architect <b>Flight School</b>
             </span>
           </a>
-          <span className="course-code">SAP-C03</span>
+          <div className="mast-tools">
+            <span className="course-code">SAP-C03</span>
+            <TutorSettings />
+          </div>
         </div>
       </header>
       <main id="content" tabIndex={-1}>

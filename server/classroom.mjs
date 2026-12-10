@@ -6,6 +6,7 @@ import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import protocol from "./tutor-protocol.json" with { type: "json" }
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const { validMinutes } = await import(
@@ -66,8 +67,7 @@ async function handoff(req, res) {
   }
 }
 const allowance = 90_000_000,
-  model = "gpt-5.4-mini",
-  outputLimit = 1050
+  { model, maxOutputTokens: outputLimit, instructions } = protocol
 const accessEndsAt = "2027-03-09T00:00:00Z"
 const accessExpired = () => Date.now() >= Date.parse(accessEndsAt)
 const nonce = randomBytes(32).toString("hex")
@@ -116,14 +116,6 @@ async function body(req, limit) {
     parts.push(chunk)
   }
   return Buffer.concat(parts).toString()
-}
-const instructions = {
-  instructor:
-    "You are a Socratic AWS Solutions Architect Professional SAP-C03 instructor. Give a direct answer to the learner, ground architecture claims in the provided evidence, and close with one targeted transfer question when useful. If a premise is unsupported, say so. For a hint, guide without giving the option letter. Use brief paragraphs. Only use supplied AWS sources, cite as [1], [2] if useful. Use defensive architecture and safe operational design. Never provide instructions for intrusion or exploit development. Never invent measurements or claim to have deployed a workload.",
-  customer:
-    "Role-play the customer described in the included mission contract. Speak as the service owner in the first person. Reveal relevant actual constraints when asked. Never prescribe the AWS solution, award scores or claim the simulator ran. If the contract does not specify a value, say it is unspecified. Keep the reply to three sentences. Stay in the fictional case.",
-  examiner:
-    "You are an AWS professional architecture examiner reviewing the learner's proposal against the supplied contract and measured simulation trace. Separate observed outcomes from predictions. Identify a specific tradeoff, cite one supplied measurement and ask the learner to defend or improve one choice. Do not invent scores or hardware guarantees. Keep it concise.",
 }
 const month = () => new Date().toISOString().slice(0, 7)
 const spent = (m) =>

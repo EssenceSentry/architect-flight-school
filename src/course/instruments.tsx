@@ -2,6 +2,14 @@ import { Activity, Headphones, Play } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { RadioLine } from "../minute/model"
 import { units } from "./catalog"
+import {
+  askPersonalTutor,
+  hasClassroomBackend,
+  hasPersonalKey,
+  usePersonalKey,
+} from "./personal-tutor"
+import { teachingParagraph } from "./teaching"
+import { openTutorSettings } from "./tutor-settings"
 import type { Circuit, Flight, Lab, Observation } from "./types"
 
 function WiringDiagram({ circuit: c, choice }: { circuit: Circuit; choice: string }) {
@@ -201,6 +209,8 @@ export async function requestTutor(
   payload: { role: string; context: string; messages: { role: string; content: string }[] },
   signal: AbortSignal
 ): Promise<string> {
+  if (hasPersonalKey()) return askPersonalTutor(payload, signal)
+  if (!token) throw Error("Add your OpenAI key in Tutor settings.")
   const response = await fetch("./api/tutor", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Flight-Session": token },
@@ -231,13 +241,24 @@ export function Radio({
   markHelp: () => void
   memory: string
 }) {
+  const personal = usePersonalKey()
+  const [online, setOnline] = useState(navigator.onLine)
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine)
+    window.addEventListener("online", sync)
+    window.addEventListener("offline", sync)
+    return () => {
+      window.removeEventListener("online", sync)
+      window.removeEventListener("offline", sync)
+    }
+  }, [])
   const [token, setToken] = useState(() =>
     navigator.onLine
       ? document.querySelector<HTMLMetaElement>('meta[name="flight-session"]')?.content
       : ""
   )
   useEffect(() => {
-    if (!["http:", "https:"].includes(location.protocol)) return
+    if (!hasClassroomBackend()) return
     let alive = true
     let retry: ReturnType<typeof setTimeout> | undefined
     let attempts = 0
@@ -273,12 +294,13 @@ export function Radio({
   const [ask, setAsk] = useState(""),
     [reply, setReply] = useState(""),
     [busy, setBusy] = useState(false)
+  const live = online && (personal || Boolean(token))
   const conversation = lines ?? previousLines(session)
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const role = flight.role ?? "instructor"
   async function send() {
-    if (busy || !token) return
+    if (busy || !live) return
     const ctrl = new AbortController()
     controller.current = ctrl
     markHelp()
@@ -287,12 +309,12 @@ export function Radio({
     const question = ask.trim() || "Give me a short hint about the deciding constraint."
     try {
       const message = await requestTutor(
-        token,
+        token ?? "",
         {
           role,
           context: [
             flight.title,
-            flight.rule,
+            teachingParagraph(flight),
             decision,
             reading,
             role === "customer"
@@ -335,14 +357,14 @@ export function Radio({
     <details
       className="flight-radio"
       onToggle={(e) => {
-        if (e.currentTarget.open && !token) {
+        if (e.currentTarget.open && !live) {
           markHelp()
           window.dispatchEvent(new Event("flight-tutor-reconnect"))
         }
       }}
     >
       <summary>
-        <Headphones size={17} /> {token ? "Ask the OpenAI " + role : "Lesson hint"}
+        <Headphones size={17} /> {live ? "Ask the OpenAI " + role : "Lesson hint"}
       </summary>
       <div className="radio-history" aria-live="polite">
         {conversation.map((line) => (
@@ -352,7 +374,7 @@ export function Radio({
           </div>
         ))}
       </div>
-      {token ? (
+      {live ? (
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -375,7 +397,13 @@ export function Radio({
       ) : (
         <>
           <p>{flight.rule}</p>
-          <small>The live OpenAI {role} is available in the local classroom.</small>
+          {online ? (
+            <button type="button" className="quiet" onClick={openTutorSettings}>
+              Set up the OpenAI tutor
+            </button>
+          ) : (
+            <small>Reconnect to ask the OpenAI {role}.</small>
+          )}
         </>
       )}
     </details>

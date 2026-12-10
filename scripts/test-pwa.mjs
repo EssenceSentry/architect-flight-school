@@ -86,6 +86,7 @@ try {
     assert(!/<meta name="flight-session"/.test(cached.portable))
     assert(cached.urls.includes("/icons/flight-512.png"))
     await page.getByRole("button", { name: "Start minute lesson", exact: true }).click()
+    await page.getByRole("button", { name: "Check my understanding" }).click()
     await page.getByRole("button", { name: "SQS queue", exact: true }).click()
     if (engine === webkit) {
       const backend = processes[0],
@@ -94,6 +95,7 @@ try {
       await closed
     } else await context.setOffline(true)
     await page.reload()
+    await page.getByRole("button", { name: "Show illustrated hint" }).click()
     const illustration = page.locator(".plate-frame img")
     await illustration.waitFor()
     assert(
@@ -109,7 +111,7 @@ try {
     await page.getByLabel("Shared work backlog").selectOption({ label: "SQS" })
     await page.getByLabel("Independent copies").selectOption({ label: "SNS fanout" })
     await page.getByRole("button", { name: "Check pairs" }).click()
-    await page.getByRole("heading", { name: "Perfect flight" }).waitFor()
+    await page.getByRole("heading", { name: "Lesson complete" }).waitFor()
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), device)
     if (engine === webkit) await start("server/classroom.mjs")
     else await context.setOffline(false)

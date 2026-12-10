@@ -6,16 +6,13 @@ import {
   Circle,
   Flag,
   Flame,
-  Layers3,
-  LockKeyhole,
-  MapPin,
-  Plane,
   RotateCcw,
-  Trophy,
   Zap,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import planeArt from "@/flight-deck.webp"
+import { chapterIdea, teachingParagraph } from "../course/teaching"
+import { isReading } from "../course/types"
+import "./reading.css"
 import { dayCode } from "@/tower/dates"
 import { chapterOf, chapters, course, flightIndex } from "../course/catalog"
 import { Instrument, Radio, Readout } from "../course/instruments"
@@ -28,6 +25,7 @@ import {
   biteById,
   correctPick,
   exercise,
+  finishReading,
   flightFor,
   frontier,
   isUnlocked,
@@ -96,142 +94,99 @@ export function MinutePath({ s, update }: Props) {
     <>
       <header className="minute-head">
         <div>
-          <p className="kicker">
-            <Plane size={16} /> AWS Certified Solutions Architect – Professional
-          </p>
+          <p className="kicker">AWS Solutions Architect · Professional</p>
           <h1>Your lesson path</h1>
-          <p>
-            About a minute per lesson. Take your time, ask questions, and master both decisions to
-            advance.
-          </p>
+          <p>Read a short explanation, explore its example, then apply it. Go at your own pace.</p>
         </div>
-        <MinuteStats s={s} />
       </header>
-      {s.run && !s.run.end && s.run.lesson !== next.id && (
-        <button type="button" className="quiet" onClick={navigate}>
-          Resume {biteById.get(s.run.lesson)?.title}
-        </button>
-      )}
-      <section className="minute-next">
-        <img src={planeArt} alt="" />
-        <div>
-          <p className="kicker">
-            {done
-              ? "All flights mastered"
-              : `Flight ${at + 1} of ${course.length} · ${next.category}`}
-          </p>
-          <h2>{done ? "Wings earned" : next.title}</h2>
-          {done ? (
-            <p>You completed the entire SAP-C03 path. Your mastered flights are available below.</p>
-          ) : (
-            <button className="primary" type="button" onClick={() => begin(s, update, next.id)}>
-              {active
-                ? "Resume minute lesson"
-                : s.cards[next.id]
-                  ? "Retry this lesson"
-                  : "Start minute lesson"}{" "}
-              <ArrowRight size={17} />
-            </button>
-          )}
-        </div>
+      <section className="paper study-next">
+        <p className="kicker">
+          {done ? "Path complete" : "Lesson " + (at + 1) + " of " + course.length}
+        </p>
+        <h2>{done ? "You finished the path" : next.title}</h2>
+        <p>{done ? "Return to a decision you want to practice again." : chapterIdea(next)}</p>
+        {!done && (
+          <button className="primary" type="button" onClick={() => begin(s, update, next.id)}>
+            {active ? "Resume minute lesson" : "Start minute lesson"} <ArrowRight size={17} />
+          </button>
+        )}
+        {s.run && !s.run.end && s.run.lesson !== next.id && (
+          <button className="quiet" type="button" onClick={navigate}>
+            Resume {biteById.get(s.run.lesson)?.title}
+          </button>
+        )}
+        <progress aria-label="Lessons completed" max={course.length} value={at} />
+        <small>
+          {at} of {course.length} lessons completed
+        </small>
       </section>
-      <div className="minute-grid">
-        <section className="paper minute-unit">
-          <p className="kicker">
-            <MapPin size={16} /> {chapter.id} · Current chapter
-          </p>
-          <h2>{chapter.title}</h2>
-          <div className="unit-score">
-            <strong>
-              {at} / {course.length} flights mastered
-            </strong>
-            <progress aria-label="Course mastery" max={course.length} value={at} />
-          </div>
-          <ol className="runway">
-            {chapter.flights.slice(Math.max(0, position - 1), position + 5).map((f, i) => {
-              const ix = flightIndex.get(f.id)!,
-                past = ix < at,
-                locked = ix > at,
-                copy = (
-                  <>
-                    <span className="runway-token">
-                      {past ? <Check /> : locked ? <LockKeyhole /> : <Plane />}
-                    </span>
-                    <span>
-                      <small>
-                        Flight {ix + 1} · {f.category}
-                      </small>
-                      <strong>{f.title}</strong>
-                    </span>
-                    {!locked && <ChevronRight size={17} />}
-                  </>
-                )
-              return (
-                <li key={f.id} className={"turn-" + [0, 1, 2, 1][i % 4]}>
-                  {locked ? (
-                    <div className="runway-node locked">{copy}</div>
-                  ) : (
-                    <button
-                      className={"runway-node " + (past ? "mastered" : "current")}
-                      type="button"
-                      onClick={() => begin(s, update, f.id)}
-                    >
-                      {copy}
-                    </button>
-                  )}
-                </li>
-              )
-            })}
+      <section className="paper study-outline">
+        <p className="kicker">Current chapter · {chapter.id}</p>
+        <h2>{chapter.title}</h2>
+        <ol>
+          {chapter.flights.slice(Math.max(0, position), position + 3).map((f) => (
+            <li key={f.id}>
+              <span>{flightIndex.get(f.id)! + 1}.</span> {f.title}
+            </li>
+          ))}
+        </ol>
+        <details className="course-list">
+          <summary>View the course outline</summary>
+          <ol>
+            {chapters.map((c) => (
+              <li key={c.id}>
+                <strong>{c.title}</strong> <small>{c.flights.length} lessons</small>
+              </li>
+            ))}
           </ol>
-        </section>
-        <aside className="paper minute-side">
-          <p className="kicker">
-            <Flag size={16} /> Daily target
-          </p>
-          <h2>Set your pace</h2>
-          <div className="goal-buttons">
-            {([1, 3, 5] as const).map((n) => (
+        </details>
+      </section>
+      {Object.values(s.cards).some((c) => c.best < 2) && (
+        <details className="paper course-backup">
+          <summary>Review missed decisions</summary>
+          {course
+            .filter((f) => s.cards[f.id] && s.cards[f.id].best < 2)
+            .map((f) => (
               <button
                 type="button"
-                key={n}
-                aria-pressed={s.dailyGoal === n}
-                onClick={() => update((v) => ({ ...v, dailyGoal: n }))}
+                className="quiet"
+                key={f.id}
+                onClick={() => begin(s, update, f.id)}
               >
-                {n} {n === 1 ? "lesson" : "lessons"}
+                {f.title}
               </button>
             ))}
-          </div>
-          <p>
-            Each chapter mixes new concepts, short cases and hands-on decisions. Checkpoints bring
-            earlier material back into the path.
-          </p>
+        </details>
+      )}
+      <section className="paper study-goal">
+        <h2>Daily target</h2>
+        <div className="goal-buttons">
+          {([1, 3, 5] as const).map((n) => (
+            <button
+              type="button"
+              key={n}
+              aria-pressed={s.dailyGoal === n}
+              onClick={() => update((v) => ({ ...v, dailyGoal: n }))}
+            >
+              {n} {n === 1 ? "lesson" : "lessons"}
+            </button>
+          ))}
+        </div>
+        {at > 0 && (
           <details className="course-list">
-            <summary>View the course outline</summary>
+            <summary>Revisit a completed lesson</summary>
             <ol>
-              {chapters.map((c) => (
-                <li key={c.id}>
-                  <strong>{c.title}</strong>
-                  <small>{c.flights.length} flights</small>
+              {course.slice(0, at).map((f) => (
+                <li key={f.id}>
+                  <button type="button" className="quiet" onClick={() => begin(s, update, f.id)}>
+                    {f.title}
+                  </button>
                 </li>
               ))}
             </ol>
           </details>
-          {at > 0 && (
-            <details className="course-list">
-              <summary>Replay a mastered flight</summary>
-              <ol>
-                {course.slice(0, at).map((f) => (
-                  <li key={f.id}>
-                    <button type="button" className="quiet" onClick={() => begin(s, update, f.id)}>
-                      {flightIndex.get(f.id)! + 1}. {f.title}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-        </aside>
-      </div>
+        )}
+      </section>
       <Readiness s={s} />
       <MemoryPanel s={s} update={update} />
       <StoryMap s={s} />
@@ -427,40 +382,52 @@ const solution = (r: Run, i: number) => {
 function Landing({ r, s, update }: { r: Run } & Props) {
   const b = flightFor(r),
     score = r.answers.filter((a, i) => correctPick(exercise(r, i), a)).length,
-    next = nextBite(s, Date.now()),
-    today = Object.keys(s.days[dayCode(new Date())] ?? {}).length
+    next = nextBite(s, Date.now())
   const landingTitle = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     landingTitle.current?.focus({ preventScroll: true })
   }, [])
   return (
     <section className="paper minute-player landing">
-      <span className="flight-emblem">
-        {score === 2 ? <Trophy size={34} /> : <Flag size={34} />}
-      </span>
-      <p className="kicker">Flight complete</p>
+      <p className="kicker">Practice complete · {score}/2 correct</p>
       <h1 ref={landingTitle} tabIndex={-1}>
-        {score === 2 ? "Perfect flight" : "Try this flight again"}
+        {score === 2 ? "Lesson complete" : "Review the missed decision"}
       </h1>
-      <p>{b.title}</p>
-      <div className="landing-numbers">
-        <div>
-          <strong>{score}/2</strong>
-          <small>Correct</small>
-        </div>
-        <div>
-          <strong>+{r.earned}</strong>
-          <small>XP earned</small>
-        </div>
-      </div>
       <p>
-        {today >= s.dailyGoal
-          ? "Daily goal reached."
-          : today + " of " + s.dailyGoal + " daily lessons complete."}{" "}
-        {score === 2 ? "Both decisions mastered." : "Get both decisions right to advance."}
+        {score === 2
+          ? b.rule
+          : exercise(
+              r,
+              [0, 1].find((i) => !r.answers[i] || !correctPick(exercise(r, i), r.answers[i])) ?? 0
+            ).why}
       </p>
+      <div className="actions">
+        <button
+          type="button"
+          className="primary"
+          onClick={() => {
+            if (frontier(s) === course.length) location.hash = "path"
+            else begin(s, update, next.id)
+          }}
+        >
+          {frontier(s) === course.length ? "View completed path" : "Next minute lesson"}{" "}
+          <ArrowRight size={16} />
+        </button>
+        {isUnlocked(s, r.lesson) && (
+          <button className="quiet" type="button" onClick={() => begin(s, update, r.lesson)}>
+            Retry this lesson
+          </button>
+        )}
+        <a className="quiet" href="#path">
+          Back to path
+        </a>
+      </div>
       <SequenceLabel r={r} s={s} />
-      <LessonPlate key={r.key} flight={b} reveal />
+      <details className="journey-fold">
+        <summary>Revisit the illustrated explanation</summary>
+        <p>{teachingParagraph(b)}</p>
+        <LessonPlate key={r.key} flight={b} reveal />
+      </details>
       <Prediction r={r} />
       {b.category === "Ticketing lab" && <TicketBench r={r} update={update} />}
       {campaignById.get(r.lesson)?.experiment && (
@@ -497,28 +464,6 @@ function Landing({ r, s, update }: { r: Run } & Props) {
             </div>
           )
         })}
-      </div>
-      <div className="actions">
-        <button
-          type="button"
-          className="primary"
-          onClick={() => {
-            if (score === 2 && frontier(s) === course.length) location.hash = "path"
-            else begin(s, update, score === 2 || !isUnlocked(s, r.lesson) ? next.id : r.lesson)
-          }}
-        >
-          {score === 2
-            ? frontier(s) === course.length
-              ? "View earned wings"
-              : "Next minute lesson"
-            : isUnlocked(s, r.lesson)
-              ? "Retry this lesson"
-              : "Continue on the path"}{" "}
-          <ArrowRight size={16} />
-        </button>
-        <a className="quiet" href="#path">
-          Back to path
-        </a>
       </div>
       <Radio
         {...tutorProps(s, r, update)}
@@ -558,9 +503,21 @@ function Landing({ r, s, update }: { r: Run } & Props) {
 export function MinutePlayer({ s, update }: Props) {
   const r = s.run,
     heading = useRef<HTMLHeadingElement>(null),
-    phase = r ? (r.end ?? (r.second ? "second" : r.answers.length ? "feedback" : "first")) : "none"
+    phase = r
+      ? (r.end ??
+        (r.second ? "second" : r.answers.length ? "feedback" : r.practice ? "practice" : "first"))
+      : "none"
   useEffect(() => {
-    if (phase) heading.current?.focus({ preventScroll: true })
+    if (phase === "practice" || phase === "second" || phase === "feedback") {
+      const target = document.getElementById(
+        phase === "feedback" ? "lesson-feedback" : "lesson-question"
+      )
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: "center" })
+    } else if (phase === "first") {
+      window.scrollTo(0, 0)
+      heading.current?.focus({ preventScroll: true })
+    }
   }, [phase])
   if (!r) return <MinutePath s={s} update={update} />
   if (r.end) return <Landing key={r.key} r={r} s={s} update={update} />
@@ -568,29 +525,60 @@ export function MinutePlayer({ s, update }: Props) {
     step = Number(r.second),
     e = exercise(r, step),
     feedback = r.answers.length > step
+  const reading = isReading(b) && !r.practice && !r.answers.length
+  const paragraph = teachingParagraph(b)
+  const parent = biteById.get(b.anchor)
+  function continueReading() {
+    const now = Date.now(),
+      key = crypto.randomUUID(),
+      seed = crypto.getRandomValues(new Uint32Array(1))[0]
+    const done = frontier(finishReading(s, r!.key, now)) === course.length
+    update((v) => {
+      if (v.run?.key !== r!.key) return v
+      const studied = finishReading(v, r!.key, now)
+      if (frontier(studied) === course.length) return { ...studied, run: undefined }
+      return launchFlight(studied, nextBite(studied, now).id, now, key, seed)
+    })
+    if (done) location.hash = "path"
+  }
   return (
     <section className="minute-player paper">
       <div className="player-top">
         <a href="#path" aria-label="Back to lesson path">
           <ArrowLeft size={19} />
         </a>
-        <progress aria-label="Decisions answered" max={2} value={r.answers.length} />
+        {!reading && <progress aria-label="Decisions answered" max={2} value={r.answers.length} />}
       </div>
       <p className="kicker">
-        <Plane size={15} /> {b.title} · {step + 1} of 2
+        Lesson {flightIndex.get(r.lesson)! + 1} ·{" "}
+        {reading ? "Read" : b.lab ? "Experiment" : b.category}
       </p>
-      <SequenceLabel r={r} s={s} />
-      {!step && (
-        <div className="bite-rule">
-          <Layers3 size={20} />
-          <p>{b.rule}</p>
-        </div>
+      {parent && parent.id !== b.id && (
+        <small className="study-connection">Building on {parent.title}</small>
       )}
+      <h1 ref={heading} tabIndex={-1}>
+        {b.title}
+      </h1>
+      {!step && !feedback ? (
+        <p className="study-paragraph">{paragraph}</p>
+      ) : (
+        <details className="journey-fold">
+          <summary>Read the explanation again</summary>
+          <p>{paragraph}</p>
+        </details>
+      )}
+      {reading && b.category === "Field lesson" && paragraph !== b.rule && (
+        <details className="journey-fold">
+          <summary>Technical detail</summary>
+          <p>{b.rule}</p>
+        </details>
+      )}
+      {!reading && <SequenceLabel r={r} s={s} />}
       {r.lesson !== "backstage/memory" && (
         <LessonPlate
           key={r.key}
           flight={b}
-          reveal={!r.variant && ["Concept", "Field lesson", "Walkthrough"].includes(b.category)}
+          reveal={reading}
           onHint={() =>
             update((v) => {
               const current = v.run
@@ -604,93 +592,117 @@ export function MinutePlayer({ s, update }: Props) {
           }
         />
       )}
-      {r.answers[0] && campaignById.get(r.lesson)?.experiment && (
-        <div className="journey-strip">
-          <strong>{r.answers[0][0] === 0 ? "Prediction matched" : "Prediction differed"}</strong>
-          <span>You predicted · {exercise(r, 0).tiles[r.answers[0][0]]}</span>
-          <small>{b.checks[0].why}</small>
-        </div>
-      )}
-      {r.answers[0] && campaignById.get(r.lesson)?.experiment && (
-        <ExperimentTrace kind={campaignById.get(r.lesson)!.experiment!} revised={false} />
-      )}
-      {r.answers[0] && <Prediction r={r} />}
-      {b.lab && r.answers[0] && <Readout result={b.lab.observe(r.answers[0][0])} />}
-      <small className="exercise-label">
-        {b.category === "Ticketing lab" && !step
-          ? "Campaign decision"
-          : b.lab && !step
-            ? "Experiment · select and run"
-            : e.kind === "pick"
-              ? "Choose one"
-              : e.kind === "match"
-                ? "Match the pairs"
-                : "Tap in order"}
-      </small>
-      <h1 tabIndex={-1} ref={heading}>
-        {e.prompt}
-      </h1>
-      {b.category === "Ticketing lab" && <TicketBench r={r} update={update} />}
-      {!feedback && (
-        <details className="journey-fold">
-          <summary>Explain your reasoning</summary>
-          <label>
-            Which constraint decided it?
-            <textarea
-              value={r.thought ?? ""}
-              maxLength={600}
-              onChange={(ev) => {
-                const thought = ev.target.value
-                update((v) => (v.run?.key === r.key ? { ...v, run: { ...v.run, thought } } : v))
-              }}
-            />
-          </label>
-        </details>
-      )}
-      {feedback ? (
-        <div className="bite-feedback" role="status">
-          <div>
-            {correctPick(e, r.answers[step]) ? <Check /> : <RotateCcw />}
-            <strong>{correctPick(e, r.answers[step]) ? "Correct" : "Remember this"}</strong>
-          </div>
-          <b>{solution(r, step)}</b>
-          <p>{e.why}</p>
+      {reading && (
+        <div className="actions study-controls">
+          <button className="primary" type="button" onClick={continueReading}>
+            Continue reading <ArrowRight size={16} />
+          </button>
           <button
+            className="quiet"
             type="button"
-            className="primary"
-            onClick={() => update((v) => advance(v, r.key, Date.now()))}
+            onClick={() =>
+              update((v) =>
+                v.run?.key === r.key ? { ...v, run: { ...v.run, practice: true } } : v
+              )
+            }
           >
-            Next decision <ArrowRight size={16} />
+            Check my understanding
           </button>
         </div>
-      ) : b.category === "Ticketing lab" &&
-        (step === 0 ||
-          (r.lesson === "backstage/crossover" && r.bench?.cursor !== 40)) ? null : b.lab &&
-        step === 0 ? (
-        <Instrument
-          lab={b.lab}
-          order={tileOrder(r, 0)}
-          submit={(i, guess) =>
-            update((v) =>
-              v.run?.key === r.key
-                ? respond(
-                    { ...v, run: { ...v.run, forecast: { choice: i, guess } } },
-                    r.key,
-                    0,
-                    [i],
-                    Date.now()
-                  )
-                : v
-            )
-          }
-        />
-      ) : (
-        <Answers
-          key={r.key + "-" + step}
-          r={r}
-          step={step}
-          submit={(a) => update((v) => respond(v, r.key, step, a, Date.now()))}
-        />
+      )}
+      {!reading && (
+        <>
+          {r.answers[0] && campaignById.get(r.lesson)?.experiment && (
+            <div className="journey-strip">
+              <strong>
+                {r.answers[0][0] === 0 ? "Prediction matched" : "Prediction differed"}
+              </strong>
+              <span>You predicted · {exercise(r, 0).tiles[r.answers[0][0]]}</span>
+              <small>{b.checks[0].why}</small>
+            </div>
+          )}
+          {r.answers[0] && campaignById.get(r.lesson)?.experiment && (
+            <ExperimentTrace kind={campaignById.get(r.lesson)!.experiment!} revised={false} />
+          )}
+          {r.answers[0] && <Prediction r={r} />}
+          {b.lab && r.answers[0] && <Readout result={b.lab.observe(r.answers[0][0])} />}
+          <small className="exercise-label">
+            {b.category === "Ticketing lab" && !step
+              ? "Campaign decision"
+              : b.lab && !step
+                ? "Experiment · select and run"
+                : e.kind === "pick"
+                  ? "Choose one"
+                  : e.kind === "match"
+                    ? "Match the pairs"
+                    : "Tap in order"}
+          </small>
+          <h2 className="study-question" id="lesson-question" tabIndex={-1}>
+            {e.prompt}
+          </h2>
+          {b.category === "Ticketing lab" && <TicketBench r={r} update={update} />}
+          {feedback ? (
+            <div className="bite-feedback" role="status" id="lesson-feedback" tabIndex={-1}>
+              <div>
+                {correctPick(e, r.answers[step]) ? <Check /> : <RotateCcw />}
+                <strong>{correctPick(e, r.answers[step]) ? "Correct" : "Remember this"}</strong>
+              </div>
+              <b>{solution(r, step)}</b>
+              <p>{e.why}</p>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => update((v) => advance(v, r.key, Date.now()))}
+              >
+                Next decision <ArrowRight size={16} />
+              </button>
+            </div>
+          ) : b.category === "Ticketing lab" &&
+            (step === 0 ||
+              (r.lesson === "backstage/crossover" && r.bench?.cursor !== 40)) ? null : b.lab &&
+            step === 0 ? (
+            <Instrument
+              lab={b.lab}
+              order={tileOrder(r, 0)}
+              submit={(i, guess) =>
+                update((v) =>
+                  v.run?.key === r.key
+                    ? respond(
+                        { ...v, run: { ...v.run, forecast: { choice: i, guess } } },
+                        r.key,
+                        0,
+                        [i],
+                        Date.now()
+                      )
+                    : v
+                )
+              }
+            />
+          ) : (
+            <Answers
+              key={r.key + "-" + step}
+              r={r}
+              step={step}
+              submit={(a) => update((v) => respond(v, r.key, step, a, Date.now()))}
+            />
+          )}
+          {!feedback && (
+            <details className="journey-fold">
+              <summary>Explain your reasoning</summary>
+              <label>
+                Which constraint decided it?
+                <textarea
+                  value={r.thought ?? ""}
+                  maxLength={600}
+                  onChange={(ev) => {
+                    const thought = ev.target.value
+                    update((v) => (v.run?.key === r.key ? { ...v, run: { ...v.run, thought } } : v))
+                  }}
+                />
+              </label>
+            </details>
+          )}
+        </>
       )}
       <Radio
         {...tutorProps(s, r, update)}

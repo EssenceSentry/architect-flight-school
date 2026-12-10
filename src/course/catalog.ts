@@ -94,10 +94,13 @@ function add(f: Flight) {
 }
 for (const [unitIndex, t] of units.entries()) {
   const unitLessons = originals.filter((l) => l.id.split("/")[0] === t.id)
+  const laterWiring: Flight[] = []
   for (const [i, base] of unitLessons.entries()) {
+    const revisit = laterWiring.shift()
     const source = t.lessons[i].source,
       anchor = base.id
     add({ ...base, anchor, source, category: "Concept" })
+    for (const f of technicalFlights(anchor, t.lessons[i].body, source)) add(f)
     for (const q of t.questions.filter((q) => q.lesson === i)) {
       const r = cases.get(q.id)
       if (!r) throw Error("Missing scenario " + q.id)
@@ -118,10 +121,13 @@ for (const [unitIndex, t] of units.entries()) {
       const prefix = b.id.split("/").slice(1).join("/") + "/"
       sims.filter((x) => x.id.startsWith("sim/" + prefix)).forEach(add)
     }
-    for (const f of [...net, ...math, ...desks].filter((l) => l.anchor === anchor)) add(f)
-    for (const f of technicalFlights(anchor, t.lessons[i].body, source)) add(f)
+    for (const f of [...net, ...math, ...desks].filter((l) => l.anchor === anchor)) {
+      if (f.id.startsWith("wire/") && !f.id.endsWith("/0")) laterWiring.push(f)
+      else add(f)
+    }
     for (const f of serviceFlights.filter((f) => f.anchor === anchor)) add(f)
     for (const f of additions.filter((f) => (f.position ?? f.anchor) === anchor)) add(f)
+    if (revisit) add(revisit)
     if (i === 2)
       add({
         id: "review/" + t.id,
@@ -133,6 +139,7 @@ for (const [unitIndex, t] of units.entries()) {
         checks: base.checks,
       })
   }
+  laterWiring.forEach(add)
   const earlier = units[Math.max(0, unitIndex - 2)]
   const prior = originals.find((l) => l.id === earlier.id + "/0")!
   const current = unitLessons[unitLessons.length - 1]

@@ -90,3 +90,8 @@ export function guided(
     ],
   }
 }
+
+export const isReading = (f: Flight) =>
+  ["Concept", "Field lesson", "Walkthrough", "Service decision", "Tradeoff", "Case"].includes(
+    f.category
+  )

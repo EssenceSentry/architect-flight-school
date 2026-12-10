@@ -7,125 +7,125 @@ The 683-lesson path was compared with the December 9, 2026 AWS guide. The skill 
 | Skill | Required field lessons |
 | --- | --- |
 | [Domain 1](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html) | |
-| 1.1.1 | 8. Choose the delivery contract first · 9. Replayable stream with idempotent consumers |
-| 1.1.2 | 14. Externalize state from request handlers |
-| 1.1.3 | 19. Replayable streaming pipeline |
-| 1.1.4 | 27. Durable workflow owner |
-| 1.1.5 | 31. Classic cross-account send · 32. Classic filtering and fan-out |
-| 1.1.6 | 35. Orchestrator vs capacity |
-| 1.1.7 | 40. Service network choice across VPCs |
-| 1.1.8 | 44. Digest releases and safe cleanup |
-| 1.1.9 | 64. Lambda and queue scaling choices |
-| 1.1.10 | 69. Protocol and contract selection |
-| 1.1.11 | 74. Edge logic selection |
-| 1.1.12 | 77. Keep WebSocket state external |
+| 1.1.1 | 2. Choose the delivery contract first · 3. Replayable stream with idempotent consumers |
+| 1.1.2 | 10. Externalize state from request handlers |
+| 1.1.3 | 16. Replayable streaming pipeline |
+| 1.1.4 | 24. Durable workflow owner |
+| 1.1.5 | 30. Classic cross-account send · 31. Classic filtering and fan-out |
+| 1.1.6 | 34. Orchestrator vs capacity |
+| 1.1.7 | 39. Service network choice across VPCs |
+| 1.1.8 | 43. Digest releases and safe cleanup |
+| 1.1.9 | 46. Lambda and queue scaling choices |
+| 1.1.10 | 68. Protocol and contract selection |
+| 1.1.11 | 73. Edge logic selection |
+| 1.1.12 | 76. Keep WebSocket state external |
 | 1.1.13 | 79. Scope every tenant read · 80. Separate tenant keys from authorization |
-| 1.2.1 | 85. Scope access at the application boundary · 86. Cross-Region policy alignment |
-| 1.2.2 | 89. Constrain tool access |
-| 1.2.3 | 92. Inference mode selection |
-| 1.2.4 | 105. Parse and Filter Retrieval · 106. Managed Versus Customer-Controlled Knowledge Base |
-| 1.3.1 | 114. Survive a physical site outage · 115. Diversify paths and validate both performance and security |
-| 1.3.2 | 119. Copy job versus file protocol |
-| 1.3.3 | 124. Wrap at boundary |
-| 1.3.4 | 131. Forward DNS in the right direction |
-| 1.3.5 | 134. Place infrastructure where the constraint lives |
-| 1.4.1 | 143. Direct vs transitive private connectivity |
-| 1.4.2 | 149. Allocate address space for growth |
-| 1.4.3 | 156. Choose the right control layer for HTTP and packet filtering · 157. Place each control where it can enforce policy |
-| 1.4.4 | 163. IPv6 Separate Forwarding Path |
-| 1.4.5 | 166. Choose DNS routing or static entry |
-| 1.5.1 | 172. Open data table contract on S3 |
-| 1.5.2 | 176. Kafka to MSK or Redshift |
-| 1.5.3 | 181. Choose storage by access semantics · 182. Access Pattern First |
-| 1.5.4 | 189. Choose the right HA tier · 190. Pick the right global failover pattern |
-| 1.5.5 | 194. Storage interface and workload fit |
-| 1.5.6 | 199. Cache choice and safe key design |
-| 1.5.7 | 203. Governed sharing vs controlled collaboration |
+| 1.2.1 | 83. Scope access at the application boundary · 84. Cross-Region policy alignment |
+| 1.2.2 | 88. Constrain tool access |
+| 1.2.3 | 91. Inference mode selection |
+| 1.2.4 | 96. Parse and Filter Retrieval · 97. Managed Versus Customer-Controlled Knowledge Base |
+| 1.3.1 | 109. Survive a physical site outage · 110. Diversify paths and validate both performance and security |
+| 1.3.2 | 115. Copy job versus file protocol |
+| 1.3.3 | 121. Wrap at boundary |
+| 1.3.4 | 128. Forward DNS in the right direction |
+| 1.3.5 | 133. Place infrastructure where the constraint lives |
+| 1.4.1 | 138. Direct vs transitive private connectivity |
+| 1.4.2 | 145. Allocate address space for growth |
+| 1.4.3 | 149. Choose the right control layer for HTTP and packet filtering · 150. Place each control where it can enforce policy |
+| 1.4.4 | 159. IPv6 Separate Forwarding Path |
+| 1.4.5 | 163. Choose DNS routing or static entry |
+| 1.5.1 | 170. Open data table contract on S3 |
+| 1.5.2 | 175. Kafka to MSK or Redshift |
+| 1.5.3 | 180. Choose storage by access semantics · 181. Access Pattern First |
+| 1.5.4 | 188. Choose the right HA tier · 189. Pick the right global failover pattern |
+| 1.5.5 | 193. Storage interface and workload fit |
+| 1.5.6 | 198. Cache choice and safe key design |
+| 1.5.7 | 202. Governed sharing vs controlled collaboration |
 | [Domain 2](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html) | |
-| 2.1.1 | 208. Workforce federation roles · 209. OIDC trust controls |
-| 2.1.2 | 215. Separate user and pod identities |
-| 2.1.3 | 220. Cross-account delegated access controls · 221. ABAC tag protection |
-| 2.1.4 | 234. Build the data perimeter · 235. Verify private app access |
-| 2.1.5 | 239. External Workload Sessions |
-| 2.2.1 | 251. Rotate key material and control its use · 252. Rotate KMS Key Material Safely |
-| 2.2.2 | 255. Map required TLS hops · 256. Enforce TLS 1.3 and backend identity |
-| 2.2.3 | 261. Dedicated HSM boundary |
-| 2.2.4 | 265. Separate signing from key establishment |
-| 2.3.1 | 269. Landing zone account governance |
-| 2.3.2 | 273. Centralize API and compliance evidence · 274. Bedrock evidence and logging destinations |
-| 2.3.3 | 279. Transit Gateway sharing and control |
-| 2.3.4 | 285. Set permissions ceilings |
-| 2.3.5 | 288. Continuous drift detection |
-| 2.3.6 | 291. Patch plan by asset type |
+| 2.1.1 | 207. Workforce federation roles · 208. OIDC trust controls |
+| 2.1.2 | 213. Separate user and pod identities |
+| 2.1.3 | 218. Cross-account delegated access controls · 219. ABAC tag protection |
+| 2.1.4 | 226. Build the data perimeter · 227. Verify private app access |
+| 2.1.5 | 238. External Workload Sessions |
+| 2.2.1 | 242. Rotate key material and control its use · 243. Rotate KMS Key Material Safely |
+| 2.2.2 | 254. Map required TLS hops · 255. Enforce TLS 1.3 and backend identity |
+| 2.2.3 | 260. Dedicated HSM boundary |
+| 2.2.4 | 264. Separate signing from key establishment |
+| 2.3.1 | 268. Landing zone account governance |
+| 2.3.2 | 272. Centralize API and compliance evidence · 273. Bedrock evidence and logging destinations |
+| 2.3.3 | 278. Transit Gateway sharing and control |
+| 2.3.4 | 283. Set permissions ceilings |
+| 2.3.5 | 287. Continuous drift detection |
+| 2.3.6 | 290. Patch plan by asset type |
 | 2.4.1 | 294. Data controls by objective |
-| 2.4.2 | 297. Scope and recovery boundary |
-| 2.4.3 | 301. Reconstruct Regulated Activity in AWS · 302. Reconstruct an approval decision |
-| 2.4.4 | 307. Place data and constrain transfer paths |
-| 2.4.5 | 311. Own-Control Evidence Collection |
-| 2.4.6 | 314. Threat model and validation |
-| 2.5.1 | 320. Bedrock content control points |
-| 2.5.2 | 324. Separate identity and authority |
-| 2.5.3 | 327. Human approval gate |
+| 2.4.2 | 296. Scope and recovery boundary |
+| 2.4.3 | 299. Reconstruct Regulated Activity in AWS · 300. Reconstruct an approval decision |
+| 2.4.4 | 306. Place data and constrain transfer paths |
+| 2.4.5 | 309. Own-Control Evidence Collection |
+| 2.4.6 | 313. Threat model and validation |
+| 2.5.1 | 317. Bedrock content control points |
+| 2.5.2 | 322. Separate identity and authority |
+| 2.5.3 | 326. Human approval gate |
 | [Domain 3](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html) | |
-| 3.1.1 | 334. Baseline and serve the tail · 335. Commit on the durable floor · 336. Capacity versus billing coverage |
-| 3.1.2 | 342. Standard vs Express choice · 344. Lambda Benchmarking Decisions · 345. Benchmark Lambda and Graviton on completed work |
-| 3.1.3 | 349. Validate scaling candidates · 350. Protect baseline and overflow |
-| 3.1.4 | 354. Choose the right Bedrock tier · 356. SageMaker hosting mode choice · 358. Bedrock prompt caching decisions · 359. Price repeated prompt prefixes |
-| 3.2.1 | 377. Separate cache and origin roles · 378. Shield and failover decisions |
-| 3.2.2 | 383. Count every billed boundary · 384. Preserve useful cross-AZ paths |
-| 3.2.3 | 387. Scope and cost planning for replication · 392. Price global writes · 393. DynamoDB replica cost vs backup tradeoff |
-| 3.2.4 | 396. Routed connectivity or private service access · 397. Centralized inspection cost tradeoff |
-| 3.2.5 | 402. Keep the index local · 403. Route inference while keeping the surrounding stack in place |
-| 3.3.1 | 407. Define billing keys first · 408. Activate and measure cost tags |
-| 3.3.2 | 412. Choose the billing view for interactive analysis · 413. Use amortized effective cost |
-| 3.3.3 | 417. Normalize tag values and enforce keys · 418. Detect tag drift |
-| 3.3.4 | 422. Shared spend split · 423. Split parent cost safely · 425. Shared inference cost attribution |
-| 3.3.5 | 428. Set an alert for the right question · 429. Contain spend at the right layer |
-| 3.4.1 | 434. Tiering and recovery choices · 436. EFS cold-file tiering decisions |
-| 3.4.2 | 439. Separate storage and performance sizing · 440. Provision only needed extras on gp3 |
-| 3.4.3 | 445. Database Cost Commit Choices · 446. Calculate an Aurora pricing change · 449. Choose DynamoDB capacity mode |
-| 3.4.4 | 453. Backup retention and copies · 454. Archive choice versus frequency |
-| 3.4.5 | 458. Control telemetry cost upstream · 459. Retention and archive tiers |
+| 3.1.1 | 331. Baseline and serve the tail · 332. Commit on the durable floor · 333. Capacity versus billing coverage |
+| 3.1.2 | 341. Standard vs Express choice · 344. Lambda Benchmarking Decisions · 345. Benchmark Lambda and Graviton on completed work |
+| 3.1.3 | 348. Validate scaling candidates · 349. Protect baseline and overflow |
+| 3.1.4 | 353. Choose the right Bedrock tier · 356. SageMaker hosting mode choice · 358. Bedrock prompt caching decisions · 359. Price repeated prompt prefixes |
+| 3.2.1 | 362. Separate cache and origin roles · 363. Shield and failover decisions |
+| 3.2.2 | 381. Count every billed boundary · 382. Preserve useful cross-AZ paths |
+| 3.2.3 | 386. Scope and cost planning for replication · 391. Price global writes · 392. DynamoDB replica cost vs backup tradeoff |
+| 3.2.4 | 395. Routed connectivity or private service access · 396. Centralized inspection cost tradeoff |
+| 3.2.5 | 401. Keep the index local · 402. Route inference while keeping the surrounding stack in place |
+| 3.3.1 | 406. Define billing keys first · 407. Activate and measure cost tags |
+| 3.3.2 | 410. Choose the billing view for interactive analysis · 411. Use amortized effective cost |
+| 3.3.3 | 416. Normalize tag values and enforce keys · 417. Detect tag drift |
+| 3.3.4 | 421. Shared spend split · 422. Split parent cost safely · 425. Shared inference cost attribution |
+| 3.3.5 | 427. Set an alert for the right question · 428. Contain spend at the right layer |
+| 3.4.1 | 433. Tiering and recovery choices · 436. EFS cold-file tiering decisions |
+| 3.4.2 | 438. Separate storage and performance sizing · 439. Provision only needed extras on gp3 |
+| 3.4.3 | 443. Database Cost Commit Choices · 444. Calculate an Aurora pricing change · 449. Choose DynamoDB capacity mode |
+| 3.4.4 | 451. Backup retention and copies · 452. Archive choice versus frequency |
+| 3.4.5 | 457. Control telemetry cost upstream · 458. Retention and archive tiers |
 | [Domain 4](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html) | |
-| 4.1.1 | 463. Find a migration wave boundary · 464. Map workloads before waves |
-| 4.1.2 | 468. Rehearse a server rehost · 469. AWS MGN Production Cutover and Rollback |
-| 4.1.3 | 489. Keep changes during database migration · 490. Cutover and Replication Planning for Database Migration · 496. DataSync file migration sequencing |
-| 4.1.4 | 500. Replatform with minimal compatibility changes · 501. Lambda fit for bounded handlers |
-| 4.1.5 | 505. Incremental Route Strangler · 506. Event-Driven Serverless with Retries |
-| 4.1.6 | 509. Inventory-first modernization · 510. Behavioral parity validation |
-| 4.2.1 | 515. Recovery Objective Choice · 516. Recovery Architecture Selection |
-| 4.2.2 | 520. Rehearse replicated server recovery · 521. Continuous replication cutover and failback |
-| 4.2.3 | 525. Executable recovery planning |
-| 4.2.4 | 540. Switch the writer safely · 541. Regional Failover and Write Promotion |
-| 4.2.5 | 544. Time recovery at the user boundary · 545. Measure Recovery and Verify Return Path |
-| 4.2.6 | 548. Recover the whole container workload · 549. Active-active recovery inputs |
-| 4.3.1 | 554. Centralize backup policy · 555. Separate recovery permissions |
-| 4.3.2 | 558. Customer-visible failover timing |
-| 4.3.3 | 562. Zone health and failover · 563. Queue retry protection |
-| 4.3.4 | 568. S3 Object Lock retention choice · 569. Recovery-point lock and restore readiness |
-| 4.3.5 | 573. Set a fault experiment’s boundary · 574. Interpret the fault experiment |
+| 4.1.1 | 462. Find a migration wave boundary · 463. Map workloads before waves |
+| 4.1.2 | 467. Rehearse a server rehost · 468. AWS MGN Production Cutover and Rollback |
+| 4.1.3 | 473. Keep changes during database migration · 474. Cutover and Replication Planning for Database Migration · 495. DataSync file migration sequencing |
+| 4.1.4 | 499. Replatform with minimal compatibility changes · 500. Lambda fit for bounded handlers |
+| 4.1.5 | 504. Incremental Route Strangler · 505. Event-Driven Serverless with Retries |
+| 4.1.6 | 508. Inventory-first modernization · 509. Behavioral parity validation |
+| 4.2.1 | 513. Recovery Objective Choice · 514. Recovery Architecture Selection |
+| 4.2.2 | 519. Rehearse replicated server recovery · 520. Continuous replication cutover and failback |
+| 4.2.3 | 524. Executable recovery planning |
+| 4.2.4 | 529. Switch the writer safely · 530. Regional Failover and Write Promotion |
+| 4.2.5 | 543. Time recovery at the user boundary · 544. Measure Recovery and Verify Return Path |
+| 4.2.6 | 547. Recover the whole container workload · 548. Active-active recovery inputs |
+| 4.3.1 | 552. Centralize backup policy · 553. Separate recovery permissions |
+| 4.3.2 | 557. Customer-visible failover timing |
+| 4.3.3 | 560. Zone health and failover · 561. Queue retry protection |
+| 4.3.4 | 566. S3 Object Lock retention choice · 567. Recovery-point lock and restore readiness |
+| 4.3.5 | 572. Set a fault experiment’s boundary · 573. Interpret the fault experiment |
 | [Domain 5](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html) | |
-| 5.1.1 | 579. Synthesize and review changes |
-| 5.1.2 | 585. Intercept a noncompliant deployment · 586. Lesson: Reconcile templates before deployment and after drift |
-| 5.1.3 | 591. Keep credentials out of templates |
-| 5.1.4 | 596. StackSet rollout controls |
-| 5.2.1 | 600. Promote one tested revision |
-| 5.2.2 | 604. Scan and Sign Release Gate |
-| 5.2.3 | 608. Delegate least-privilege deployment |
-| 5.2.4 | 614. Versioned AI evaluation baseline |
-| 5.2.5 | 631. Traffic risk control choices |
-| 5.3.1 | 637. Telemetry correlation basics |
-| 5.3.2 | 641. Find the hidden container |
-| 5.3.3 | 644. Cross-account log streaming to cheap archive |
-| 5.3.4 | 648. Metric alarm handling |
-| 5.3.5 | 651. Inference monitoring and agent behavior |
-| 5.3.6 | 654. Scripted vs real-user monitoring |
-| 5.3.7 | 658. SLO burn-rate alarm |
-| 5.4.1 | 662. Plan peak and failover headroom |
-| 5.4.2 | 665. Failure spread controls |
-| 5.4.3 | 668. Demand-Signal Scaling Choices |
-| 5.4.4 | 672. Match health signal to failure |
-| 5.4.5 | 677. Incident Checklist Automation |
+| 5.1.1 | 578. Synthesize and review changes |
+| 5.1.2 | 583. Intercept a noncompliant deployment · 584. Lesson: Reconcile templates before deployment and after drift |
+| 5.1.3 | 589. Keep credentials out of templates |
+| 5.1.4 | 595. StackSet rollout controls |
+| 5.2.1 | 599. Promote one tested revision |
+| 5.2.2 | 603. Scan and Sign Release Gate |
+| 5.2.3 | 607. Delegate least-privilege deployment |
+| 5.2.4 | 613. Versioned AI evaluation baseline |
+| 5.2.5 | 616. Traffic risk control choices |
+| 5.3.1 | 636. Telemetry correlation basics |
+| 5.3.2 | 640. Find the hidden container |
+| 5.3.3 | 643. Cross-account log streaming to cheap archive |
+| 5.3.4 | 647. Metric alarm handling |
+| 5.3.5 | 650. Inference monitoring and agent behavior |
+| 5.3.6 | 653. Scripted vs real-user monitoring |
+| 5.3.7 | 656. SLO burn-rate alarm |
+| 5.4.1 | 661. Plan peak and failover headroom |
+| 5.4.2 | 664. Failure spread controls |
+| 5.4.3 | 667. Demand-Signal Scaling Choices |
+| 5.4.4 | 671. Match health signal to failure |
+| 5.4.5 | 675. Incident Checklist Automation |
 
 ## In-scope services and features
 
@@ -134,8 +134,8 @@ The 105 entries follow the [AWS service list](https://docs.aws.amazon.com/aws-ce
 | Service or feature | Required decision |
 | --- | --- |
 | Amazon AppFlow | 178. Import SaaS data or react to events? |
-| Amazon Athena | 20. Query files or manage a Spark job? |
-| Amazon EMR | 20. Query files or manage a Spark job? |
+| Amazon Athena | 18. Query files or manage a Spark job? |
+| Amazon EMR | 18. Query files or manage a Spark job? |
 | Amazon Kinesis Data Streams | 177. Which stream contract is fixed? |
 | Amazon Managed Streaming for Apache Kafka (Amazon MSK) | 177. Which stream contract is fixed? |
 | Amazon OpenSearch Service | 183. Search results or management dashboards? |
@@ -145,10 +145,10 @@ The 105 entries follow the [AWS service list](https://docs.aws.amazon.com/aws-ce
 | AWS Glue | 173. Catalog or govern the lake? |
 | AWS Lake Formation | 173. Catalog or govern the lake? |
 | Amazon EventBridge | 178. Import SaaS data or react to events? |
-| Amazon MQ | 125. Preserve a protocol or a workflow? |
-| Amazon SNS | 10. Fan out, then buffer |
-| Amazon SQS | 10. Fan out, then buffer |
-| AWS Step Functions | 125. Preserve a protocol or a workflow? |
+| Amazon MQ | 123. Preserve a protocol or a workflow? |
+| Amazon SNS | 7. Fan out, then buffer |
+| Amazon SQS | 7. Fan out, then buffer |
+| AWS Step Functions | 123. Preserve a protocol or a workflow? |
 | AWS Budgets | 430. Forecast overspend or investigate it? |
 | AWS Cost and Usage Report | 414. Allocate charges from billing records |
 | AWS Cost Categories | 414. Allocate charges from billing records |
@@ -195,25 +195,25 @@ The 105 entries follow the [AWS service list](https://docs.aws.amazon.com/aws-ce
 | Service Quotas | 351. Rightsize or request more quota? |
 | AWS Systems Manager | 587. Detect configuration drift and remediate it |
 | AWS Transform MGN (previously known as AWS Application Migration Service) | 470. Move servers or modernize a portfolio? |
-| AWS Data Transfer Terminal | 120. Move a large dataset into AWS |
+| AWS Data Transfer Terminal | 117. Move a large dataset into AWS |
 | AWS DMS | 491. Convert database objects or move rows? |
-| AWS DataSync | 120. Move a large dataset into AWS |
+| AWS DataSync | 117. Move a large dataset into AWS |
 | AWS SCT | 491. Convert database objects or move rows? |
-| AWS Storage Gateway | 121. Mount a file share or accept SFTP? |
-| AWS Transfer Family | 121. Mount a file share or accept SFTP? |
+| AWS Storage Gateway | 118. Mount a file share or accept SFTP? |
+| AWS Transfer Family | 118. Mount a file share or accept SFTP? |
 | AWS Transform | 470. Move servers or modernize a portfolio? |
 | Amazon API Gateway | 41. Expose an API or connect internal services? |
-| Amazon CloudFront | 167. Cache content or route new TCP connections? |
+| Amazon CloudFront | 165. Cache content or route new TCP connections? |
 | Amazon Route 53 | 70. Resolve the name or distribute its connections? |
-| Amazon VPC | 158. Place the network and its inspection points |
+| Amazon VPC | 154. Place the network and its inspection points |
 | Amazon VPC Lattice | 41. Expose an API or connect internal services? |
-| AWS Cloud WAN | 144. Connect a whole network or expose one service? |
-| AWS Direct Connect | 116. Dedicated path or encrypted tunnel? |
-| AWS Global Accelerator | 167. Cache content or route new TCP connections? |
-| AWS Network Firewall | 158. Place the network and its inspection points |
-| AWS PrivateLink | 144. Connect a whole network or expose one service? |
+| AWS Cloud WAN | 141. Connect a whole network or expose one service? |
+| AWS Direct Connect | 113. Dedicated path or encrypted tunnel? |
+| AWS Global Accelerator | 165. Cache content or route new TCP connections? |
+| AWS Network Firewall | 154. Place the network and its inspection points |
+| AWS PrivateLink | 141. Connect a whole network or expose one service? |
 | AWS Transit Gateway | 280. Share an existing network resource |
-| AWS VPN | 116. Dedicated path or encrypted tunnel? |
+| AWS VPN | 113. Dedicated path or encrypted tunnel? |
 | Elastic Load Balancing (ELB) | 70. Resolve the name or distribute its connections? |
 | Amazon Cognito | 216. Authenticate a user, then authorize an action |
 | Amazon GuardDuty | 276. Find a threat or centralize security data? |
@@ -227,9 +227,9 @@ The 105 entries follow the [AWS service list](https://docs.aws.amazon.com/aws-ce
 | AWS KMS | 592. Protect a key or rotate a database password? |
 | AWS Secrets Manager | 592. Protect a key or rotate a database password? |
 | AWS Security Hub | 236. Verify a user’s device or aggregate findings? |
-| AWS Shield | 159. Protect a public application at the right layer |
+| AWS Shield | 155. Protect a public application at the right layer |
 | AWS Verified Access | 236. Verify a user’s device or aggregate findings? |
-| AWS WAF | 159. Protect a public application at the right layer |
+| AWS WAF | 155. Protect a public application at the right layer |
 | Amazon Data Lifecycle Manager | 455. Manage snapshot lifecycle or govern diverse backups? |
 | Amazon EBS | 195. Mount the right storage interface |
 | Amazon EFS | 195. Mount the right storage interface |

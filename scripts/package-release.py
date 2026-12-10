@@ -25,19 +25,20 @@ for edition in ("pwa", "classroom"):
     target = out / f"architect-flight-school-{edition}.zip"
     with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as archive:
         prefix = "" if edition == "pwa" else "architect-flight-school/"
-        archive.write(web_shell, prefix + shell)
+        html = ((built / "pages.html") if edition == "pwa" else web_shell).read_bytes()
+        archive.writestr(prefix + shell, html)
         for name in [*packs, *assets]:
             archive.write(built / name, prefix + name)
         if edition == "pwa":
-            archive.write(web_shell, "index.html")
+            archive.writestr("index.html", html)
         else:
             archive.write(built / "server/study-schema.mjs", prefix + "dist/server/study-schema.mjs")
             for name in ("README.md", "docs/exam-coverage.md", "public/infographics/1.1--0.webp", "Start Flight School.command",
-                         "Start Mobile Classroom.command", "server/classroom.mjs", "server/mobile.mjs"):
+                         "Start Mobile Classroom.command", "server/classroom.mjs", "server/mobile.mjs", "server/tutor-protocol.json"):
                 archive.write(root / name, prefix + name)
     with ZipFile(target) as archive:
         assert archive.testzip() is None
-        assert archive.read(prefix + shell) == web_shell.read_bytes()
+        assert archive.read(prefix + shell) == html
         for name in packs:
             assert archive.read(prefix + name) == (built / name).read_bytes()
         if edition == "classroom":

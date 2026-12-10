@@ -203,7 +203,7 @@ try {
       await btn(interviewQuestions[1]).click()
       await second()
       assert.equal((await state()).run.answers[0][0], 1)
-      await page.getByRole("heading", { name: "Try this flight again" }).waitFor()
+      await page.getByRole("heading", { name: "Review the missed decision" }).waitFor()
       assert.equal(requests.length, count + 1)
       await launch("rewind")
       const slider = page.getByRole("slider")
@@ -230,7 +230,7 @@ try {
       for (const node of routeNodes) await btn(node).click()
       await btn("Trace my request").click()
       await second()
-      await page.getByRole("heading", { name: "Perfect flight" }).waitFor()
+      await page.getByRole("heading", { name: "Lesson complete" }).waitFor()
       for (const [slug, d] of Object.entries(artifacts)) {
         await launch(slug)
         const lines = page.locator(".bench-document button")
@@ -248,7 +248,7 @@ try {
         await btn("Retry this lesson").click()
         await lines.nth(d.decisive).click()
         await second()
-        await page.getByRole("heading", { name: "Perfect flight" }).waitFor()
+        await page.getByRole("heading", { name: "Lesson complete" }).waitFor()
         await fits()
       }
       await launch("crossover")
@@ -270,14 +270,14 @@ try {
         await page.locator(".ticket-bench").screenshot({ path: "checks/backstage-cost-iphone.png" })
       }
       await btn("Reserved fleet").click()
-      await page.getByRole("heading", { name: "Perfect flight" }).waitFor()
+      await page.getByRole("heading", { name: "Lesson complete" }).waitFor()
       await launch("review")
       await btn("Median API latency").click()
       await second()
       await btn("Retry this lesson").click()
       await btn("Inter-AZ bytes on the inspected paths").click()
       await second()
-      await page.getByRole("heading", { name: "Perfect flight" }).waitFor()
+      await page.getByRole("heading", { name: "Lesson complete" }).waitFor()
       let saved, carry
       for (const [stage, slug] of cutoverSlugs.entries()) {
         const boot = prefix(id(slug))

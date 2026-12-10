@@ -1,0 +1,53 @@
+.study-next,
+.study-outline,
+.study-goal {
+  max-width: 48rem;
+  margin: 1rem auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.study-next h2,
+.study-outline h2,
+.study-goal h2 {
+  margin: 0.35rem 0;
+}
+.study-next p,
+.study-paragraph {
+  line-height: 1.62;
+  max-width: 64ch;
+}
+.study-next progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin: 1rem 0 0.25rem;
+}
+.study-outline ol {
+  padding: 0;
+  list-style: none;
+}
+.study-outline li {
+  padding: 0.4rem 0;
+}
+.study-outline li > span,
+.study-connection,
+.study-next small {
+  color: var(--ink-2);
+}
+.study-paragraph {
+  font-size: var(--text-base);
+  margin: 0.7rem 0 1rem;
+}
+.study-controls {
+  margin: 0.7rem 0 1rem;
+}
+.study-question {
+  margin: 0.55rem 0 1rem;
+  line-height: 1.25;
+}
+.study-connection {
+  display: block;
+  margin-top: 0.35rem;
+}
+.study-goal .goal-buttons {
+  margin-top: 0.75rem;
+}

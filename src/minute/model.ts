@@ -1,4 +1,5 @@
 import { course, examples, flightById, flightIndex, variantById } from "../course/catalog"
+import { isReading } from "../course/types"
 import {
   type Cutover,
   cutoverSlugs,
@@ -50,6 +51,7 @@ export type Receipt = {
 }
 export type Bench = { cursor?: number; hidden?: boolean; tiles?: number[]; voice?: string }
 export type Run = {
+  practice?: boolean
   bench?: Bench
   cutover?: Cutover
   modified?: number
@@ -73,6 +75,7 @@ export type Run = {
 }
 export type Card = { attempts: number; best: number; level: number; last: number; due: number }
 export type Minutes = {
+  studied?: Record<string, number>
   exposures?: Record<string, { key: string; at: number }>
   goalAt?: number
   receipts?: Record<string, Receipt>
@@ -315,8 +318,27 @@ export function respond(s: Minutes, key: string, step: number, a: number[], now:
   }
 }
 export function frontier(s: Minutes) {
-  const index = course.findIndex((f) => s.cards[f.id]?.best !== 2)
+  const index = course.findIndex((f) => !s.cards[f.id] && !s.studied?.[f.id])
   return index < 0 ? course.length : index
+}
+export function finishReading(s: Minutes, key: string, now: number): Minutes {
+  const run = s.run
+  if (
+    !run ||
+    run.key !== key ||
+    run.end ||
+    run.practice ||
+    run.answers.length ||
+    !isReading(flightFor(run))
+  )
+    return s
+  const date = dayCode(new Date(now)),
+    today = s.days[date] ?? {}
+  return {
+    ...s,
+    studied: { ...s.studied, [run.lesson]: now },
+    days: { ...s.days, [date]: { ...today, [run.lesson]: today[run.lesson] ?? 0 } },
+  }
 }
 export function isUnlocked(s: Minutes, id: string) {
   const index = flightIndex.get(id)
@@ -363,6 +385,12 @@ export function validMinutes(v: unknown): v is Minutes {
   )
     return false
   if (
+    v.studied !== undefined &&
+    (!obj(v.studied) ||
+      !Object.entries(v.studied).every(([id, at]) => biteById.has(id) && nat(at) && at > 0))
+  )
+    return false
+  if (
     !Object.entries(v.cards).every(
       ([k, c]) =>
         biteById.has(k) &&
@@ -387,7 +415,7 @@ export function validMinutes(v: unknown): v is Minutes {
         obj(events) &&
         Object.keys(events).length > 0 &&
         Object.entries(events).every(
-          ([k, x]) => biteById.has(k) && typeof x === "number" && [2, 7, 15].includes(x)
+          ([k, x]) => biteById.has(k) && typeof x === "number" && [0, 2, 7, 15].includes(x)
         )
     )
   )
@@ -471,6 +499,7 @@ export function validMinutes(v: unknown): v is Minutes {
   if (
     !obj(r) ||
     !validCutover(r.cutover, r.lesson) ||
+    (r.practice !== undefined && typeof r.practice !== "boolean") ||
     (r.bench !== undefined &&
       (!obj(r.bench) ||
         typeof r.lesson !== "string" ||

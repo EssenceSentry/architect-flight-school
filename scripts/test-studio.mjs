@@ -63,6 +63,7 @@ try {
   await page.getByLabel("Ask about this decision").fill("A follow-up after two hours")
   await page.getByRole("button", { name: "Send radio question" }).click()
   await page.getByText("Test reply for A follow-up after two hours", { exact: true }).waitFor()
+  await page.getByRole("button", { name: "Check my understanding" }).click()
   await page.getByRole("button", { name: "SQS queue", exact: true }).click()
   for (const role of ["customer", "examiner"]) {
     const res = await fetch(base + "/api/tutor", {

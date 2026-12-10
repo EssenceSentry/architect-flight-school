@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronRight, Ticket } from "lucide-react"
 import type { ReactNode } from "react"
 import { labelWidth, PlotFigure } from "../blocks/plot-figure"
 import { requestTutor } from "../course/instruments"
+import { hasClassroomBackend, hasPersonalKey } from "../course/personal-tutor"
 import { type Bench, exercise, type Minutes, type Run, respond, tileOrder } from "../minute/model"
 import {
   artifacts,
@@ -28,13 +29,17 @@ function save(r: Run, update: Update, patch: Partial<Bench>) {
   )
 }
 async function callOwner(r: Run, update: Update, i: number) {
-  if (!navigator.onLine || !["http:", "https:"].includes(location.protocol)) return
+  if (!navigator.onLine) return
   try {
     const signal = AbortSignal.timeout(30000)
-    const session = await fetch("./api/session", { cache: "no-store", signal })
-    if (!session.ok || !session.headers.get("content-type")?.includes("application/json")) return
-    const { session: token } = await session.json()
-    if (typeof token !== "string" || !token) return
+    let token = ""
+    if (!hasPersonalKey()) {
+      if (!hasClassroomBackend()) return
+      const session = await fetch("./api/session", { cache: "no-store", signal })
+      if (!session.ok || !session.headers.get("content-type")?.includes("application/json")) return
+      token = (await session.json()).session
+      if (typeof token !== "string" || !token) return
+    }
     const voice = await requestTutor(
       token,
       {

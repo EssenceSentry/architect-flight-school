@@ -1,16 +1,22 @@
 # Architect Flight School
 
-Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **683 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Two correct decisions unlock the next lesson.
+Study for AWS Certified Solutions Architect – Professional (SAP-C03) in **683 short, self-paced lessons**. Aim for about a minute per lesson. Take as long as you want to reason, read a result or ask the tutor follow-up questions. Your attempt stays open when you switch apps, close the browser or return another day. Each card opens with a paragraph that explains the concept. Reading cards let you continue immediately or check your understanding. Applied lessons let you continue after working through the decisions, with missed answers available for review.
+
+## Study online
+
+[Open Architect Flight School](https://essencesentry.github.io/architect-flight-school/). The public edition includes every lesson, exhibit and simulator. Progress stays in your browser. Open **Tutor settings**, enter your own OpenAI API key, and select **Use this key** to enable the lesson tutor and customer interviews. Your browser sends questions and lesson context directly to the OpenAI Responses API using your account. Reloading or closing the tab clears the key. **Remove key** clears it immediately.
 
 ## Open the classroom
 
-On the configured Mac, open [Architect Flight School](http://127.0.0.1:8743/#path). To restart it, double-click **Start Flight School.command** in this repository or in the extracted classroom bundle. The Mac launcher needs Node.js 24 or newer. Keep the classroom process running while using the OpenAI tutor. Get the editions from the [private release](https://github.com/EssenceSentry/architect-flight-school/releases/latest).
+On the configured Mac, open [Architect Flight School](http://127.0.0.1:8743/#path). To restart it, double-click **Start Flight School.command** in this repository or in the extracted classroom bundle. The Mac launcher needs Node.js 24 or newer. Keep the classroom process running while using the OpenAI tutor. Get the editions from the [release](https://github.com/EssenceSentry/architect-flight-school/releases/latest).
 
 For offline study, open **architect-flight-school.html** directly. All lessons, diagrams, scoring and simulations are embedded. The offline hint works without a connection. Open **Back up or restore progress** to move your log between the offline file, classroom or browsers. Earlier Flight School log exports also import.
 
 ## Install on a phone
 
-On your Mac, double-click **Start Mobile Classroom.command** in the classroom bundle. Keep the launcher open for live tutoring. It opens the [phone setup page on this Mac](http://127.0.0.1:8743/mobile-setup) with the private Wi-Fi HTTPS address, a public certificate for your phone and a one-use pairing code. Follow that page while both devices are on the same private network. Only the Mac can display the pairing code. Each paired device receives its own secure cookie. The OpenAI credential stays on the Mac.
+For the public edition, open the study link in Safari on iPhone or Chrome on Android. Use **Share → Add to Home Screen** or the Chrome **Install app** menu. The course saves lessons and illustrations for offline use. Personal-key tutoring requires an internet connection.
+
+For a private paired classroom, on your Mac, double-click **Start Mobile Classroom.command** in the classroom bundle. Keep the launcher open for live tutoring. It opens the [phone setup page on this Mac](http://127.0.0.1:8743/mobile-setup) with the private Wi-Fi HTTPS address, a public certificate for your phone and a one-use pairing code. Follow that page while both devices are on the same private network. Only the Mac can display the pairing code. Each paired device receives its own secure cookie. The OpenAI credential stays on the Mac.
 
 Once paired, use **Share → Add to Home Screen** in iPhone Safari or **Install app** in the Android Chrome menu. Wait for the offline-ready message under **Install on a phone or computer**. After installation, lessons, scoring and simulators work disconnected. The live tutor requires a connection to the Mac. Mobile OS certificate setup differs by device. [Apple certificate trust](https://support.apple.com/en-us/102390) · [Android certificate settings](https://support.google.com/pixelphone/answer/2844832)
 
@@ -26,7 +32,7 @@ Concepts, field lessons and walkthroughs display their illustrations as you stud
 
 ## The path
 
-The first lesson distinguishes a shared work queue from publish/subscribe fanout. Apply per-entity ordering to a refund, learn to read a directed wiring panel, then switch a link and test whether delivery still meets policy. Subsequent chapters follow the same pattern of learning a distinction, testing it and revisiting it later.
+The first lesson uses ticket printing to distinguish a shared work queue from publish/subscribe fanout. Learn FIFO message groups and retry-safe processing before applying them to refunds, then trace a subscription in the wiring lab. Later wiring variations return between new topics. Subsequent chapters follow the same pattern of learning a distinction, testing it and revisiting it later.
 
 | Lessons | Activity |
 | ---: | --- |
@@ -48,7 +54,7 @@ The first lesson distinguishes a shared work queue from publish/subscribe fanout
 
 The path covers 21 exam tasks across five domains. The source briefing for each concept maps to numbered skills and AWS documentation. Every landing links to an AWS reference. The case cards were drafted from the original keyed scenarios with OpenAI model `gpt-5.4-mini-2026-03-17` and edited for the shorter format. The certification guide defines the scope. Flight School mastery and XP are practice measures. [AWS SAP-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03.html)
 
-The [exam coverage map](docs/exam-coverage.md) links all 115 numbered skills to required lessons and all 105 named services or features to assessed decisions. The build checks the teaching text against the source briefings. The field-lesson questions were drafted with the same OpenAI model and edited. Use lesson time as a study estimate. XP, progression and daily goals depend on your answers, and older timed-out attempts can resume with their answers intact.
+The [exam coverage map](docs/exam-coverage.md) links all 115 numbered skills to required lessons and all 105 named services or features to assessed decisions. The build checks the teaching text against the source briefings. The field-lesson questions were drafted with the same OpenAI model and edited. Use lesson time as a study estimate. Reading advances the path and counts toward the daily goal. Practice answers earn XP, and older timed-out attempts can resume with their answers intact.
 
 ## Marquee ticketing labs
 
